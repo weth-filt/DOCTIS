@@ -48,6 +48,8 @@ Mốc xuất phát: `doctis-v2` và `backup-doctis-v1` ở `240f0e1`; `main` ở
 
 ## Tiến độ
 
+- Pha 2: hoàn thành engine ranking/capacity, worker Mongo có lease fencing, giữ chỗ và giải phóng một lần, audit, geocoding tùy chọn có consent/quota/cache. 13/13 kiểm thử đạt trên replica set cô lập: 100/10, ca 101 chờ, 20/10/nghỉ, 100 tranh chấp suất cuối, nhiều worker/lease cũ, admission và confirmation chưa cấp quyền sớm. Chưa tích hợp API/UI ở commit này.
+
 - Pha 0: đã kiểm tra lại nhánh và trạng thái, đọc đầy đủ tài liệu yêu cầu, kế thừa baseline đã xác minh. Không có AGENTS.md trên đĩa; tuân thủ nội dung người dùng cung cấp.
 - Các pha còn lại: đang triển khai; kết quả kiểm thử sẽ được ghi theo thực tế, không dùng nội dung tài liệu làm bằng chứng đã chạy.
 - Pha 1: Mongo 8.2 local đã xác minh bằng getCmdLineOpts/hello, cổng 27029, replica set và dbPath riêng, marker syntheticOnly. Migration dry-run/apply đã chạy trên DB trống riêng; không thay đổi assignment/clinical records. Seed upsert-only tạo danh mục/tài khoản ghi rõ giả lập, giữ mật khẩu ngẫu nhiên trong tệp bị Git bỏ qua. 3 unit test schema/URI đạt; kiểm thử rollback transaction được chạy trước commit pha.

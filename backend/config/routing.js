@@ -1,4 +1,4 @@
-const MODEL_NAMES = ["DoctorProfile", "DoctorPanel", "HospitalCapacity", "DoctorCapacity", "RoutingJob", "RoutingReservation", "RoutingDecision", "RoutingControl", "RoutingCommand"];
+const MODEL_NAMES = ["DoctorProfile", "DoctorPanel", "HospitalCapacity", "DoctorCapacity", "RoutingJob", "RoutingReservation", "RoutingDecision", "RoutingControl", "RoutingCommand", "GeocodingCache", "GeocodingQuota"];
 function enabled() { return process.env.AUTO_ROUTING_ENABLED === "true"; }
 function pilotIds() { return (process.env.AUTO_ROUTING_HOSPITAL_IDS || "").split(",").map(s => s.trim()).filter(s => /^[a-f\d]{24}$/i.test(s)); }
 function integer(value, fallback, min, max) { const n = Number(value); return Number.isInteger(n) && n >= min && n <= max ? n : fallback; }
