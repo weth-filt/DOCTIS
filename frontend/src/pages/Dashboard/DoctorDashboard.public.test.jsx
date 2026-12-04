@@ -32,7 +32,7 @@ async function openAppointments() {
   const result = render(<StudioPreferencesProvider><DoctorDashboard /></StudioPreferencesProvider>);
   await waitFor(() => expect(API.get).toHaveBeenCalledWith("/appointments/doctor", expect.anything()));
   fireEvent.click(screen.getByRole("button", { name: "Lịch hẹn", exact: true }));
-  await screen.findByText("Đã hoàn thành"); return result;
+  await screen.findByText("Đã hoàn thành", { selector: ".appointment-status" }); return result;
 }
 test("doctor cancellation is available only for pending or approved appointments and closing preserves the record", async () => {
   const { container } = await openAppointments();
@@ -50,6 +50,6 @@ test("confirmed doctor cancellation sends the reason and reloads the persisted a
   fireEvent.change(screen.getByRole("textbox", { name: /Lý do hủy/ }), { target: { value: "Lý do kiểm thử" } });
   fireEvent.click(screen.getByRole("button", { name: "Xác nhận hủy", exact: true }));
   await waitFor(() => expect(API.put).toHaveBeenCalledWith("/appointments/cancel/appointment-0", { reason: "Lý do kiểm thử" }));
-  await screen.findByText("Đã hủy"); expect(screen.getAllByRole("button", { name: "Hủy", exact: true })).toHaveLength(1);
+  await screen.findByText("Đã hủy", { selector: ".appointment-status" }); expect(screen.getAllByRole("button", { name: "Hủy", exact: true })).toHaveLength(1);
   expect(API.post).not.toHaveBeenCalled();
 });

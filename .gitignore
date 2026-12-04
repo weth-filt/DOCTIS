@@ -13,6 +13,8 @@ backend/.env
 AI/Data.xlsx
 AI/TestData.xlsx
 AI/health_model.pkl
+AI/evaluation/
+AI/data/*.csv
 
 # Local review captures may contain patient information.
 /frontend/ui-review/

@@ -229,7 +229,7 @@ function WorkspaceApp() {
   const profileRevision = useRef(0);
   const [health, setHealth] = useState(null);
   const [history, setHistory] = useState([]);
-  const [healthForm, setHealthForm] = useState({ height: '', weight: '', glucose: '', systolic: '', diastolic: '', heartRate: '' });
+  const [healthForm, setHealthForm] = useState({ height: '', weight: '', glucose: '', glucoseContext: 'unknown', systolic: '', diastolic: '', heartRate: '' });
   const [healthBusy, setHealthBusy] = useState(false);
   const [appointments, setAppointments] = useState([]);
   const [carePlan, setCarePlan] = useState(null);
@@ -515,13 +515,16 @@ function WorkspaceApp() {
     if (!healthForm.height || !healthForm.weight) return setError('Chiều cao và cân nặng là thông tin bắt buộc.');
     const body = Object.fromEntries(numeric.map((key) => [key, healthForm[key] === '' ? null : Number(healthForm[key])]));
     if (Object.values(body).some((value) => value !== null && !Number.isFinite(value))) return setError('Các chỉ số phải là số hợp lệ.');
+    if (Object.values(body).some((value) => value !== null && value <= 0)) return setError('Các chỉ số đã nhập phải lớn hơn 0.');
+    body.glucoseUnit = 'mg/dL';
+    body.glucoseContext = healthForm.glucoseContext || 'unknown';
     setHealthBusy(true);
     setError('');
     try {
       const saved = await api('/health/add', { token, method: 'POST', body });
       setHealth(saved);
       setHistory((previous) => [saved, ...previous]);
-      setHealthForm({ height: '', weight: '', glucose: '', systolic: '', diastolic: '', heartRate: '' });
+      setHealthForm({ height: '', weight: '', glucose: '', glucoseContext: 'unknown', systolic: '', diastolic: '', heartRate: '' });
       setNotice('Đã lưu chỉ số sức khỏe vào hồ sơ của bạn.');
       successFeedback();
     } catch (err) { setError(err.message); }
@@ -923,10 +926,37 @@ function HealthScreen({ health, history, form, setForm, onSave, busy }) {
   ];
   return <>
     <ScreenTitle eyebrow="SỨC KHỎE CỦA BẠN" title="Chỉ số sức khỏe" subtitle="Ghi nhận dữ liệu để theo dõi thay đổi theo thời gian." />
-    <Card><Text style={styles.cardTitle}>Chỉ số mới nhất</Text><Text style={styles.cardSub}>{health?.createdAt ? displayDate(health.createdAt) : 'Chưa có dữ liệu'}</Text><View style={styles.metricGrid}><Metric label="GLUCOSE" value={health?.glucose ?? '—'} unit="mg/dL" /><Metric label="BMI" value={health?.bmi ?? '—'} unit="kg/m²" /><Metric label="HUYẾT ÁP" value={health?.systolic != null && health?.diastolic != null ? `${health.systolic}/${health.diastolic}` : '—'} unit="mmHg" /><Metric label="NHỊP TIM" value={health?.heartRate ?? '—'} unit="bpm" /></View>{health?.risk ? <View style={styles.riskPill}><Text style={styles.riskText}>Đánh giá hệ thống: {health.risk}</Text></View> : null}</Card>
-    <Card><Text style={styles.cardTitle}>Thêm lần đo</Text><Text style={styles.cardSub}>Chiều cao và cân nặng là bắt buộc để tính BMI.</Text><View style={styles.formGrid}>{inputs.map(([key, label, keyboardType]) => <View key={key} style={styles.formGridItem}><Field label={label} value={form[key]} keyboardType={keyboardType} onChangeText={(value) => setForm((previous) => ({ ...previous, [key]: value }))} /></View>)}</View><ActionButton title="Lưu chỉ số" onPress={onSave} disabled={busy} style={styles.fullButton} /></Card>
+    <Card><Text style={styles.cardTitle}>Chỉ số mới nhất</Text><Text style={styles.cardSub}>{health?.createdAt ? displayDate(health.createdAt) : 'Chưa có dữ liệu'}</Text><View style={styles.metricGrid}><Metric label="GLUCOSE" value={health?.glucose ?? '—'} unit="mg/dL" /><Metric label="BMI" value={health?.bmi ?? '—'} unit="kg/m²" /><Metric label="HUYẾT ÁP" value={health?.systolic != null && health?.diastolic != null ? `${health.systolic}/${health.diastolic}` : '—'} unit="mmHg" /><Metric label="NHỊP TIM" value={health?.heartRate ?? '—'} unit="bpm" /></View>{health?.risk ? <View style={styles.riskPill}><Text style={styles.riskText}>Cảnh báo theo ngưỡng: {health.risk}</Text></View> : null}</Card>
+    <ModelPredictionCard health={health} />
+    <Card><Text style={styles.cardTitle}>Thêm lần đo</Text><Text style={styles.cardSub}>Chiều cao và cân nặng là bắt buộc để tính BMI.</Text><View style={styles.formGrid}>{inputs.map(([key, label, keyboardType]) => <View key={key} style={styles.formGridItem}><Field label={label} value={form[key]} keyboardType={keyboardType} onChangeText={(value) => setForm((previous) => ({ ...previous, [key]: value }))} /></View>)}</View><GlucoseContextField value={form.glucoseContext || 'unknown'} onChange={value => setForm(previous => ({ ...previous, glucoseContext: value }))} disabled={busy} /><ActionButton title="Lưu chỉ số" onPress={onSave} disabled={busy} style={styles.fullButton} /></Card>
     <Card><Text style={styles.cardTitle}>Lịch sử gần đây</Text>{asArray(history).length ? asArray(history).slice(0, 8).map((item, index) => <View key={item._id || index} style={styles.historyRow}><View style={styles.historyDot} /><View style={styles.historyContent}><Text style={styles.historyDate}>{displayDate(item.createdAt)}</Text><Text style={styles.historySummary}>Glucose {item.glucose ?? '—'} · BMI {item.bmi ?? '—'} · HA {item.systolic ?? '—'}/{item.diastolic ?? '—'}</Text></View></View>) : <EmptyState text="Các lần đo đã lưu sẽ xuất hiện tại đây." />}</Card>
   </>;
+}
+
+function ModelPredictionCard({ health }) {
+  const available = health?.predictionStatus === 'available' && health?.predictionSource === 'gaussian-naive-bayes' && Boolean(health?.predictionModelVersion);
+  const missing = !health || health.predictionStatus === 'insufficient_data' || health.glucose == null;
+  const unsupported = health?.predictionStatus === 'unsupported_context';
+  return <Card>
+    <Text style={styles.cardTitle}>Phân loại Gaussian Naive Bayes</Text>
+    <Text style={styles.cardSub}>Mô hình nghiên cứu Pima · glucose và BMI</Text>
+    {available ? <>
+      <Text style={styles.bodyText}>{health.prediction}</Text>
+      <Text style={styles.bodyMuted}>Kết quả theo bộ dữ liệu huấn luyện; bác sĩ cần đối chiếu thêm thông tin để kết luận chẩn đoán.</Text>
+      {asArray(health.predictionWarnings).map(warning => <Text key={warning} style={styles.bodyMuted}>{warning}</Text>)}
+    </> : <Text style={styles.bodyMuted}>{missing ? 'Cần lưu glucose, chiều cao, cân nặng và loại phép đo để kiểm tra khả năng áp dụng mô hình.' : unsupported ? 'Đã lưu chỉ số. Mô hình Pima dùng glucose sau 2 giờ nghiệm pháp dung nạp (OGTT); loại số đo này chưa phù hợp nên không đưa ra dự đoán.' : 'Lần đo này chưa có kết quả từ mô hình đã xác nhận dữ liệu. Các chỉ số đã lưu vẫn được giữ trong lịch sử.'}</Text>}
+  </Card>;
+}
+
+function GlucoseContextField({ value, onChange, disabled }) {
+  const [open, setOpen] = useState(false);
+  const choices = [['unknown', 'Chưa xác định'], ['fasting', 'Lúc đói'], ['post_meal_2h', 'Sau bữa ăn 2 giờ'], ['random', 'Bất kỳ thời điểm'], ['ogtt_2h', 'Sau nghiệm pháp dung nạp glucose 2 giờ (OGTT)']];
+  return <View style={styles.fieldWrap}>
+    <Text style={styles.fieldLabel}>Loại phép đo glucose</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel="Chọn loại phép đo glucose" accessibilityState={{ expanded: open, disabled }} disabled={disabled} style={[styles.input, styles.wardTrigger]} onPress={() => setOpen(previous => !previous)}><Text style={styles.wardName}>{choices.find(([key]) => key === value)?.[1] || 'Chưa xác định'}</Text><Text style={styles.wardChevron}>{open ? '⌃' : '⌄'}</Text></Pressable>
+    {open && <View style={styles.wardOptions}>{choices.map(([key, label]) => <Pressable key={key} accessibilityRole="radio" accessibilityState={{ checked: value === key, disabled }} disabled={disabled} style={[styles.wardOption, value === key && styles.wardOptionSelected]} onPress={() => { onChange(key); setOpen(false); }}><Text style={styles.wardName}>{label}</Text>{value === key && <Text style={styles.wardChevron}>✓</Text>}</Pressable>)}</View>}
+    <Text style={styles.bodyMuted}>Chọn đúng theo kết quả xét nghiệm. OGTT khác với đo sau bữa ăn; số đo khác vẫn được lưu nhưng không đưa vào mô hình Pima.</Text>
+  </View>;
 }
 
 function AIChatScreen({ messages, value, setValue, onSend, busy, onBack }) {

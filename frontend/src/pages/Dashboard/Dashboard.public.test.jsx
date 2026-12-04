@@ -28,7 +28,7 @@ const originalAlert = window.alert;
 const originalScrollTo = window.scrollTo;
 const originalElementScrollTo = HTMLElement.prototype.scrollTo;
 const originalScrollIntoView = HTMLElement.prototype.scrollIntoView;
-let appointments, notifications;
+let appointments, notifications, healthRecords, allowHealthPost;
 beforeAll(() => {
   window.matchMedia = query => ({ matches: query.includes("prefers-reduced-motion"), addEventListener: jest.fn(), removeEventListener: jest.fn() });
   window.scrollTo = jest.fn(); HTMLElement.prototype.scrollTo = jest.fn(); HTMLElement.prototype.scrollIntoView = jest.fn(); window.alert = jest.fn();
@@ -38,6 +38,7 @@ beforeEach(() => {
   const stamp = new Date(new Date().getFullYear(), new Date().getMonth(), 10, 9, 30).toISOString();
   appointments = ["pending", "approved", "completed"].map((status, index) => ({ _id: `appointment-${index}`, doctorId: { _id: "doctor-fixture", fullName: "Bác sĩ lịch kiểm thử" }, patientId: profile._id, appointmentDate: stamp, type: "Tái khám", status }));
   notifications = [];
+  healthRecords = []; allowHealthPost = false;
   API.get.mockImplementation(path => {
     if (path === "/profile") return Promise.resolve({ data: profile });
     if (path === "/care-team") return Promise.resolve({ data: careTeam });
@@ -46,7 +47,8 @@ beforeEach(() => {
     if (path === "/notifications") return Promise.resolve({ data: { notifications, unreadCount: notifications.filter(item => !item.readAt).length } });
     if (path === "/care-plans/my" || path === "/care-plans/current") return Promise.resolve({ data: null });
     if (path === "/ai/conversations") return Promise.resolve({ data: { conversations: [] } });
-    if (["/health/history", "/health/advices", "/messages/doctors", "/prescriptions/my"].includes(path)) return Promise.resolve({ data: [] });
+    if (path === "/health/history") return Promise.resolve({ data: healthRecords });
+    if (["/health/advices", "/messages/doctors", "/prescriptions/my"].includes(path)) return Promise.resolve({ data: [] });
     return Promise.reject(new Error(`Unexpected isolated test read: ${path}`));
   });
   API.post.mockRejectedValue(new Error("No post operation authorized in this fixture"));
@@ -61,7 +63,7 @@ beforeEach(() => {
     return Promise.resolve({ data: { appointment: { ...saved, doctorId: "doctor-fixture", patientId: profile._id }, msg: "Đã hủy kiểm thử" } });
   });
 });
-afterEach(() => { expect(API.post).not.toHaveBeenCalled(); expect(API.delete).not.toHaveBeenCalled(); });
+afterEach(() => { if (allowHealthPost) expect(API.post.mock.calls.every(([path]) => path === "/health/add")).toBe(true); else expect(API.post).not.toHaveBeenCalled(); expect(API.delete).not.toHaveBeenCalled(); });
 afterAll(() => { localStorage.clear(); window.matchMedia = originalMatchMedia; window.alert = originalAlert; window.scrollTo = originalScrollTo; HTMLElement.prototype.scrollTo = originalElementScrollTo; HTMLElement.prototype.scrollIntoView = originalScrollIntoView; });
 async function open() { const result = render(<StudioPreferencesProvider><Dashboard /></StudioPreferencesProvider>); await screen.findByRole("heading", { name: /Bệnh nhân kiểm thử/ }); return result; }
 function navigate(label) { fireEvent.click(within(screen.getByRole("navigation", { name: "Điều hướng chính" })).getByRole("button", { name: label })); }
@@ -84,29 +86,48 @@ test("patient cancellation hides actions for completed records, closing preserve
 
 test("saving the care-team location synchronizes only location fields without overwriting a clinical profile draft", async () => {
   await open(); navigate("Hồ sơ bệnh nhân");
+  fireEvent.click(screen.getByRole("button", { name: "Chỉnh sửa", exact: true }));
   fireEvent.change(screen.getByLabelText("Tiền sử bệnh"), { target: { value: "Bản nháp lâm sàng chưa lưu" } });
   navigate("Bệnh viện và bác sĩ phụ trách");
   await screen.findByRole("heading", { name: hospital.name });
-  fireEvent.click(screen.getByRole("button", { name: "Cập nhật địa chỉ" }));
+  navigate("Hồ sơ bệnh nhân");
   await screen.findByRole("option", { name: "Phường mới đã lưu" });
+  fireEvent.change(screen.getByLabelText("Phường *"), { target: { value: "ward-new" } });
   fireEvent.change(screen.getByLabelText("Địa chỉ chi tiết *"), { target: { value: "Địa chỉ mới qua biểu mẫu" } });
   fireEvent.click(screen.getByRole("button", { name: "Lưu địa chỉ" }));
   await screen.findByText("Đã cập nhật địa chỉ kiểm thử");
   navigate("Hồ sơ bệnh nhân");
   expect(screen.getByLabelText("Tiền sử bệnh").value).toBe("Bản nháp lâm sàng chưa lưu");
-  expect(screen.getByLabelText("Địa chỉ chi tiết").value).toBe("Địa chỉ mới qua biểu mẫu");
-  expect(screen.getByLabelText("Địa chỉ chi tiết").readOnly).toBe(true);
-  expect(screen.getByLabelText("Phường").value).toBe(careTeam.address.ward);
+  expect(screen.getByLabelText("Địa chỉ chi tiết *").value).toBe("Địa chỉ mới qua biểu mẫu");
+  expect(screen.getByLabelText("Phường *").value).toBe("ward-new");
   expect(screen.getByLabelText("Thành phố").value).toBe("Đà Nẵng");
+  fireEvent.click(screen.getByRole("button", { name: "Xem hồ sơ", exact: true }));
+  expect(screen.getByLabelText("Địa chỉ chi tiết *").closest("fieldset").disabled).toBe(true);
 });
 
 test("saving clinical profile excludes protected location fields from the generic profile endpoint", async () => {
   const { container } = await open(); navigate("Hồ sơ bệnh nhân");
+  fireEvent.click(screen.getByRole("button", { name: "Chỉnh sửa", exact: true }));
   fireEvent.change(screen.getByLabelText("Tiền sử bệnh"), { target: { value: "Bản nháp lâm sàng đã xác nhận" } });
   fireEvent.click(container.querySelector(".profile-save-btn"));
   await waitFor(() => expect(API.put).toHaveBeenCalledWith("/profile", expect.objectContaining({ medicalHistory: "Bản nháp lâm sàng đã xác nhận" })));
   const payload = API.put.mock.calls.find(([path]) => path === "/profile")[1];
   for (const field of ["address", "province", "district", "ward", "wardId", "city"]) expect(payload).not.toHaveProperty(field);
+});
+
+test("saving an OGTT measurement sends units and context then displays the returned model label", async () => {
+  allowHealthPost = true;
+  API.post.mockImplementation((path, body) => {
+    const saved = { _id:"health-fixture", ...body, bmi:22.49, createdAt:new Date().toISOString(), predictionStatus:'available', predictionSource:'gaussian-naive-bayes', predictionModelVersion:'gnb-0123456789abcdef', predictionClass:'0', prediction:'Kết quả phân loại fixture', predictionWarnings:[] };
+    healthRecords = [saved];return Promise.resolve({data:saved});
+  });
+  const { container } = await open();navigate("Thông tin sức khỏe");
+  for (const [label,value] of [['Chiều cao (cm)','170'],['Cân nặng (kg)','65'],['Glucose (mg/dL)','110'],['Huyết áp','120/80'],['Nhịp tim (bpm)','75']]) fireEvent.change(screen.getByLabelText(label), {target:{value}});
+  fireEvent.change(screen.getByLabelText('Loại phép đo glucose'), {target:{value:'ogtt_2h'}});
+  expect(container.querySelector('.health-entry-progress strong').textContent).toBe('5/5');
+  fireEvent.click(screen.getByRole('button',{name:'Lưu dữ liệu sức khỏe'}));
+  await waitFor(() => expect(API.post).toHaveBeenCalledWith('/health/add',expect.objectContaining({glucose:110,glucoseUnit:'mg/dL',glucoseContext:'ogtt_2h'})));
+  await screen.findByText('Kết quả phân loại fixture');
 });
 
 test("an appointment notification selects the actual record even when it is outside the current month", async () => {

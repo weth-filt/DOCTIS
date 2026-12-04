@@ -1,115 +1,48 @@
-from flask import Flask, request, jsonify
-import joblib
-import math
+"""Flask entry point. An unconfirmed model returns 503 instead of guessing."""
 from pathlib import Path
+from flask import Flask, request, jsonify
+from model_inference import ModelInference
 from monitoring_rules import assess, RULES
 
-app = Flask(__name__)
 
-# LOAD MODEL
+def create_app(model_path=None, inference=None):
+    app = Flask(__name__)
+    unavailable = None
+    if inference is None:
+        try:
+            inference = ModelInference.load(model_path or Path(__file__).with_name("health_model.pkl"))
+        except Exception as error:
+            unavailable = str(error) if isinstance(error, ValueError) else "MODEL_NOT_READY"
+            app.logger.warning("Prediction model is not ready; retrain with confirmed dataset metadata.")
+    app.config["MODEL_INFERENCE"] = inference
 
-model = joblib.load(Path(__file__).with_name("health_model.pkl"))
+    @app.get("/health")
+    def health():
+        if inference is None:
+            return jsonify({"ready": False, "code": unavailable, "message": "Chạy train_model.py sau khi xác nhận đơn vị và định nghĩa nhãn."}), 503
+        return jsonify({"ready": True, "algorithm": "GaussianNB", "modelVersion": inference.metadata["model_version"], "inputGlucoseUnit": "mg/dL", "modelGlucoseUnit": inference.metadata["dataset_glucose_unit"], "requiredGlucoseContext": inference.metadata["required_glucose_context"], "researchOnly": True})
 
-# ================= PREDICT =================
+    @app.post("/predict")
+    def predict():
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"error": "Cần đối tượng JSON chứa glucose, bmi và glucoseUnit."}), 400
+        if inference is None:
+            return jsonify({"error": "Mô hình chưa sẵn sàng; chưa có kết quả dự đoán.", "code": "MODEL_NOT_READY"}), 503
+        try:
+            result, monitoring = inference.predict(data)
+            recommendation = "Mô hình nghiên cứu phân loại nhãn theo dữ liệu Pima; bác sĩ cần đánh giá thêm để kết luận chẩn đoán." if result["predictionStatus"] == "available" else "Đã ghi nhận chỉ số; loại phép đo chưa phù hợp với mô hình Pima nên không đưa ra dự đoán."
+            return jsonify({**result, "riskLevel": assess(monitoring), "riskSource": "monitoring-rule", "monitoringRuleVersion": RULES["version"], "recommendation": recommendation})
+        except ValueError as error:
+            return jsonify({"error": str(error)}), 400
+        except Exception:
+            app.logger.error("Prediction failed without exposing medical inputs.")
+            return jsonify({"error": "Không thể chạy mô hình dự đoán."}), 503
 
-@app.route("/predict", methods=["POST"])
-def predict():
+    return app
 
-    try:
 
-        data = request.json
-
-        glucose = float(data["glucose"])
-        bmi = float(data["bmi"])
-        if not math.isfinite(glucose) or not math.isfinite(bmi) or glucose <= 0 or bmi <= 0:
-            return jsonify({"error": "Glucose và BMI phải là số dương hợp lệ."}), 400
-
-        # MODEL INPUT
-
-        values = [[
-            glucose,
-            bmi
-        ]]
-
-        # AI PREDICT
-
-        prediction = model.predict(values)[0]
-
-        # ================= AI ANALYSIS =================
-
-        recommendation = ""
-        risk = "Ổn định"
-
-        if glucose > 180 or bmi >= 30:
-
-            risk = "Nguy hiểm"
-
-            recommendation = """
-- Đường huyết đang cao
-- Giảm đồ ngọt và tinh bột
-- Đi bộ 30 phút mỗi ngày
-- Uống nhiều nước
-- Theo dõi glucose thường xuyên
-"""
-
-        elif glucose < 70:
-
-            risk = "Nguy hiểm"
-
-            recommendation = """
-- Đường huyết quá thấp
-- Uống sữa hoặc ăn bánh ngọt
-- Nghỉ ngơi ngay
-- Kiểm tra lại glucose
-"""
-
-        elif glucose > 126 or bmi >= 25:
-
-            risk = "Cao"
-
-            recommendation = """
-- Một số chỉ số cao hơn ngưỡng theo dõi
-- Trao đổi với nhân viên y tế để được đánh giá phù hợp
-- Theo dõi lại các chỉ số theo hướng dẫn
-"""
-
-        else:
-
-            recommendation = """
-- Chỉ số hiện ổn định
-- Duy trì ăn uống lành mạnh
-- Tập thể dục đều đặn
-"""
-
-        # Shared monitoring rules are independent of the trained model's label.
-        risk = assess(data)
-        return jsonify({
-
-            "prediction": str(prediction),
-
-            "riskLevel": risk,
-            "riskSource": "monitoring-rule",
-            "monitoringRuleVersion": RULES["version"],
-            "predictionSource": "gaussian-naive-bayes",
-
-            "recommendation": recommendation
-
-        })
-
-    except (KeyError, TypeError, ValueError):
-        return jsonify({"error": "Cần glucose và BMI hợp lệ để dự đoán."}), 400
-
-    except Exception:
-
-        return jsonify({
-            "error": "Không thể chạy mô hình dự đoán."
-        }), 503
-
-# ================= RUN =================
+app = create_app()
 
 if __name__ == "__main__":
-
-    app.run(
-        port=8000,
-        debug=False
-    )
+    app.run(host="127.0.0.1", port=8000, debug=False)

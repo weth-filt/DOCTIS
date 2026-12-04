@@ -27,6 +27,8 @@ const healthSchema = new mongoose.Schema(
     glucose: {
       type: Number
     },
+    glucoseUnit: { type: String, enum: ["mg/dL"], default: "mg/dL" },
+    glucoseContext: { type: String, enum: ["unknown", "fasting", "post_meal_2h", "random", "ogtt_2h"], default: "unknown" },
 
     systolic: {
       type: Number
@@ -44,8 +46,12 @@ const healthSchema = new mongoose.Schema(
       type: String
     },
 
-    predictionStatus: { type: String, enum: ["available", "unavailable", "insufficient_data"] },
+    predictionStatus: { type: String, enum: ["available", "unavailable", "insufficient_data", "unsupported_context"] },
     predictionSource: { type: String },
+    predictionClass: { type: String, enum: ["0", "1", "2"] },
+    predictionModelVersion: { type: String },
+    predictionDatasetUnit: { type: String, enum: ["mg/dL", "mmol/L"] },
+    predictionWarnings: { type: [String], default: [] },
     riskSource: { type: String },
     monitoringRuleVersion: { type: String },
 

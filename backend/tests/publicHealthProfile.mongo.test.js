@@ -14,7 +14,7 @@ test('isolated HTTP: health ownership, missing ML feature, rule/model separation
   const beforeEnv = Object.fromEntries(['JWT_SECRET','AI_SERVICE_URL','CRON_SECRET'].map(key => [key, process.env[key]]));
   let server, modelServer, calls=0;
   try {
-    modelServer = await new Promise(resolve => { const value=http.createServer((req,res) => { calls++; req.resume(); res.setHeader('Content-Type','application/json'); res.end(JSON.stringify({prediction:'TEST_ML_LABEL',riskLevel:'Nguy hiểm',recommendation:'External model response stub for local automated test only.'})); }).listen(0,'127.0.0.1',()=>resolve(value)); });
+    modelServer = await new Promise(resolve => { const value=http.createServer((req,res) => { calls++; req.resume(); res.setHeader('Content-Type','application/json'); res.end(JSON.stringify({prediction:'TEST_ML_LABEL',predictionClass:'0',predictionStatus:'available',predictionSource:'gaussian-naive-bayes',modelVersion:'gnb-0123456789abcdef',inputGlucoseUnit:'mg/dL',modelGlucoseUnit:'mmol/L',warnings:[],riskLevel:'Nguy hiểm',recommendation:'External model response stub for local automated test only.'})); }).listen(0,'127.0.0.1',()=>resolve(value)); });
     process.env.AI_SERVICE_URL=`http://127.0.0.1:${modelServer.address().port}`;
     process.env.JWT_SECRET=crypto.randomBytes(40).toString('hex');
     delete process.env.CRON_SECRET;
@@ -30,7 +30,7 @@ test('isolated HTTP: health ownership, missing ML feature, rule/model separation
     assert.equal((await request('/api/health/add',{method:'POST',auth:false,body:{height:175,weight:70}})).status,401);
     const missing=await request('/api/health/add',{method:'POST',body:{height:175,weight:70,userId:String(otherId)}});
     assert.equal(missing.status,201); assert.equal(missing.body.userId,String(patientId)); assert.equal(missing.body.glucose,null); assert.equal(missing.body.predictionStatus,'insufficient_data'); assert.equal(calls,0);
-    const measured=await request('/api/health/add',{method:'POST',body:{height:175,weight:70,glucose:94,risk:'Nguy hiểm',prediction:'FORGED'}});
+    const measured=await request('/api/health/add',{method:'POST',body:{height:175,weight:70,glucose:94,glucoseContext:'ogtt_2h',risk:'Nguy hiểm',prediction:'FORGED'}});
     assert.equal(measured.status,201); assert.equal(measured.body.risk,'Ổn định'); assert.equal(measured.body.prediction,'TEST_ML_LABEL'); assert.equal(measured.body.riskSource,'monitoring-rule'); assert.equal(calls,1);
     const history=await request(`/api/health/history?userId=${otherId}`); assert.equal(history.status,200); assert.equal(history.body.length,2); assert.ok(history.body.every(row=>row.userId===String(patientId)));
     const changed=await request('/api/profile',{method:'PUT',body:{province:'outside-city',ward:'unverified',address:'changed'}}); assert.equal(changed.status,409);

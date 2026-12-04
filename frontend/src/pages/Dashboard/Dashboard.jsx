@@ -9,6 +9,7 @@ import { Children, cloneElement, isValidElement, useCallback, useEffect, useId, 
 import generateHealthAnalysis from "../../utils/AIAnalysis";
 import generateNutritionPlan from "../../utils/generateNutritionPlan";
 import getRiskAssessment from "../../utils/riskAssessment";
+import ModelPrediction from "../../components/ModelPrediction";
 
 import {
   FaHeartbeat,
@@ -84,6 +85,7 @@ const EMPTY_FORM = {
   height: "",
   weight: "",
   glucose: "",
+  glucoseContext: "unknown",
   bloodPressure: "",
   heartRate: "",
 };
@@ -699,7 +701,7 @@ export default function Dashboard() {
 
   const calculatedBMI = calculateBMI();
   const enteredRisk = getRiskAssessment({ glucose:form.glucose, bmi:calculatedBMI, heartRate:form.heartRate, systolic:form.bloodPressure.split("/")[0] || "", diastolic:form.bloodPressure.split("/")[1] || "" });
-  const enteredCount = Object.values(form).filter(value => String(value).trim()).length;
+  const enteredCount = ["height", "weight", "glucose", "bloodPressure", "heartRate"].filter(key => String(form[key] || "").trim()).length;
 
   const risk = useMemo(() => {
     const label = getRiskAssessment(latest);
@@ -1302,6 +1304,8 @@ export default function Dashboard() {
         height,
         weight,
         glucose,
+        glucoseUnit: "mg/dL",
+        glucoseContext: form.glucoseContext || "unknown",
         systolic,
         diastolic,
         heartRate,
@@ -2485,6 +2489,7 @@ export default function Dashboard() {
             initial={false}
             data-save-state={healthSaveFeedback?.type || "idle"}
           >
+            <ModelPrediction health={latest} />
             <div className="health-entry-intro"><div><span className="patient-function-kicker">Ghi nhận / Sức khỏe mỗi ngày</span><h2 className="studio-form-title">Lắng nghe cơ thể,<br/><em>từng chỉ số nhỏ.</em></h2><p className="studio-form-subtitle">Nhập kết quả bạn vừa đo. Dữ liệu chỉ được ghi nhận khi lưu thành công.</p></div><div className="health-entry-progress"><svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="38"/><motion.circle cx="45" cy="45" r="38" initial={false} animate={{strokeDashoffset:238.76*(1-enteredCount/5)}} transition={{duration:reducedMotion ? 0 : .25}}/></svg><strong>{enteredCount}<small>/5</small></strong><span>trường đã nhập</span></div></div>
 
             <section className="health-entry-group"><div className="health-entry-group-heading"><span>01</span><div><h3>Thể trạng</h3><p>Chiều cao và cân nặng để tính BMI.</p></div><FaRulerVertical aria-hidden="true" /></div><div className="form-grid">
@@ -2545,6 +2550,8 @@ export default function Dashboard() {
                 onChange={(value) => updateHealthField("heartRate", value)}
               />
             </div></section>
+
+            <div className="studio-health-field"><label className="studio-field-label" htmlFor="health-glucose-context">Loại phép đo glucose</label><select id="health-glucose-context" value={form.glucoseContext || "unknown"} onChange={event => updateHealthField("glucoseContext", event.target.value)}><option value="unknown">Chưa xác định</option><option value="fasting">Lúc đói</option><option value="post_meal_2h">Sau bữa ăn 2 giờ</option><option value="random">Bất kỳ thời điểm</option><option value="ogtt_2h">Sau nghiệm pháp dung nạp glucose 2 giờ (OGTT)</option></select><p className="studio-form-note">Chọn đúng theo kết quả xét nghiệm. OGTT khác với đo sau bữa ăn; các số đo khác vẫn được lưu nhưng không đưa vào mô hình Pima.</p></div>
 
             {enteredRisk !== "Chưa có dữ liệu" && <div className={`health-entry-assessment ${enteredRisk === "Nguy hiểm" ? "is-danger" : enteredRisk === "Cao" ? "is-caution" : ""}`} role="status"><FaHeartbeat/><div><span>Theo chỉ số đang nhập · chưa lưu</span><strong>{enteredRisk}</strong></div><p>Đánh giá theo quy tắc hiện có của DOCTIS. Kiểm tra lại số đo trước khi lưu.</p></div>}
 

@@ -1,5 +1,6 @@
 import { ConversationBack, ConversationNotice, useConversationViewport } from "../../components/ConversationViewport";
 import HealthAnalytics from "../../components/HealthAnalytics";
+import ModelPrediction from "../../components/ModelPrediction";
 import CareScene from "../../components/CareScene";
 import { useWorkspaceMotion } from "../../components/WorkspaceMotion";
 import HeartScene from "../../components/3d/HeartScene";
@@ -1777,6 +1778,8 @@ export default function DoctorDashboard() {
                     </div>
                   </div>
                 </section>
+
+                <ModelPrediction health={latest} />
 
                 {/* History */}
                 <section className="drawer-section">

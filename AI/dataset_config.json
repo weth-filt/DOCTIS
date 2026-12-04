@@ -1,0 +1,15 @@
+{
+  "dataset_id": "pima-indians-diabetes-original-768",
+  "source_data_url": "https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians-diabetes.data.csv",
+  "source_documentation_url": "https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians-diabetes.names",
+  "source_sha256": "6bfe5d0f379d17a0e0819b996407e3c09bf80febd4287f2ed212190dfff154af",
+  "dataset_glucose_unit": "mg/dL",
+  "required_glucose_context": "ogtt_2h",
+  "source_population": "Phụ nữ người Pima từ 21 tuổi; chưa xác nhận trên quần thể người dùng Việt Nam",
+  "label_definitions_confirmed": true,
+  "label_names": {
+    "0": "Dự đoán nhãn âm tính với đái tháo đường",
+    "1": "Dự đoán nhãn dương tính với đái tháo đường"
+  },
+  "dataset_source": "Pima Indians Diabetes Database, nguồn NIDDK, tài liệu UCI do Vincent Sigillito cung cấp; dùng bản CSV 768 dòng được lưu lại tại kho jbrownlee/Datasets. Glucose là plasma glucose sau 2 giờ OGTT; 0/1 là âm tính/dương tính, không có nhãn tiền đái tháo đường. Tài liệu gốc: https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians-diabetes.names"
+}

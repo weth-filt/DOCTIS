@@ -2,6 +2,7 @@ const axios = require("axios");
 const Health = require("../models/Health");
 const Advice = require("../models/Advice");
 const getRisk = require("../utils/riskAssessment");
+const { readModelPrediction } = require("../utils/modelPrediction");
 
 // =====================================================
 // AI SERVICE URL
@@ -25,7 +26,7 @@ exports.addHealth = async (req, res) => {
       systolic,
       diastolic,
       heartRate
-    } = req.body;
+    } = req.body || {};
 
     // =================================================
     // KIỂM TRA USER
@@ -55,6 +56,17 @@ exports.addHealth = async (req, res) => {
     // =================================================
     // CHUYỂN KIỂU DỮ LIỆU
     // =================================================
+    const rawNumbers = { height, weight, glucose, systolic, diastolic, heartRate };
+    if (Object.values(rawNumbers).some(value => value !== null && value !== undefined && value !== "" && !["number", "string"].includes(typeof value))) {
+      return res.status(400).json({ msg: "Các chỉ số phải là số hợp lệ, không nhận giá trị đúng/sai hoặc đối tượng." });
+    }
+    if (req.body?.glucoseUnit !== undefined && req.body.glucoseUnit !== "mg/dL") {
+      return res.status(400).json({ msg: "Nhập glucose theo đơn vị mg/dL được ghi trên biểu mẫu." });
+    }
+    const glucoseContext = req.body?.glucoseContext ?? "unknown";
+    if (!["unknown", "fasting", "post_meal_2h", "random", "ogtt_2h"].includes(glucoseContext)) {
+      return res.status(400).json({ msg: "Loại phép đo glucose không hợp lệ." });
+    }
     const heightNumber = Number(height);
     const weightNumber = Number(weight);
 
@@ -98,25 +110,25 @@ exports.addHealth = async (req, res) => {
       });
     }
 
-    if (glucoseNumber !== null && !Number.isFinite(glucoseNumber)) {
+    if (glucoseNumber !== null && (!Number.isFinite(glucoseNumber) || glucoseNumber <= 0)) {
       return res.status(400).json({
-        msg: "Glucose phải là số hợp lệ"
+        msg: "Glucose phải là số hữu hạn lớn hơn 0 (mg/dL)"
       });
     }
 
-    if (systolicNumber !== null && !Number.isFinite(systolicNumber)) {
+    if (systolicNumber !== null && (!Number.isFinite(systolicNumber) || systolicNumber <= 0)) {
       return res.status(400).json({
         msg: "Huyết áp tâm thu không hợp lệ"
       });
     }
 
-    if (diastolicNumber !== null && !Number.isFinite(diastolicNumber)) {
+    if (diastolicNumber !== null && (!Number.isFinite(diastolicNumber) || diastolicNumber <= 0)) {
       return res.status(400).json({
         msg: "Huyết áp tâm trương không hợp lệ"
       });
     }
 
-    if (heartRateNumber !== null && !Number.isFinite(heartRateNumber)) {
+    if (heartRateNumber !== null && (!Number.isFinite(heartRateNumber) || heartRateNumber <= 0)) {
       return res.status(400).json({
         msg: "Nhịp tim phải là số hợp lệ"
       });
@@ -145,11 +157,15 @@ exports.addHealth = async (req, res) => {
 
     const roundedBMI =
       Number(bmi.toFixed(2));
+    if (!Number.isFinite(roundedBMI) || roundedBMI <= 0) {
+      return res.status(400).json({ msg: "Chiều cao và cân nặng không tạo được BMI hợp lệ. Vui lòng kiểm tra lại." });
+    }
 
     // =================================================
     // GIÁ TRỊ AI MẶC ĐỊNH
     // =================================================
     let aiPrediction = "Không xác định";
+    let modelResult = {};
 
     let aiRisk = getRisk({
       glucose: glucoseNumber,
@@ -165,17 +181,24 @@ exports.addHealth = async (req, res) => {
 
     // Missing glucose is not zero: the ML model requires both real features.
     let predictionStatus = glucoseNumber === null ? "insufficient_data" : "unavailable";
-    if (glucoseNumber !== null && glucoseNumber > 0) {
+    if (glucoseNumber !== null && glucoseContext !== "ogtt_2h") {
+      predictionStatus = "unsupported_context";
+      aiRecommendation = "Đã lưu chỉ số. Mô hình Pima chỉ áp dụng cho glucose sau 2 giờ nghiệm pháp dung nạp (OGTT), không chạy cho loại số đo hiện tại.";
+      modelResult = { predictionWarnings: [aiRecommendation] };
+    }
+    if (glucoseNumber !== null && glucoseContext === "ogtt_2h") {
       try {
         const ai = await axios.post(
           `${AI_SERVICE_URL}/predict`,
-          { glucose: glucoseNumber, bmi: roundedBMI },
+          { glucose: glucoseNumber, bmi: roundedBMI, glucoseUnit: "mg/dL", glucoseContext, systolic: systolicNumber, diastolic: diastolicNumber, heartRate: heartRateNumber },
           { timeout: 5000 }
         );
-        if (ai.data?.prediction !== undefined && !ai.data?.error) {
-          aiPrediction = String(ai.data.prediction);
+        const parsedPrediction = readModelPrediction(ai.data);
+        if (parsedPrediction) {
+          modelResult = parsedPrediction;
+          aiPrediction = parsedPrediction.prediction || "Không xác định";
           aiRecommendation = ai.data.recommendation || "Không có khuyến nghị";
-          predictionStatus = "available";
+          predictionStatus = parsedPrediction.predictionStatus;
         }
       } catch (error) {
         // Do not log medical payloads, service URLs or connection strings.
@@ -196,6 +219,8 @@ exports.addHealth = async (req, res) => {
       bmi: roundedBMI,
 
       glucose: glucoseNumber,
+      glucoseUnit: "mg/dL",
+      glucoseContext,
 
       systolic: systolicNumber,
 
@@ -205,7 +230,8 @@ exports.addHealth = async (req, res) => {
 
       prediction: aiPrediction,
       predictionStatus,
-      predictionSource: predictionStatus === "available" ? "python-model" : null,
+      ...modelResult,
+      predictionSource: modelResult.predictionSource || null,
       riskSource: "monitoring-rule",
       monitoringRuleVersion: getRisk.ruleVersion,
 
