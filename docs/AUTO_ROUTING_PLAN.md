@@ -1,0 +1,52 @@
+# DOCTIS 2.0 — Kế hoạch điều phối tự động
+
+## Phạm vi và nguồn yêu cầu
+
+Triển khai trên `doctis-v2` theo tài liệu `Prompt_DOCTIS_2.0_Dieu_phoi_tu_dong.docx` do chủ dự án cung cấp. Yêu cầu trực tiếp trong cuộc trò chuyện cho phép và yêu cầu commit sau mỗi pha, được ưu tiên hơn câu không commit trong tài liệu. Không push, deploy, truy cập ghi production, reset Git hoặc thay thế các tệp chưa được theo dõi.
+
+Mốc xuất phát: `doctis-v2` và `backup-doctis-v1` ở `240f0e1`; `main` ở `c687820`. Các mục chưa theo dõi được giữ nguyên: `DOCTIS_GitHub.txt`, `DOCTIS_MaNguon_2026-11-25.zip`, `Tai_lieu_bao_ve_DOCTIS/`.
+
+## Baseline và kiến trúc
+
+- React 19/CRA, Express 5/Node >=20, MongoDB/Mongoose 9, Expo/React Native, Flask/scikit-learn. Giữ modular monolith, thêm worker MongoDB riêng; không thêm Redis.
+- Baseline thực chạy ở pha phân tích: 174 unit test Backend đạt, 1 test Python bỏ qua; 121 tệp JS đúng cú pháp; bản quy tắc Backend/Frontend/Python đồng bộ. Chưa chạy integration DB, frontend/native hoặc tải trong baseline.
+- AI không sửa/huấn luyện lại. SHA-256 `AI/health_model.pkl`: `105799d15706c395fa1b43347bc073ca7a2195edd7a89b16c066e19ab1615444`. Artifact này bị Git bỏ qua, nhánh backup không thay thế sao lưu artifact.
+- Các invariant: một DoctorAssignment active/bệnh nhân; giữ enum SupportRequest gốc; acceptedAt có bằng chứng tiếp nhận; bác sĩ đúng hospital và assignment mới có quyền; User/SupportRequest/DoctorAssignment đồng bộ trong transaction; giữ mọi lịch sử chăm sóc.
+- Backend hiện đọc `health_ai` từ cấu hình local, có cấu hình Atlas bảo trì riêng. Không dùng các cấu hình đó cho nâng cấp. Tất cả script ghi/test mới chỉ cho phép Mongo local độc lập, database `doctis_v2_dev`, cổng 27029, replica set `doctis-v2-dev`, dbPath riêng trong `.local-doctis-v2`.
+
+## Thiết kế
+
+- Mở rộng Hospital/SupportRequest/DoctorAssignment; bổ sung membership hospital_admin tương thích role cũ, DoctorProfile, HospitalCapacity/DoctorCapacity, DoctorPanel (giới hạn theo dõi không reset theo ngày), RoutingJob, RoutingDecision, RoutingReservation, RoutingControl và lệnh idempotent.
+- Nguồn sự thật phân công vẫn là DoctorAssignment. Counters là dữ liệu dẫn xuất có công cụ đối soát; không tự sửa dữ liệu legacy chưa rõ nguồn.
+- Job được ghi cùng transaction với hồ sơ; claim bằng lease, fencing token, retry giới hạn, backoff/jitter và hàng ngoại lệ. Không gọi mạng trong transaction.
+- Lọc điều kiện cứng trước xếp hạng; missing distance không bằng 0. Tọa độ chỉ sử dụng khi có nguồn và xác minh; geocoding qua adapter có timeout/cache/quota, mặc định tắt. Không gửi tên/CCCD/chẩn đoán.
+- Doctor balancing: normalized weighted least load, lastAssignedAt và ID xử lý hòa; giới hạn mới/ngày, công việc/ca và active panel độc lập. Manual và auto cùng reserve/consume/release.
+- Hospital admission manual mặc định. Authorized auto phải có tham chiếu chính sách, người xác minh và thời điểm. Không tự tạo acceptedAt để vượt quyền.
+- Feature flag AUTO_ROUTING_ENABLED=false mặc định; pilot allowlist bệnh viện; dry-run không ghi. Pause ngừng claim, reservation vẫn được thu hồi an toàn; rollback giữ assignment hợp lệ.
+- UI giữ thiết kế hiện có, bổ sung trạng thái bệnh nhân, bảng điều phối/cấu hình/ngoại lệ Admin, dashboard cơ sở, hàng việc bác sĩ và khả năng xem/yêu cầu điều phối Mobile.
+
+## Pha triển khai và kiểm chứng
+
+| Pha | Phạm vi tệp dự kiến | Điều kiện hoàn thành |
+| --- | --- | --- |
+| 0 | Tài liệu này | Audit, baseline, mapping yêu cầu, commit kế hoạch |
+| 1 | backend/models, config, scripts, tests; .gitignore | DB riêng được xác minh; schema/index an toàn; migration dry-run/seed giả/rollback không xóa; test compatibility |
+| 2 | backend/services/routing, worker, tests | Ranking, capacity, lease/outbox, audit/reservation; test 100/10, 101, 20+10, tranh chấp slot cuối và lỗi worker |
+| 3 | routes/controllers, registration/coordination, frontend và mobile | Hợp đồng API, RBAC/scoping, admission/doctor confirmation, giao diện vận hành thực |
+| 4 | tests, scripts tải và report | Regression/concurrency/security/fault injection, build Web/Mobile, phép đo tải có cấu hình rõ |
+| 5 | docs và env.example | Hướng dẫn chạy, API, migration/rollback, báo cáo thực, giới hạn và commit bàn giao |
+
+## Ma trận nghiệm thu
+
+- Dữ liệu: GeoJSON/index; dịch vụ/chuyên môn/ca/nghỉ; ngày Asia/Ho_Chi_Minh; counters/reservations/active panel; metadata actor system không giả admin.
+- Engine: danh mục verified/eligible, consent, lựa chọn cơ sở, khoảng cách thiếu hoặc vượt phạm vi, fallback minh bạch, FIFO trong cùng priority, giữ bác sĩ hiện hành.
+- Đồng thời: outbox không mất/trùng, lease stale bị chặn, retry/crash, giải phóng hết hạn một lần, manual/auto chung invariant, counter không âm/không quá giới hạn.
+- Phân quyền: patient chỉ chính mình; doctor sau acceptedAt/assignment; hospital manager đúng membership; chính sách/công suất chỉ người được ủy quyền; không có public worker endpoint.
+- Tích hợp: đăng nhập không tạo job, địa chỉ không tự chuyển bác sĩ, giữ chức năng appointment/chat/prescription/care-plan/AI; notification polling jitter/backoff/visibility và phản hồi có điều kiện.
+- Hiệu năng: phân trang query/index, explain, metrics không chứa PII, tải giả lập 10/50/100 RPS và burst 200 RPS/60 giây nếu hạ tầng cho phép; báo SLO thực đo, không suy diễn khả năng production.
+- Cần xác nhận trước pilot thật: chuyên môn/lịch trực/công suất, quyền tự tiếp nhận, trọng số, chính sách chuyển xa, ưu tiên/khẩn cấp và nghĩa vụ bảo vệ dữ liệu. Các giá trị thiếu giữ manual/disabled.
+
+## Tiến độ
+
+- Pha 0: đã kiểm tra lại nhánh và trạng thái, đọc đầy đủ tài liệu yêu cầu, kế thừa baseline đã xác minh. Không có AGENTS.md trên đĩa; tuân thủ nội dung người dùng cung cấp.
+- Các pha còn lại: đang triển khai; kết quả kiểm thử sẽ được ghi theo thực tế, không dùng nội dung tài liệu làm bằng chứng đã chạy.
