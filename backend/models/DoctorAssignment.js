@@ -31,6 +31,13 @@ const doctorAssignmentSchema =
       },
       hospitalId: { type: mongoose.Schema.Types.ObjectId, ref: "Hospital", default: null },
       supportRequestId: { type: mongoose.Schema.Types.ObjectId, ref: "SupportRequest", default: null },
+      assignmentSource: { type: String, enum: ["auto", "manual", "legacy"], default: "legacy" },
+      actorType: { type: String, enum: ["user", "system"], default: "user" },
+      policyVersion: { type: Number, default: null },
+      decisionId: { type: mongoose.Schema.Types.ObjectId, ref: "RoutingDecision", default: null },
+      reservationId: { type: mongoose.Schema.Types.ObjectId, ref: "RoutingReservation", default: null },
+      workStatus: { type: String, enum: ["pending", "completed", "released", "legacy"], default: "legacy" },
+      workCompletedAt: { type: Date, default: null },
 
       assignedAt: {
         type: Date,

@@ -21,3 +21,4 @@ AI/data/*.csv
 /.deploy-tmp/
 /.local-public-check/
 **/__pycache__/
+/.local-doctis-v2/

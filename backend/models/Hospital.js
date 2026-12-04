@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { point, hospitalPolicy } = require("./routingSchemas");
 const schema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 200 },
   address: { type: String, required: true, trim: true, maxlength: 500 },
@@ -11,6 +12,10 @@ const schema = new mongoose.Schema({
   verifiedAt: { type: Date, default: null },
   verifiedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
   active: { type: Boolean, default: true },
+  location: { type: point, default: undefined },
+  locationVerifiedAt: { type: Date, default: null },
+  locationSource: { type: String, default: "", maxlength: 500 },
+  routingPolicy: { type: hospitalPolicy, default: () => ({}) },
   diabetesCare: {
     eligible: { type: Boolean, default: false },
     selectionId: { type: String, default: "" },
@@ -27,4 +32,5 @@ const schema = new mongoose.Schema({
   revision: { type: Number, default: 0 },
 }, { timestamps: true });
 schema.index({ active: 1, verified: 1, acceptingPatients: 1, wardId: 1 });
+schema.index({ location: "2dsphere" }, { name: "verified_routing_location" });
 module.exports = mongoose.model("Hospital", schema);

@@ -160,6 +160,16 @@ const userSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       default: null
+    },
+    hospitalMemberships: {
+      type: [{
+        hospitalId: { type: mongoose.Schema.Types.ObjectId, ref: "Hospital", required: true },
+        role: { type: String, enum: ["hospital_admin"], required: true },
+        active: { type: Boolean, default: true },
+        grantedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+        grantedAt: { type: Date, default: Date.now },
+      }],
+      default: [],
     }
   },
   {
