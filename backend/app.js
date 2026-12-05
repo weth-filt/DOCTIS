@@ -79,7 +79,8 @@ app.use((req, res, next) => {
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "x-auth-token"],
+    allowedHeaders: ["Content-Type", "Authorization", "x-auth-token", "If-None-Match"],
+    exposedHeaders: ["ETag"],
     // Cache the browser's CORS preflight; every API action still checks its JWT
     // and current permissions normally. This avoids repeat OPTIONS round trips.
     maxAge: 600,
@@ -164,6 +165,7 @@ app.use("/api/public", require("./routes/publicCatalogRoutes"));
 app.use("/api/admin/catalog", require("./routes/adminCatalogRoutes"));
 app.use("/api/admin/intakes", require("./routes/intakeRoutes"));
 app.use("/api/care-team", require("./routes/careTeamRoutes"));
+app.use("/api/v2/routing", require("./routes/routingRoutes"));
 app.use("/api/notifications", require("./routes/notificationRoutes"));
 app.use("/api/internal/scheduler", require("./routes/schedulerRoutes"));
 

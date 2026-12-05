@@ -139,15 +139,7 @@ async function processJob(job, { config = settings(), now = () => new Date() } =
     if (job.stage === "hospital") {
       if (intake.status !== "waiting_hospital") { await queue.fence(job, session, now(), true); return { outcome: "state_already_advanced" }; }
       const ranked = await hospitalCandidates(intake, session, config, now());
-      if (!ranked.eligible.length) {
-        await audit(intake, "hospital_ranking", "waiting_capacity", { candidates: ranked.all, session });
-        // Commit the decision and schedule retry atomically; no invented selection.
-        await change(intake, { routingStatus: "waiting_capacity", routingReason: "NO_ELIGIBLE_HOSPITAL", nextAttemptAt: new Date(now().getTime() + 30000) }, "routing_wait", { session });
-        await queue.fence(job, session, now());
-        await Job.updateOne({ _id: job._id, leaseToken: job.leaseToken }, { $set: { status: job.attempts >= config.maxAttempts ? "dead" : "queued", leaseToken: null, leaseUntil: null, nextAttemptAt: new Date(now().getTime() + 30000), lastErrorCode: "NO_ELIGIBLE_HOSPITAL" } }, { session });
-        if (job.attempts >= config.maxAttempts) await Intake.updateOne({ _id: intake._id }, { $set: { routingStatus: "exception" } }, { session });
-        return { outcome: "waiting_capacity" };
-      }
+      if (!ranked.eligible.length) return waitForCapacity(intake, job, ranked.all, "NO_ELIGIBLE_HOSPITAL", session, now(), config);
       await audit(intake, "hospital_ranking", "eligible", { candidates: ranked.all, session });
       intake = await selectHospital(intake, ranked.eligible[0], { session, now: now() });
     } else {
@@ -156,7 +148,7 @@ async function processJob(job, { config = settings(), now = () => new Date() } =
       const hospital = await validHospital(intake, session);
       if (!config.hospitalIds.some(id => same(id, hospital._id))) throw routingError("HOSPITAL_NOT_IN_PILOT");
       const ranked = await doctorCandidates(intake, hospital, session, now());
-      if (!ranked.eligible.length) throw routingError("NO_ELIGIBLE_DOCTOR");
+      if (!ranked.eligible.length) return waitForCapacity(intake, job, ranked.all, "NO_ELIGIBLE_DOCTOR", session, now(), config);
       const candidate = ranked.eligible[0];
       await audit(intake, "doctor_ranking", "eligible", { candidates: ranked.all, hospitalId: hospital._id, session });
       const reservation = await capacity.reserve({ intake, hospital, doctor: candidate.doctor, profile: candidate.profile, shift: candidate.shift, session, now: now() });
@@ -168,6 +160,15 @@ async function processJob(job, { config = settings(), now = () => new Date() } =
     await queue.fence(job, session, now(), true);
     return { outcome: intake.routingStatus, intakeId: intake._id };
   });
+}
+async function waitForCapacity(intake, job, candidates, code, session, now, config) {
+  const dead = job.attempts >= config.maxAttempts;
+  const next = new Date(now.getTime() + Math.min(300000, 15000 * 2 ** Math.min(job.attempts, 5)) * (.75 + Math.random() * .5));
+  await audit(intake, `${job.stage}_ranking`, dead ? "exception" : "waiting_capacity", { reason: code, candidates, session });
+  await change(intake, { routingStatus: dead ? "exception" : "waiting_capacity", routingReason: code, nextAttemptAt: dead ? null : next }, "routing_wait", { session, now });
+  await queue.fence(job, session, now);
+  await Job.updateOne({ _id: job._id, leaseToken: job.leaseToken }, { $set: { status: dead ? "dead" : "queued", leaseToken: null, leaseUntil: null, nextAttemptAt: next, lastErrorCode: code } }, { session });
+  return { outcome: dead ? "exception" : "waiting_capacity" };
 }
 async function expireReservations({ now = new Date(), limit = 100 } = {}) {
   const expired = await Reservation.find({ status: "reserved", expiresAt: { $lte: now } }).sort({ expiresAt: 1 }).limit(limit).lean();

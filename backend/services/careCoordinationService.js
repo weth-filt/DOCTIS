@@ -13,6 +13,7 @@ function createCareCoordinationService({ UserModel = User, HospitalModel = Hospi
     requireId(id, "Hồ sơ tiếp nhận");
     const value = await Intake.findById(id).session(session).lean().exec();
     if (!value) throw problem("INTAKE_NOT_FOUND", "Không tìm thấy hồ sơ tiếp nhận.", 404);
+    if (value.routingVersion > 0) throw problem("USE_V2_ROUTING", "Hồ sơ này dùng điều phối 2.0. Mở mục Điều phối chăm sóc để kiểm tra công suất và ghi nhận quyết định.", 409);
     const patient = await UserModel.updateOne({ _id: value.patientId, role: "user" }, { $inc: { __v: 1 } }, { session });
     if (!patient.matchedCount) throw problem("PATIENT_NOT_FOUND", "Tài khoản không còn vai trò bệnh nhân. Vui lòng tải lại hồ sơ.", 409);
     return value;
@@ -115,7 +116,7 @@ function createCareCoordinationService({ UserModel = User, HospitalModel = Hospi
       const patient = await UserModel.findOneAndUpdate({ _id: patientId, role: "user" }, { $set: address, $inc: { __v: 1 } }, { returnDocument: "after", session }).select("_id wardId address city").lean().exec();
       if (!patient) throw problem("PATIENT_NOT_FOUND", "Không tìm thấy tài khoản bệnh nhân.", 404);
       let intake = await Intake.findOne({ patientId }).session(session).lean().exec();
-      if (intake) intake = await change(intake, { address: address.address, wardId: address.wardId, city: address.city }, "update_address", patientId, "Bệnh nhân cập nhật địa chỉ; không tự thay đổi bệnh viện hoặc bác sĩ.", session);
+      if (intake) intake = await change(intake, { address: address.address, wardId: address.wardId, city: address.city, ...(intake.routingVersion > 0 ? { patientLocation: null, locationSource: "", locationVerifiedAt: null } : {}) }, "update_address", patientId, "Bệnh nhân cập nhật địa chỉ; không tự thay đổi bệnh viện hoặc bác sĩ.", session);
       else [intake] = await Intake.create([{ patientId, ...address, status: "waiting_hospital", history: [{ action: "complete_legacy_address", toStatus: "waiting_hospital", actorId: patientId, at: now(), revision: 0 }] }], { session });
       await notify({ recipientRole: "admin", eventKey: `intake:${intake._id}:${intake.revision}:address`, type: "patient_address_updated", title: "Bệnh nhân đã bổ sung địa chỉ", message: "Cần đối chiếu địa chỉ và cập nhật bệnh viện phù hợp. Phân công cũ nếu có vẫn được giữ đến khi admin chuyển bệnh viện rõ ràng.", entityType: "intake", entityId: intake._id }, { session });
       return intake;

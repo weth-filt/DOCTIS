@@ -3,6 +3,7 @@ import { FaHospital, FaMapMarkerAlt, FaPhone, FaUserMd } from "react-icons/fa";
 import API from "../../services/api";
 import { errorText, intakeLabel, personName } from "./coordinationUtils";
 import "../../CSS/coordination.css";
+import PatientRoutingPanel from "./PatientRoutingPanel";
 
 export default function CareTeamPanel({ active = true, refreshKey = 0, onEditAddress }) {
   const [data, setData] = useState(null);
@@ -33,5 +34,7 @@ export default function CareTeamPanel({ active = true, refreshKey = 0, onEditAdd
       <div className="coord-care-grid"><article><span className="coord-large-icon"><FaHospital /></span><h3>{hospital?.name || "Chờ cập nhật bệnh viện"}</h3>{hospital ? <><p><FaMapMarkerAlt aria-hidden="true" />{hospital.address || "Admin cần bổ sung địa chỉ bệnh viện."}</p>{hospital.phone && <p><FaPhone aria-hidden="true" /><a href={`tel:${String(hospital.phone).replace(/[^+\d]/g, "")}`}>{hospital.phone}</a></p>}<p className="coord-note">Mang thông tin hồ sơ và giấy tờ cần thiết đến bệnh viện để được tiếp nhận. Thông tin điều phối này chưa phải lịch hẹn khám; bạn xem lịch đã tạo tại mục Lịch hẹn.</p></> : <p>Admin sẽ đối chiếu địa chỉ của bạn và cập nhật bệnh viện phù hợp. Thông báo sẽ được lưu trong tài khoản.</p>}</article>
       <article><span className="coord-large-icon"><FaUserMd /></span><h3>{doctor ? personName(doctor) : "Chờ bác sĩ phụ trách"}</h3>{doctor ? <><p>Bác sĩ phụ trách theo phân công đang được hệ thống ghi nhận.</p>{doctor.phone && <p><FaPhone aria-hidden="true" />{doctor.phone}</p>}</> : <p>{status === "accepted" ? "Bệnh viện đã tiếp nhận. Admin sẽ ghi nhận bác sĩ do bệnh viện quyết định." : "Bác sĩ chỉ được ghi nhận sau khi bệnh viện tiếp nhận và quyết định phân công."}</p>}</article></div>
     </>}
+    <PatientRoutingPanel active={active} />
+    <a className="routing-link" href="/routing">Mở không gian điều phối</a>
   </section>;
 }

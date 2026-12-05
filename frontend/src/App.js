@@ -64,6 +64,7 @@ import "./CSS/studio-experience.css";
 const Dashboard = lazy(loadPatientWorkspace);
 const DoctorDashboard = lazy(loadDoctorWorkspace);
 const AdminDashboard = lazy(loadAdminWorkspace);
+const RoutingWorkspace = lazy(() => import("./pages/RoutingWorkspace"));
 
 function WorkspaceLoading() {
   return <main className="workspace-loading" role="status" aria-live="polite"><span aria-hidden="true" /><h1>Đang mở không gian chăm sóc…</h1><p>Đang tải giao diện của bạn.</p></main>;
@@ -86,6 +87,7 @@ function App() {
   return (
     <StudioPreferencesProvider><HeartSceneProvider><BrowserRouter>
       <Routes>
+        <Route path="/routing" element={<WorkspaceReady><RoutingWorkspace /></WorkspaceReady>} />
 
         {/* =================================================
             AUTH

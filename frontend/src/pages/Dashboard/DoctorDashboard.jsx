@@ -1085,6 +1085,7 @@ export default function DoctorDashboard() {
       {roleNavOpen && <button className="role-menu-backdrop" type="button" aria-label="Close menu" onClick={() => setRoleNavOpen(false)} />}
       <main className={`doctor-main ${activeMenu === "messages" ? "doctor-main-messages studio-doctor-messages" : ""}`}>
         <header className={activeMenu === "messages" ? "conversation-page-heading" : "role-topbar"}>
+          <a className="coord-secondary" href="/routing">Hàng việc và lịch trực</a>
           <button className="role-menu-toggle" type="button" onClick={() => setRoleNavOpen(v => !v)} aria-label="Menu" aria-expanded={roleNavOpen}>☰</button>
           <div>
             <div className={activeMenu === "messages" ? "conversation-page-kicker" : "eyebrow"}>

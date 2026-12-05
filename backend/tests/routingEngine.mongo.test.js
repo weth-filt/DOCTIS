@@ -11,6 +11,8 @@ const User = require("../models/User"), Hospital = require("../models/Hospital")
 const enabled = process.env.DOCTIS_V2_DB_TEST === "1";
 const prefix = `v2-${Date.now().toString(36)}-${Math.random().toString(16).slice(2, 8)}`;
 const hospitalIds = [], userIds = [], wardIds = [], intakeIds = [];
+const commandKeys = [];
+const requestKey = actor => { const key = require("node:crypto").randomUUID(); commandKeys.push(`${actor.id}:${key}`); return key; };
 let serial = 0;
 const shifts = [{ code: "full", start: "00:00", end: "00:00", weekdays: [0, 1, 2, 3, 4, 5, 6] }];
 const config = { enabled: true, hospitalIds, maxAttempts: 6, leaseMs: 120000, concurrency: 4 };
@@ -23,6 +25,7 @@ after(async () => {
     await Assignment.deleteMany({ patientId: { $in: userIds } });
     await Intake.deleteMany({ _id: { $in: intakeIds } });
     await Profile.deleteMany({ userId: { $in: userIds } });
+    await require("../models/RoutingCommand").deleteMany({ key: { $in: commandKeys } });
     await Panel.deleteMany({ doctorId: { $in: userIds } });
     for (const name of ["HospitalCapacity", "DoctorCapacity"]) await require(`../models/${name}`).deleteMany({ hospitalId: { $in: hospitalIds } });
     await User.deleteMany({ _id: { $in: userIds } }); await Hospital.deleteMany({ _id: { $in: hospitalIds } }); await Ward.deleteMany({ _id: { $in: wardIds } });
@@ -106,4 +109,89 @@ test("100 concurrent reservations for the last slot never overbook or produce ne
   const attempts = await Promise.allSettled(Array.from({ length: 100 }, () => transaction(session => capacity.reserve({ intake: row.toObject(), hospital: f.hospital.toObject(), shift, session }))));
   assert.equal(attempts.filter(a => a.status === "fulfilled").length, 1);
   const daily = await require("../models/HospitalCapacity").findOne({ hospitalId: f.hospital._id, shiftKey: "day" }).lean(); assert.equal(daily.reserved, 1); assert.equal(daily.assignedToday, 0);
+});
+
+test("admin and worker race shares capacity; stale revision and replay cannot create another assignment", { skip: !enabled, timeout: 60000 }, async () => {
+  const f = await fixture([1]); const [row] = await patients(f, 1);
+  await engine.processJob(await queue.claim({ config }), { config });
+  const intake = await Intake.findById(row._id).lean(), job = await queue.claim({ config });
+  const actor = { id: String(f.admin._id), role: "admin" }, body = { revision: intake.revision, doctorId: String(f.doctors[0]._id), reason: "SYNTHETIC override", requestId: requestKey(actor) };
+  const commands = require("../services/routing/routingCommandService");
+  const results = await Promise.allSettled([commands.act(actor, String(row._id), "assign", body), engine.processJob(job, { config })]);
+  assert.ok(results.some(r => r.status === "fulfilled"));
+  assert.equal(await Assignment.countDocuments({ patientId: row.patientId, status: "active" }), 1);
+  const panel = await Panel.findOne({ doctorId: f.doctors[0]._id }).lean(); assert.equal(panel.active, 1); assert.equal(panel.reserved, 0);
+  if (results[0].status === "fulfilled") assert.deepEqual(await commands.act(actor, String(row._id), "assign", body), results[0].value);
+  await assert.rejects(commands.act(actor, String(row._id), "assign", { ...body, requestId: requestKey(actor) }), e => e.code === "STALE_INTAKE");
+});
+
+test("work completion releases workload once, preserves panel and daily count; end care releases panel", { skip: !enabled, timeout: 60000 }, async () => {
+  const f = await fixture([1]); const [row] = await patients(f, 1); await drain();
+  const commands = require("../services/routing/routingCommandService"), doctor = { id: String(f.doctors[0]._id), role: "doctor" };
+  let intake = await Intake.findById(row._id).lean();
+  const body = { revision: intake.revision, requestId: requestKey(doctor) };
+  await commands.act(doctor, String(row._id), "complete-work", body); await commands.act(doctor, String(row._id), "complete-work", body);
+  const buckets = await require("../models/DoctorCapacity").find({ doctorId: doctor.id }).lean();
+  assert.equal(buckets.find(b => b.shiftKey === "day").assignedToday, 1); assert.equal(buckets.find(b => b.shiftKey !== "day").pendingWorkUnits, 0);
+  assert.equal((await Panel.findOne({ doctorId: doctor.id })).active, 1);
+  intake = await Intake.findById(row._id).lean(); const admin = { id: String(f.admin._id), role: "admin" };
+  await commands.act(admin, String(row._id), "end-care", { revision: intake.revision, requestId: requestKey(admin), reason: "SYNTHETIC care ended" });
+  assert.equal((await Panel.findOne({ doctorId: doctor.id })).active, 0); assert.equal(await Assignment.countDocuments({ patientId: row.patientId, status: "active" }), 0);
+  assert.equal(await Assignment.countDocuments({ patientId: row.patientId, status: "ended" }), 1);
+});
+
+test("failure after assignment before notification rolls back every grant and replays without loss", { skip: !enabled, timeout: 60000 }, async () => {
+  const f = await fixture([1]); const [row] = await patients(f, 1); await engine.processJob(await queue.claim({ config }), { config });
+  const job = await queue.claim({ config }), Notification = require("../models/Notification"), original = Notification.findOneAndUpdate;
+  try { Notification.findOneAndUpdate = () => { throw Object.assign(new Error("synthetic fault"), { code: "SYNTHETIC_NOTIFY_FAULT" }); }; await assert.rejects(engine.processJob(job, { config }), e => e.code === "SYNTHETIC_NOTIFY_FAULT"); }
+  finally { Notification.findOneAndUpdate = original; }
+  assert.equal(await Assignment.countDocuments({ patientId: row.patientId }), 0);
+  assert.equal((await Intake.findById(row._id)).status, "accepted"); assert.equal((await Job.findById(job._id)).status, "running");
+  await engine.processJob(job, { config }); assert.equal(await Assignment.countDocuments({ patientId: row.patientId }), 1);
+});
+
+test("HTTP scope denies cross-hospital, forged role and patient admin calls; doctor hold hides identity", { skip: !enabled, timeout: 60000 }, async () => {
+  const f = await fixture([2], { manual: true, confirmation: true }); const [row] = await patients(f, 1); await drain();
+  const manager = await user("user", { hospitalMemberships: [{ hospitalId: f.hospital._id, active: true, role: "hospital_admin", grantedBy: f.admin._id }] });
+  const outsider = await user("user", { hospitalMemberships: [{ hospitalId: new mongoose.Types.ObjectId(), active: true, role: "hospital_admin", grantedBy: f.admin._id }] });
+  const express = require("express"), jwt = require("jsonwebtoken"), app = express(), priorSecret = process.env.JWT_SECRET;
+  process.env.JWT_SECRET = require("node:crypto").randomBytes(32).toString("hex");
+  app.use(express.json()); app.use("/routing", require("../routes/routingRoutes"));
+  const server = app.listen(0, "127.0.0.1"); await new Promise(resolve => server.once("listening", resolve));
+  const url = `http://127.0.0.1:${server.address().port}/routing`;
+  const call = (account, path, method = "GET", body) => fetch(url + path, { method, headers: { "Content-Type": "application/json", Authorization: `Bearer ${jwt.sign({ id: String(account._id), role: "admin" }, process.env.JWT_SECRET)}` }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  try {
+    assert.equal((await call(outsider, `/hospitals/${f.hospital._id}/doctors`)).status, 403);
+    assert.equal((await call(manager, "/metrics")).status, 403);
+    assert.equal((await (await call(outsider, "/queue")).json()).rows.length, 0);
+    let intake = await Intake.findById(row._id).lean(); const actor = { id: String(manager._id) };
+    assert.equal((await call(manager, `/intakes/${row._id}/accept`, "POST", { revision: intake.revision, requestId: requestKey(actor) })).status, 200);
+    await drain();
+    const response = await (await call(f.doctors[0], "/queue")).json();
+    assert.equal(response.rows.length, 1); assert.equal(response.rows[0].patientId, undefined); assert.equal(response.rows[0].consent, undefined);
+    intake = await Intake.findById(row._id).lean(); const d = { id: String(f.doctors[0]._id) };
+    assert.equal((await call(f.doctors[0], `/intakes/${row._id}/doctor-confirm`, "POST", { revision: intake.revision, requestId: requestKey(d) })).status, 200);
+    assert.equal(await Assignment.countDocuments({ patientId: row.patientId, status: "active" }), 1);
+  } finally { await new Promise(resolve => server.close(resolve)); if (priorSecret === undefined) delete process.env.JWT_SECRET; else process.env.JWT_SECRET = priorSecret; }
+});
+
+test("registration commits outbox once; repeated login is read-only; revoking membership takes immediate effect", { skip: !enabled, timeout: 60000 }, async () => {
+  const f = await fixture([1]); const key = `${prefix}-${++serial}`, previous = process.env.AUTO_ROUTING_ENABLED; process.env.AUTO_ROUTING_ENABLED = "true";
+  try {
+    const body = { cccd: key, username: key, email: `${key}@example.test`, fullName: "SYNTHETIC REGISTRATION", password: "synthetic-test-only", confirmPassword: "synthetic-test-only", requestId: key, address: "Synthetic street", wardId: String(f.ward._id), city: "Đà Nẵng", routing: { consent: { sharing: true, careNeedConfirmed: true, allowUnknownDistance: true, preferredHospitalId: String(f.hospital._id) } } };
+    const register = require("../services/registrationService").registerPatient;
+    const first = await register(body); userIds.push(first.user._id); intakeIds.push(first.intakeId);
+    assert.equal((await register(body)).replayed, true); assert.equal(await Job.countDocuments({ intakeId: first.intakeId }), 1);
+    // Exercise the real login route; the token is not printed or persisted.
+    const express = require("express"), app = express(), priorSecret = process.env.JWT_SECRET; process.env.JWT_SECRET = "synthetic-secret-for-login-test-only";
+    app.use(express.json()); app.use("/auth", require("../routes/authRoutes"));
+    const server = app.listen(0, "127.0.0.1"); await new Promise(resolve => server.once("listening", resolve));
+    try { for (let n = 0; n < 3; n++) assert.equal((await fetch(`http://127.0.0.1:${server.address().port}/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: body.email, password: body.password }) })).status, 200); }
+    finally { await new Promise(resolve => server.close(resolve)); if (priorSecret === undefined) delete process.env.JWT_SECRET; else process.env.JWT_SECRET = priorSecret; }
+    assert.equal(await Job.countDocuments({ intakeId: first.intakeId }), 1);
+    const manager = await user("user", { hospitalMemberships: [{ hospitalId: f.hospital._id, active: false, role: "hospital_admin", grantedBy: f.admin._id }] });
+    const actor = { id: String(manager._id), role: "admin", hospitalMemberships: [{ hospitalId: f.hospital._id, active: true, role: "hospital_admin" }] };
+    await assert.rejects(require("../services/routing/routingManagementService").hospitalPolicy(actor, String(f.hospital._id), { revision: 1, requestId: requestKey(actor), policy: { enabled: false } }), e => e.code === "HOSPITAL_SCOPE_REQUIRED");
+    await Job.updateMany({ intakeId: first.intakeId }, { $set: { status: "cancelled" } });
+  } finally { if (previous === undefined) delete process.env.AUTO_ROUTING_ENABLED; else process.env.AUTO_ROUTING_ENABLED = previous; }
 });

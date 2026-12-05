@@ -230,6 +230,7 @@ export default function AdminDashboard() {
       <AnimatePresence><WorkspaceNotice feedback={feedback} onClose={() => setFeedback(null)} /></AnimatePresence>
       <main className="admin-main">
         <header className="admin-topbar">
+          <a className="coord-secondary" href="/routing">Điều phối tự động và công suất</a>
           <button className="role-menu-toggle" type="button" onClick={() => setRoleNavOpen(v => !v)} aria-label="Menu" aria-expanded={roleNavOpen}>☰</button>
           <div>
             <span className="admin-eyebrow"><i /> SMART HEALTH PLATFORM</span>

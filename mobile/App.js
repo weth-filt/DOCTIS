@@ -14,6 +14,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { AmbientArt, CountValue, feedback, HealthArt, Icon, Intro, LetterGreeting, MotionProvider, Pressable, Reveal, Skeleton, successFeedback, useReducedMotion } from './ui/design';
 import { styles } from './ui/styles';
 import { prepareAvatar } from './ui/avatar';
+import RoutingPanel, { RegistrationRouting } from './ui/RoutingPanel';
 import {
   ActivityIndicator,
   Animated,
@@ -203,6 +204,7 @@ export default function App() {
 function WorkspaceApp() {
   const [authMode, setAuthMode] = useState('login');
   const [authForm, setAuthForm] = useState(registrationFields);
+  const [routingConsent, setRoutingConsent] = useState(undefined);
   const [authBusy, setAuthBusy] = useState(false);
   const authSubmitLock = useRef(false);
   const registrationAttempt = useRef(null);
@@ -480,7 +482,7 @@ function WorkspaceApp() {
     setNotice('');
     try {
       if (authMode === 'register') {
-        const payload = { cccd: authForm.cccd.trim(), username: authForm.username.trim(), email, password: authForm.password, confirmPassword: authForm.confirmPassword, address: authForm.address.trim(), wardId: authForm.wardId, city: 'Đà Nẵng' };
+        const payload = { cccd: authForm.cccd.trim(), username: authForm.username.trim(), email, password: authForm.password, confirmPassword: authForm.confirmPassword, address: authForm.address.trim(), wardId: authForm.wardId, city: 'Đà Nẵng', ...(routingConsent ? { routing: { consent: routingConsent } } : {}) };
         const signature = JSON.stringify(payload);
         if (registrationAttempt.current?.signature !== signature) registrationAttempt.current = { signature, requestId: createRegistrationKey() };
         await api('/auth/register', { method: 'POST', body: { ...payload, requestId: registrationAttempt.current.requestId } });
@@ -768,6 +770,7 @@ function WorkspaceApp() {
                 </View>
               </>}
               <ActionButton title={authMode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'} onPress={submitAuth} disabled={authBusy || (authMode === 'register' && (wardsLoading || !!wardsError || !registrationWards.length))} loading={authBusy} style={styles.authSubmit} />
+              {authMode === 'register' && <RegistrationRouting api={api} value={routingConsent} onChange={setRoutingConsent} disabled={authBusy} />}
               <Pressable style={styles.switchAuth} disabled={authBusy} onPress={() => { setError(''); setNotice(''); setAuthMode(authMode === 'login' ? 'register' : 'login'); }}>
                 <Text style={styles.switchText}>{authMode === 'login' ? 'Chưa có tài khoản? ' : 'Đã có tài khoản? '}<Text style={styles.switchStrong}>{authMode === 'login' ? 'Đăng ký' : 'Đăng nhập'}</Text></Text>
               </Pressable>
@@ -786,7 +789,7 @@ function WorkspaceApp() {
   const renderScreen = () => {
     if (!dataReady && !['home', 'ai'].includes(tab)) return <><ScreenTitle eyebrow="KHÔNG GIAN CHĂM SÓC" title={NAV_ITEMS.find(item => item.id === tab)?.label || 'Bác sĩ phụ trách'} subtitle="Đang cập nhật dữ liệu của bạn…" /><Skeleton /><Skeleton /></>;
     if (tab === 'health') return <HealthScreen health={health} history={history} form={healthForm} setForm={setHealthForm} onSave={submitHealth} busy={healthBusy} />;
-    if (tab === 'care') return <CareScreen carePlan={carePlan} prescriptions={prescriptions} activeDay={careActiveDay} setActiveDay={setCareActiveDay} doneIds={careDoneIds} onToggleActivity={toggleCareActivity} remindedIds={careRemindedIds} reminderBusyId={careReminderBusyId} onCreateReminder={createCareReminder} />;
+    if (tab === 'care') return <><RoutingPanel api={api} token={token} createRequestKey={createRegistrationKey} /><CareScreen carePlan={carePlan} prescriptions={prescriptions} activeDay={careActiveDay} setActiveDay={setCareActiveDay} doneIds={careDoneIds} onToggleActivity={toggleCareActivity} remindedIds={careRemindedIds} reminderBusyId={careReminderBusyId} onCreateReminder={createCareReminder} /></>;
     if (tab === 'appointments') return <AppointmentsScreen appointments={appointments} onCancel={cancelAppointment} />;
     if (tab === 'profile') return <ProfileScreen profile={profile || user} editing={editingProfile} setEditing={setEditingProfile} setProfile={setProfile} onSave={saveProfile} busy={profileBusy} onSignOut={signOut} avatarDraft={avatarDraft} avatarBusy={avatarBusy} avatarError={avatarError} onChooseAvatar={chooseAvatar} onSaveAvatar={saveAvatar} onCancelAvatar={() => { setAvatarDraft(null); setAvatarError(''); }} />;
     if (tab === 'ai') return <AIChatScreen messages={aiMessages} value={aiInput} setValue={setAiInput} onSend={sendAIMessage} busy={aiBusy} onBack={() => setTab('home')} />;

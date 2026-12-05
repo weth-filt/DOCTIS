@@ -34,6 +34,7 @@ const schema = new mongoose.Schema({
   reservationId: id("RoutingReservation"),
   decisionId: id("RoutingDecision"),
   excludedHospitalIds: [{ type: mongoose.Schema.Types.ObjectId, ref: "Hospital" }],
+  excludedDoctorIds: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
   consent: {
     sharing: { type: Boolean, default: false },
     geocoding: { type: Boolean, default: false },
@@ -66,4 +67,6 @@ schema.index({ status: 1, wardId: 1, createdAt: -1 });
 schema.index({ hospitalId: 1, routingStatus: 1, priority: -1, createdAt: 1, _id: 1 });
 schema.index({ routingStatus: 1, nextAttemptAt: 1, _id: 1 });
 schema.index({ status: 1, _id: -1 });
+schema.index({ hospitalId: 1, _id: -1 });
+schema.index({ assignedDoctorId: 1, hospitalId: 1, _id: -1 });
 module.exports = mongoose.model("SupportRequest", schema);

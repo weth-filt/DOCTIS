@@ -48,6 +48,21 @@ Mốc xuất phát: `doctis-v2` và `backup-doctis-v1` ở `240f0e1`; `main` ở
 
 ## Tiến độ
 
+### Pha 3 — tích hợp đã kiểm chứng
+
+- Đăng ký ghi outbox cùng transaction; login không tạo job; API `/api/v2/routing` có scope, đọc lại quyền trong transaction, revision và idempotency. Tiếp nhận/doctor confirmation/manual assignment/hoàn thành công việc/chuyển giao dùng chung reservation và counters.
+- Thêm chính sách cơ sở, hồ sơ chuyên môn, ca/nghỉ/công suất, membership quản lý bệnh viện; Web `/routing` và Mobile mục Chăm sóc dùng API này. Luồng 1.0 giữ cho hồ sơ legacy. Intake list chuyển sang aggregation/cursor; notification có ETag và jitter/backoff.
+- Kiểm chứng: 18/18 test engine/schema/geocoding/integration đạt, gồm Admin–worker, rollback khi lỗi notification, scope bệnh viện, login/idempotency; 3/3 test UI mới đạt. React build CI thành công; Expo export web thành công. Chưa thử thiết bị Android/iOS thật.
+- Hồi quy Frontend toàn bộ lần đầu: 174 đạt/28 lỗi trên 40 suite. Đang phân tích ở Pha 4, chưa tuyên bố hồi quy toàn bộ đạt. Các bài Mongo V1 đang chuyển sang môi trường đã xác minh để chạy an toàn.
+- Còn lại: xử lý kết quả hồi quy, kiểm thử thêm policy/chuyển giao/reconciliation, telemetry/đối soát định kỳ, đo tải và explain; hoàn thiện hướng dẫn/API/test report ở Pha 5.
+
+### Điểm tiếp tục sau gián đoạn (05/12/2026)
+
+- HEAD `e5c6acf`, nhánh `doctis-v2`; main/backup giữ nguyên. Đã đọc lại toàn bộ DOCX và diff, giữ tất cả thay đổi chưa commit.
+- Pha 0–2 đã commit. Pha 3 đang làm: API `/api/v2/routing`, membership/RBAC, command idempotency, policy/profile/capacity, đăng ký outbox. Các tệp mới còn chưa commit và chưa được kiểm chứng tích hợp; không coi là hoàn thành.
+- Web/Mobile, kiểm thử Admin–worker, tối ưu truy vấn, đo tải và tài liệu bàn giao còn phải hoàn thiện.
+- Sau khi thoát phiên: không thấy listener 27029/5002/3000/8081 hoặc tiến trình worker; xác minh dev DB thất bại do Mongo thử nghiệm chưa chạy. Không ghi DB cho đến khi khởi động đúng tiến trình riêng và xác minh lại. Không tác động tiến trình MongoDB khác đang có.
+
 - Pha 2: hoàn thành engine ranking/capacity, worker Mongo có lease fencing, giữ chỗ và giải phóng một lần, audit, geocoding tùy chọn có consent/quota/cache. 13/13 kiểm thử đạt trên replica set cô lập: 100/10, ca 101 chờ, 20/10/nghỉ, 100 tranh chấp suất cuối, nhiều worker/lease cũ, admission và confirmation chưa cấp quyền sớm. Chưa tích hợp API/UI ở commit này.
 
 - Pha 0: đã kiểm tra lại nhánh và trạng thái, đọc đầy đủ tài liệu yêu cầu, kế thừa baseline đã xác minh. Không có AGENTS.md trên đĩa; tuân thủ nội dung người dùng cung cấp.

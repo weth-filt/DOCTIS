@@ -3,6 +3,8 @@ const { same } = require("./hospitalRankingService");
 function rankDoctors(intake, hospital, candidates, now = new Date()) {
   const all = candidates.map(({ doctor, profile, dayCapacity, shiftCapacity, panel }) => {
     const reasons = [], shift = currentShift(profile?.shifts, now), units = intake.workUnits || 1;
+    if (intake.excludedDoctorIds?.some(id => same(id, doctor?._id))) reasons.push("DOCTOR_DECLINED");
+    if (intake.changeRequest?.reviewedAt && intake.changeRequest?.preferredDoctorId && !same(intake.changeRequest.preferredDoctorId, doctor?._id)) reasons.push("APPROVED_DOCTOR_CHOICE");
     if (doctor?.role !== "doctor" || !same(doctor.hospitalId, hospital._id) || !same(profile?.hospitalId, hospital._id)) reasons.push("DOCTOR_HOSPITAL_MISMATCH");
     if (!profile?.active || !profile.acceptingPatients) reasons.push("DOCTOR_UNAVAILABLE");
     if (!profile?.credentialVerified || !profile.verifiedBy || !profile.verifiedAt || !profile.credentialReference || !profile.specialtyCodes?.length || !profile.serviceCodes?.includes(intake.serviceCode)) reasons.push("DOCTOR_CAPABILITY_UNVERIFIED");

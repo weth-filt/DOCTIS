@@ -18,9 +18,12 @@ import API from "../../services/api";
 import Auth3DVisual from "../../components/Auth3DVisual";
 import { createRequestKey, entityId } from "../../components/coordination/coordinationUtils";
 import "../../CSS/register.css";
+import { RegistrationRouting, defaultConsent } from "../../components/coordination/RoutingConsent";
+import "../../CSS/routing.css";
 
 export default function Register() {
   const nav = useNavigate();
+  const [routingConsent, setRoutingConsent] = useState(defaultConsent);
 
   const [form, setForm] = useState({
     cccd: "",
@@ -80,7 +83,7 @@ export default function Register() {
     submitLock.current = true;
     try {
       setLoading(true);
-      const payload = { ...form, cccd: form.cccd.trim(), username: form.username.trim(), email: form.email.trim(), address: form.address.trim(), city: "Đà Nẵng" };
+      const payload = { ...form, routing: { consent: routingConsent }, cccd: form.cccd.trim(), username: form.username.trim(), email: form.email.trim(), address: form.address.trim(), city: "Đà Nẵng" };
       const signature = JSON.stringify(payload);
       if (registrationAttempt.current?.signature !== signature) registrationAttempt.current = { signature, requestId: createRequestKey() };
       const res = await API.post("/auth/register", { ...payload, requestId: registrationAttempt.current.requestId });
@@ -152,6 +155,7 @@ export default function Register() {
           )}
 
           <form className="auth-register-form" onSubmit={register} noValidate>
+            <RegistrationRouting value={routingConsent} onChange={setRoutingConsent} />
             <div className="register-field-row">
               <div className="doc-field">
                 <label className="doc-label" htmlFor="reg-cccd">
