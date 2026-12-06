@@ -80,10 +80,10 @@ router.get("/metrics", wrap(async (req, res) => {
   const control = await Control.findById("routing").lean();
   const statuses = await Intake.aggregate([{ $group: { _id: "$routingStatus", count: { $sum: 1 } } }]);
   const jobs = await Job.aggregate([{ $group: { _id: "$status", count: { $sum: 1 }, attempts: { $sum: "$attempts" }, oldest: { $min: "$createdAt" } } }]);
-  const durations = await Intake.aggregate([{ $match: { routingStatus: "assigned", routingVersion: { $gt: 0 } } }, { $project: { ms: { $subtract: ["$updatedAt", "$createdAt"] } } }, { $sort: { ms: 1 } }, { $limit: 10000 }]);
-  const percentile = p => durations.length ? durations[Math.min(durations.length - 1, Math.floor((durations.length - 1) * p))].ms : null;
+  const metrics = require("../services/routing/routingMetricsService");
+  const assignmentLatency = await metrics.assignmentLatency(), operations = await metrics.operations();
   const date = require("../services/routing/time").clock().date;
   const capacities = await require("../models/DoctorCapacity").find({ date }).select("doctorId date shiftKey capacityUnits newCaseLimit pendingWorkUnits reservedWorkUnits assignedToday reserved").limit(500).lean();
-  res.json({ control: control || { paused: false, revision: 0 }, statuses, jobs, capacities, assignmentLatency: { p50Ms: percentile(.5), p95Ms: percentile(.95), samples: durations.length, includesExternalConfirmation: true }, database: process.env.DOCTIS_V2_ISOLATED === "true" ? mongoose.connection.name : undefined });
+  res.json({ control: control || { paused: false, revision: 0 }, statuses, jobs, capacities, assignmentLatency, operations, database: process.env.DOCTIS_V2_ISOLATED === "true" ? mongoose.connection.name : undefined });
 }));
 module.exports = router;

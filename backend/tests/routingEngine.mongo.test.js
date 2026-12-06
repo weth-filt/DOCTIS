@@ -1,4 +1,4 @@
-const { test, before, after } = require("node:test");
+const { test, before, after, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
 const mongoose = require("mongoose");
 const { connectVerifiedMongoose } = require("../config/v2Environment");
@@ -16,10 +16,24 @@ const requestKey = actor => { const key = require("node:crypto").randomUUID(); c
 let serial = 0;
 const shifts = [{ code: "full", start: "00:00", end: "00:00", weekdays: [0, 1, 2, 3, 4, 5, 6] }];
 const config = { enabled: true, hospitalIds, maxAttempts: 6, leaseMs: 120000, concurrency: 4 };
+test("telemetry persists anonymous histogram counts without changing routing records", { skip: !enabled, timeout: 30000 }, async () => {
+  const telemetry = require("../services/routing/routingTelemetry"), Metric = require("../models/RoutingMetric"), category = `${prefix}-metric`, previous = process.env.DOCTIS_V2_ISOLATED;
+  process.env.DOCTIS_V2_ISOLATED = "true";
+  try {
+    for (let i = 0; i < 19; i++) telemetry.record(category, 80);
+    telemetry.record(category, 1500, true); await telemetry.flush();
+    const row = (await telemetry.summary()).find(r => r.category === category);
+    assert.deepEqual(row, { category, count: 20, errors: 1, p95UpperBoundMs: 100 });
+    const persisted = await Metric.findOne({ category }).lean();
+    assert.equal(persisted.errorCount, 1); assert.equal(persisted.totalMs, 3020);
+    assert.equal(persisted.patientId, undefined);
+  } finally { await Metric.deleteMany({ category }); if (previous === undefined) delete process.env.DOCTIS_V2_ISOLATED; else process.env.DOCTIS_V2_ISOLATED = previous; }
+});
 before(async () => { if (enabled) { await connectVerifiedMongoose(); await prepareRoutingIndexes(); } });
-after(async () => {
+afterEach(async () => {
   if (!enabled || mongoose.connection.readyState !== 1) return;
   try {
+    await require("../models/RoutingDecision").deleteMany({ intakeId: null, actorId: { $in: userIds } });
     for (const name of ["RoutingJob", "RoutingDecision", "RoutingReservation"]) await require(`../models/${name}`).deleteMany({ intakeId: { $in: intakeIds } });
     await require("../models/Notification").deleteMany({ $or: [{ recipientId: { $in: userIds } }, { entityId: { $in: intakeIds } }] });
     await Assignment.deleteMany({ patientId: { $in: userIds } });
@@ -29,7 +43,73 @@ after(async () => {
     await Panel.deleteMany({ doctorId: { $in: userIds } });
     for (const name of ["HospitalCapacity", "DoctorCapacity"]) await require(`../models/${name}`).deleteMany({ hospitalId: { $in: hospitalIds } });
     await User.deleteMany({ _id: { $in: userIds } }); await Hospital.deleteMany({ _id: { $in: hospitalIds } }); await Ward.deleteMany({ _id: { $in: wardIds } });
-  } finally { await mongoose.disconnect(); }
+  } finally { for (const values of [hospitalIds, userIds, wardIds, intakeIds, commandKeys]) values.length = 0; }
+});
+after(async () => { if (enabled) await mongoose.disconnect(); });
+
+test("handover keeps old access until approval, then requires a new confirmed assignment", { skip: !enabled, timeout: 60000 }, async () => {
+  const f = await fixture([3, 3]); const [row] = await patients(f, 1); await drain();
+  const commands = require("../services/routing/routingCommandService"), { isAssignedDoctor } = require("../middlewares/assignmentAccess");
+  let intake = await Intake.findById(row._id).lean();
+  const oldDoctor = intake.assignedDoctorId, nextDoctor = f.doctors.find(d => String(d._id) !== String(oldDoctor));
+  const patient = { id: String(row.patientId) }, admin = { id: String(f.admin._id) };
+  await commands.act(patient, String(row._id), "change-request", { revision: intake.revision, requestId: requestKey(patient), reason: "SYNTHETIC handover", doctorId: String(nextDoctor._id) });
+  assert.equal(await isAssignedDoctor(oldDoctor, row.patientId), true);
+  assert.equal(await isAssignedDoctor(nextDoctor._id, row.patientId), false);
+  intake = await Intake.findById(row._id).lean();
+  await commands.act(admin, String(row._id), "approve-change", { revision: intake.revision, requestId: requestKey(admin), reason: "SYNTHETIC approved" });
+  assert.equal(await isAssignedDoctor(oldDoctor, row.patientId), false);
+  assert.equal(await isAssignedDoctor(nextDoctor._id, row.patientId), false);
+  assert.equal((await Panel.findOne({ doctorId: oldDoctor })).active, 0);
+  await drain();
+  assert.equal(await isAssignedDoctor(nextDoctor._id, row.patientId), true);
+  assert.equal(await Assignment.countDocuments({ patientId: row.patientId, status: "active" }), 1);
+  assert.equal(await Assignment.countDocuments({ patientId: row.patientId, status: "ended" }), 1);
+});
+
+test("reconciliation is read-only, counts missing release fields and detects missing buckets", { skip: !enabled, timeout: 60000 }, async () => {
+  const f = await fixture([2]); const [row] = await patients(f, 1); await drain();
+  const inspect = require("../services/routing/reconciliationService").inspect, Model = require("../models/DoctorCapacity");
+  const own = await Model.find({ doctorId: f.doctors[0]._id }).lean(), ids = new Set(own.map(r => String(r._id)));
+  const relevant = report => report.issues.filter(i => ids.has(String(i.entityId)));
+  assert.deepEqual(relevant(await inspect()), []);
+  const bucket = own.find(b => b.shiftKey !== "day");
+  // Deliberately corrupt only the counter created by this test, then restore it.
+  try {
+    await Model.updateOne({ _id: bucket._id }, { $inc: { pendingWorkUnits: 2 } });
+    const before = await Model.findById(bucket._id).lean();
+    const problems = relevant(await inspect());
+    assert.ok(problems.some(i => i.field === "pendingWorkUnits" && i.actual === 3 && i.expected === 1));
+    assert.deepEqual(await Model.findById(bucket._id).lean(), before);
+  } finally { await Model.updateOne({ _id: bucket._id }, { $set: { pendingWorkUnits: bucket.pendingWorkUnits } }); }
+  try {
+    await Model.deleteOne({ _id: bucket._id });
+    assert.ok(relevant(await inspect()).some(i => i.field === "missing_bucket:work"));
+  } finally { await Model.collection.insertOne(bucket); }
+  const commands = require("../services/routing/routingCommandService"), actor = { id: String(f.doctors[0]._id) }, intake = await Intake.findById(row._id).lean();
+  const latency = require("../services/routing/routingMetricsService").assignmentLatency;
+  const before = await latency();
+  await commands.act(actor, String(row._id), "complete-work", { revision: intake.revision, requestId: requestKey(actor) });
+  assert.deepEqual(relevant(await inspect()), []);
+  assert.deepEqual(await latency(), before, "completion must not inflate assignment latency");
+  assert.equal((await inspect({ limit: 1 })).truncated, true);
+});
+
+test("doctor self-service cannot raise limits or verify credentials; leave preserves existing care", { skip: !enabled, timeout: 60000 }, async () => {
+  const f = await fixture([2]); const [row] = await patients(f, 1); await drain();
+  const management = require("../services/routing/routingManagementService"), actor = { id: String(f.doctors[0]._id) };
+  let profile = await Profile.findOne({ userId: actor.id }).lean();
+  await assert.rejects(management.doctorProfile(actor, actor.id, { revision: profile.revision, requestId: requestKey(actor), verifyCredential: true, credentialReference: "SELF_ASSERTION" }), e => e.code === "CREDENTIAL_EVIDENCE_REQUIRED");
+  await management.doctorProfile(actor, actor.id, { revision: profile.revision, requestId: requestKey(actor), profile: { leaveDates: [require("../services/routing/time").clock().date], dailyNewLimit: 999, maxActivePanel: 9999 } });
+  profile = await Profile.findOne({ userId: actor.id }).lean();
+  assert.equal(profile.dailyNewLimit, 2); assert.equal(profile.maxActivePanel, 1000);
+  assert.equal(await require("../middlewares/assignmentAccess").isAssignedDoctor(actor.id, row.patientId), true);
+  const [waiting] = await patients(f, 1); await drain();
+  assert.equal((await Intake.findById(waiting._id)).routingStatus, "waiting_capacity");
+  assert.equal(await Assignment.countDocuments({ patientId: waiting.patientId }), 0);
+  await Job.updateMany({ intakeId: waiting._id }, { $set: { status: "cancelled" } });
+  const admin = { id: String(f.admin._id) };
+  await assert.rejects(management.doctorProfile(admin, actor.id, { revision: profile.revision, requestId: requestKey(admin), profile: { dailyNewLimit: 0 } }), e => e.code === "LIMIT_BELOW_ALLOCATED");
 });
 async function user(role, extras = {}) {
   const key = `${prefix}-${++serial}`;
@@ -163,6 +243,13 @@ test("HTTP scope denies cross-hospital, forged role and patient admin calls; doc
   try {
     assert.equal((await call(outsider, `/hospitals/${f.hospital._id}/doctors`)).status, 403);
     assert.equal((await call(manager, "/metrics")).status, 403);
+    const metricsResponse = await call(f.admin, "/metrics");
+    assert.equal(metricsResponse.status, 200);
+    const metrics = await metricsResponse.json();
+    assert.ok(Array.isArray(metrics.operations.requests));
+    assert.equal(typeof metrics.operations.reconciliationStale, "boolean");
+    assert.equal(metrics.assignmentLatency.origin, "intake_created_to_first_assignment");
+    assert.equal(JSON.stringify(metrics).includes("SYNTHETIC ONLY"), false);
     assert.equal((await (await call(outsider, "/queue")).json()).rows.length, 0);
     let intake = await Intake.findById(row._id).lean(); const actor = { id: String(manager._id) };
     assert.equal((await call(manager, `/intakes/${row._id}/accept`, "POST", { revision: intake.revision, requestId: requestKey(actor) })).status, 200);

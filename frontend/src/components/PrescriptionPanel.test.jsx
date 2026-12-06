@@ -4,8 +4,8 @@ import PrescriptionPanel from "./PrescriptionPanel";
 
 test("empty prescription text stays in the panel and has a status", () => {
   render(<PrescriptionPanel />);
-  expect(screen.getByRole("status")).toHaveTextContent("Chưa có đơn thuốc đã chốt");
-  expect(screen.getByRole("region", {name: "Đơn thuốc đã chốt"})).toContainElement(screen.getByRole("status"));
+  expect(screen.getByRole("status")).toHaveTextContent("Chưa có đơn thuốc đã xác nhận");
+  expect(screen.getByRole("region", {name: "Đơn thuốc đã xác nhận"})).toContainElement(screen.getByRole("status"));
 });
 test("renders the actual medicine, dose, times and note without truncation", () => {
   const name = "Tên thuốc rất dài ".repeat(12);

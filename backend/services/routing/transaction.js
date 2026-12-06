@@ -7,7 +7,8 @@ async function transaction(work) {
     const session = await mongoose.startSession();
     try {
       let result;
-      await session.withTransaction(async () => { result = await work(session); }, { readConcern: { level: "snapshot" }, writeConcern: { w: "majority" }, maxCommitTimeMS: 10000 });
+      let executions = 0;
+      await session.withTransaction(async () => { if (executions++) require("./routingTelemetry").record("transaction_retry"); result = await work(session); }, { readConcern: { level: "snapshot" }, writeConcern: { w: "majority" }, maxCommitTimeMS: 10000 });
       return result;
     } catch (error) {
       if (error.code === 20 || error.codeName === "IllegalOperation") throw routingError("TRANSACTIONS_REQUIRED", 503);

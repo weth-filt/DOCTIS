@@ -9,7 +9,7 @@ const Health = require('../models/Health');
 
 test('isolated HTTP: health ownership, missing ML feature, rule/model separation, service location guard and scheduler secret', { skip: process.env.DOCTIS_PUBLIC_HTTP_TEST !== '1', timeout: 20000 }, async () => {
   // This URI is fixed so the suite cannot target Atlas even by environment mistake.
-  await mongoose.connect('mongodb://127.0.0.1:27028/doctis_public_e2e?replicaSet=doctis-local-review', { serverSelectionTimeoutMS: 3000 });
+  await require("../config/v2Environment").connectVerifiedMongoose();
   const patientId = new mongoose.Types.ObjectId(), otherId = new mongoose.Types.ObjectId();
   const beforeEnv = Object.fromEntries(['JWT_SECRET','AI_SERVICE_URL','CRON_SECRET'].map(key => [key, process.env[key]]));
   let server, modelServer, calls=0;
@@ -18,7 +18,7 @@ test('isolated HTTP: health ownership, missing ML feature, rule/model separation
     process.env.AI_SERVICE_URL=`http://127.0.0.1:${modelServer.address().port}`;
     process.env.JWT_SECRET=crypto.randomBytes(40).toString('hex');
     delete process.env.CRON_SECRET;
-    await Promise.all([User.init(),Health.init()]);
+    await Promise.all([User.createIndexes(),Health.createIndexes()]);
     await User.insertMany([patientId,otherId].map((id,index)=>({_id:id,cccd:`http-health-${id}`,username:`http-health-${id}`,email:`http-health-${id}@example.test`,password:'isolated-fixture-not-a-login',role:'user',address:index?'':'legacy address',ward:'legacy ward',province:'legacy city'})));
     const token=jwt.sign({id:String(patientId),role:'user'},process.env.JWT_SECRET);
     const app=require('../app');

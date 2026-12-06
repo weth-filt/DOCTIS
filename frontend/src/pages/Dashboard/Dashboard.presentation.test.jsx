@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import Dashboard from "./Dashboard";
 import API from "../../services/api";
 import { StudioPreferencesProvider } from "../../components/studio/StudioPreferences";
@@ -58,6 +58,7 @@ const READ_FIXTURES = {
   "/appointments/patient": [{ _id: "test-appointment", appointmentDate, doctorId: { fullName: "Bác sĩ kiểm thử" }, type: "Tái khám đã lưu", status: "approved", note: "Ghi chú lịch hẹn kiểm thử" }],
   "/profile": { _id: "test-patient", fullName: "Bệnh nhân kiểm thử", email: "patient@example.test", bloodType: "O+", allergies: "Không có", chronicDiseases: "Không có bệnh nền" },
   "/messages/doctors": [],
+  "/public/wards": { wards: [] },
   "/prescriptions/my": [],
 };
 
@@ -99,9 +100,9 @@ afterAll(() => {
 async function openDashboard() {
   const result = render(<StudioPreferencesProvider><Dashboard /></StudioPreferencesProvider>);
   await screen.findByRole("heading", { name: /Bệnh nhân kiểm thử/ });
-  const initialReads = Object.keys(READ_FIXTURES).filter(path => path !== "/ai/conversations");
+  const initialReads = Object.keys(READ_FIXTURES).filter(path => !["/ai/conversations", "/messages/doctors", "/public/wards"].includes(path));
   await waitFor(() => expect(API.get).toHaveBeenCalledTimes(initialReads.length));
-  initialReads.forEach(path => expect(API.get.mock.calls.filter(([requested]) => requested === path)).toHaveLength(1));
+  expect(API.get.mock.calls.map(([path]) => path).sort()).toEqual(initialReads.sort());
   return result;
 }
 function navigate(label) {
@@ -170,6 +171,8 @@ test("AI suggestion fills and preserves a draft without sending an API request",
 test("profile view and edit modes preserve the same controlled fields and draft", async () => {
   await openDashboard();
   navigate("Hồ sơ bệnh nhân");
+  await waitFor(() => expect(API.get).toHaveBeenCalledWith("/public/wards", expect.objectContaining({ signal: expect.anything() })));
+  await act(async () => {});
   const originalReads = API.get.mock.calls.length;
   const name = screen.getByLabelText("Họ và tên *");
   fireEvent.change(name, { target: { value: "Bản nháp chưa lưu" } });

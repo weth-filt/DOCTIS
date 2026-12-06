@@ -48,6 +48,17 @@ Mốc xuất phát: `doctis-v2` và `backup-doctis-v1` ở `240f0e1`; `main` ở
 
 ## Tiến độ
 
+### Pha 4 — điểm tiếp tục hiện hành (06/12/2026, sau `4423c2a`)
+
+- Đã đối chiếu toàn bộ diff và tệp mới: kế thừa 7 tệp tracked đang sửa và 5 tệp mới của Pha 4; không ghi đè tài liệu/ZIP/thư mục chưa theo dõi của người dùng. `main` và `backup-doctis-v1` không đổi.
+- MongoDB riêng ở 27029 đã xác minh lại DB/replica set/dbPath/marker syntheticOnly trước khi ghi fixture. API/worker của kiểm thử và benchmark đã được đóng sau từng lượt; không đụng tiến trình Mongo khác. Khi tiếp tục phải xác minh lại DB và tiến trình thay vì dựa vào trạng thái cũ.
+- Đã hoàn thiện đối soát định kỳ chỉ báo cáo, phát hiện counter sai và bucket thiếu; xử lý đúng timestamp giải phóng chưa tồn tại. Giới hạn kết quả được đánh dấu rõ. API/màn hình giám sát hiển thị độ mới của báo cáo, sai lệch và histogram yêu cầu; thời gian phân công lấy từ sự kiện DoctorAssignment, không lấy updatedAt của intake.
+- Đã kiểm chứng: Mongo V1 10/10; integration điều phối 14/14; schema Mongo 1/1; Backend unit 186 đạt, 26 opt-in bỏ qua trong lượt unit; Frontend 209/209; Python AI 12/12; model thật qua HTTP 1/1. Chỉnh sửa cuối được kiểm tra riêng: API scope/metrics 1/1, UI 5/5, React CI build thành công; Expo Web export đạt và Mobile không sửa sau đó. Quy tắc monitoring đồng bộ; SHA-256 model giữ nguyên baseline.
+- Đã sửa fixture/kỳ vọng kiểm thử cũ theo hợp đồng hiện tại (địa chỉ mở tại hồ sơ, danh mục bệnh viện đủ điều kiện, chat đọc khi mở menu, polling có jitter). Không thay chức năng V1 để chiều theo test cũ. Fixture điều phối được dọn theo từng bài và chỉ theo ID do bài đó tạo.
+- Đã chốt phép đo 10/50/100 RPS (10 giây mỗi mức), burst 200 RPS (60 giây), 1% đăng ký/10% đăng nhập/89% thông báo, 2 vòng worker ở tiến trình riêng. Script chờ handler đăng ký kết thúc trước đối soát/dọn fixture. Lượt cuối có 32/32 intake được phân công, 64 job completed, không trùng/vượt công suất/lệch counter; p95 phân công 8.677 ms. Đăng ký tải cao chưa đạt SLO 2 giây; burst chỉ phát 2.112/12.000 lượt do giới hạn 64 đồng thời và có 8 timeout. Không công bố đạt 200 RPS.
+- Báo cáo, danh sách tệp, lệnh kiểm chứng và giới hạn: [DOCTIS_V2_PHASE4_REPORT.md](DOCTIS_V2_PHASE4_REPORT.md); số liệu tải đã lọc: [DOCTIS_V2_PHASE4_LOAD.json](DOCTIS_V2_PHASE4_LOAD.json). Các lượt cũ được giữ trong `.local-doctis-v2`, không chọn riêng kết quả tốt nhất.
+- Pha 4 đã hoàn thiện phần chức năng/đối soát/hồi quy và đo tải; nghiệm thu hiệu năng còn mở. Tiếp theo: profiling/tối ưu đăng ký và benchmark trên máy ít tải nền/dữ liệu lớn; tài liệu vận hành/API/migration/rollback đầy đủ ở Pha 5. Chưa nghiệm thu native Android/iOS, độ chính xác lâm sàng hoặc năng lực production. Chưa push/deploy.
+
 ### Pha 3 — tích hợp đã kiểm chứng
 
 - Đăng ký ghi outbox cùng transaction; login không tạo job; API `/api/v2/routing` có scope, đọc lại quyền trong transaction, revision và idempotency. Tiếp nhận/doctor confirmation/manual assignment/hoàn thành công việc/chuyển giao dùng chung reservation và counters.
@@ -56,7 +67,7 @@ Mốc xuất phát: `doctis-v2` và `backup-doctis-v1` ở `240f0e1`; `main` ở
 - Hồi quy Frontend toàn bộ lần đầu: 174 đạt/28 lỗi trên 40 suite. Đang phân tích ở Pha 4, chưa tuyên bố hồi quy toàn bộ đạt. Các bài Mongo V1 đang chuyển sang môi trường đã xác minh để chạy an toàn.
 - Còn lại: xử lý kết quả hồi quy, kiểm thử thêm policy/chuyển giao/reconciliation, telemetry/đối soát định kỳ, đo tải và explain; hoàn thiện hướng dẫn/API/test report ở Pha 5.
 
-### Điểm tiếp tục sau gián đoạn (05/12/2026)
+### Nhật ký cũ khi tiếp tục Pha 3 (05/12/2026, đã được thay thế bởi trạng thái trên)
 
 - HEAD `e5c6acf`, nhánh `doctis-v2`; main/backup giữ nguyên. Đã đọc lại toàn bộ DOCX và diff, giữ tất cả thay đổi chưa commit.
 - Pha 0–2 đã commit. Pha 3 đang làm: API `/api/v2/routing`, membership/RBAC, command idempotency, policy/profile/capacity, đăng ký outbox. Các tệp mới còn chưa commit và chưa được kiểm chứng tích hợp; không coi là hoàn thành.

@@ -15,14 +15,14 @@ const response = () => ({ statusCode: 200, status(value) { this.statusCode = val
 
 // Explicit opt-in, hardcoded isolated local replica set; never read .env/Atlas.
 test("isolated Mongo persists reset challenges and concurrent audited cancellation with one durable notification", { skip: process.env.DOCTIS_MONGO_TEST !== "1", timeout: 20000 }, async () => {
-  await mongoose.connect("mongodb://127.0.0.1:27028/doctis_auth_appointments_test?replicaSet=doctis-local-review", { serverSelectionTimeoutMS: 3000 });
+  await require("../config/v2Environment").connectVerifiedMongoose();
   const patientId = new mongoose.Types.ObjectId(), doctorId = new mongoose.Types.ObjectId(), otherId = new mongoose.Types.ObjectId();
   const userIds = [patientId, doctorId, otherId];
   let appointment, server;
   const previousSecret = process.env.JWT_SECRET;
   const suffix = String(patientId);
   try {
-    await Promise.all([User.init(), Appointment.init(), Reminder.init(), Assignment.init(), Notification.init(), Challenge.init()]);
+    await Promise.all([User.createIndexes(), Appointment.createIndexes(), Reminder.createIndexes(), Assignment.createIndexes(), Notification.createIndexes(), Challenge.createIndexes()]);
     const initialHash = await bcrypt.hash("fixture-login-password", 4);
     await User.insertMany(userIds.map((id, index) => ({ _id: id, cccd: `fixture-${suffix}-${index}`, username: `fixture-${suffix}-${index}`, email: `fixture-${suffix}-${index}@example.test`, password: initialHash, role: index === 1 ? "doctor" : "user" })));
     await Assignment.create({ patientId, doctorId, status: "active" });

@@ -161,6 +161,7 @@ const connectMongoForVercel = async (req, res, next) => {
 };
 
 app.use(connectMongoForVercel);
+app.use(require("./services/routing/routingTelemetry").middleware);
 app.use("/api/public", require("./routes/publicCatalogRoutes"));
 app.use("/api/admin/catalog", require("./routes/adminCatalogRoutes"));
 app.use("/api/admin/intakes", require("./routes/intakeRoutes"));

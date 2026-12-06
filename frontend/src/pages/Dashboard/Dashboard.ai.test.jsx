@@ -102,7 +102,7 @@ function persistedResponse(id, question, response) {
 async function openDashboard() {
   const result = render(<StudioPreferencesProvider><Dashboard /></StudioPreferencesProvider>);
   await screen.findByRole("heading", { name: /Bệnh nhân kiểm thử/ });
-  await waitFor(() => expect(API.get).toHaveBeenCalledWith("/profile"));
+  await waitFor(() => expect(API.get).toHaveBeenCalledWith("/profile", undefined));
   return result;
 }
 const nav = () => within(screen.getByRole("navigation", { name: "Điều hướng chính" }));

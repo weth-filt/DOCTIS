@@ -23,8 +23,8 @@ const { isAssignedDoctor } = require("../middlewares/assignmentAccess");
 const ENABLED = process.env.DOCTIS_RUN_COORDINATION_DB_TESTS === "1";
 // Deliberately not configurable: this suite must never use backend/.env or the
 // deployed Atlas database. All disposable fixtures have a unique test prefix.
-const URI = "mongodb://127.0.0.1:27028/doctis_coordination_test?replicaSet=doctis-local-review";
-const prefix = `coord-test-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+// Connection identity is verified by v2Environment before any fixture writes.
+const prefix = `coord-${Date.now().toString(36)}-${Math.random().toString(16).slice(2, 6)}`;
 const response = () => ({ statusCode: 200, status(value) { this.statusCode = value; return this; }, json(value) { this.body = value; return this; } });
 let ward, hospitalA, hospitalB, admin, admin2, doctorA, doctorB, doctorB2, doctorB3, server, origin, oldSecret, oldVercel, sequence = 0;
 async function user(role, extras = {}) { const suffix = `${prefix}-${++sequence}`; return User.create({ cccd: suffix, username: suffix, email: `${suffix}@coordination.test`, password: await bcrypt.hash("fixture-test-password", 6), fullName: "Isolated coordination fixture", role, ...extras }); }
@@ -34,12 +34,16 @@ async function register(extras) { return registerPatient(body(extras)); }
 
 before(async () => {
   if (!ENABLED) return;
-  await mongoose.connect(URI, { serverSelectionTimeoutMS: 5000 });
-  await Promise.all([User, Ward, Hospital, Intake, Assignment, Notification].map(Model => Model.init()));
+  await require("../config/v2Environment").connectVerifiedMongoose();
+  await Promise.all([User, Ward, Hospital, Intake, Assignment, Notification].map(Model => Model.createIndexes()));
   admin = await user("admin"); admin2 = await user("admin");
   ward = await Ward.create({ code: `${prefix}-ward`, name: `${prefix}-TEST_ONLY_WARD`, city: "Đà Nẵng", sourceUrl: "https://example.test/fixture-not-public-data", active: true, verified: true, verifiedAt: new Date(), verifiedBy: admin._id });
-  hospitalA = await Hospital.create({ name: `${prefix}-TEST_ONLY_HOSPITAL_A`, wardId: ward._id, address: "Isolated test address A", phone: "TEST_ONLY", acceptingPatients: true, sourceUrl: "https://example.test/fixture-not-public-data", active: true, verified: true });
-  hospitalB = await Hospital.create({ name: `${prefix}-TEST_ONLY_HOSPITAL_B`, wardId: ward._id, address: "Isolated test address B", phone: "TEST_ONLY", acceptingPatients: true, sourceUrl: "https://example.test/fixture-not-public-data", active: true, verified: true });
+  const { idFor } = require("../services/diabetesHospitalCatalog");
+  const freeIds = [];
+  for (const row of require("../data/danang-hospitals.source.json").facilities) { const id = idFor(row); if (!await Hospital.exists({ _id: id })) freeIds.push(id); if (freeIds.length === 2) break; }
+  assert.equal(freeIds.length, 2);
+  hospitalA = await Hospital.create({ _id: freeIds[0], name: `${prefix}-TEST_ONLY_HOSPITAL_A`, wardId: ward._id, address: "Isolated test address A", phone: "TEST_ONLY", acceptingPatients: true, sourceUrl: "https://example.test/fixture-not-public-data", active: true, verified: true });
+  hospitalB = await Hospital.create({ _id: freeIds[1], name: `${prefix}-TEST_ONLY_HOSPITAL_B`, wardId: ward._id, address: "Isolated test address B", phone: "TEST_ONLY", acceptingPatients: true, sourceUrl: "https://example.test/fixture-not-public-data", active: true, verified: true });
   doctorA = await user("doctor", { hospitalId: hospitalA._id }); doctorB = await user("doctor", { hospitalId: hospitalB._id }); doctorB2 = await user("doctor", { hospitalId: hospitalB._id }); doctorB3 = await user("doctor", { hospitalId: hospitalB._id });
   oldSecret = process.env.JWT_SECRET; oldVercel = process.env.VERCEL;
   process.env.JWT_SECRET = crypto.randomBytes(32).toString("hex"); delete process.env.VERCEL;
@@ -206,7 +210,10 @@ test("isolated HTTP: register/login/JWT catalogs, coordination, care team and le
   assert.equal(newWard.status, 201);
   const hospital = await http("/admin/catalog/hospitals", { method: "POST", token: adminToken, data: { name: `${prefix}-HTTP_TEST_ONLY_HOSPITAL`, wardId: String(ward._id), address: "Isolated HTTP fixture address", phone: "TEST_ONLY", sourceUrl: "https://example.test/test-only-source", verified: true, active: true, acceptingPatients: true } });
   assert.equal(hospital.status, 201);
-  const hospitalId = hospital.body.hospital.id;
+  // Creating a directory entry does not authorize clinical membership.
+  const unrecognized = await http(`/admin/doctors/${doctorA._id}`, { method: "PUT", token: adminToken, data: { hospitalId: hospital.body.hospital.id } });
+  assert.equal(unrecognized.status, 409);
+  const hospitalId = String(hospitalA._id);
   const invalidCatalog = await http("/admin/catalog/hospitals", { method: "POST", token: adminToken, data: { name: "Incomplete fixture", sourceUrl: "javascript:invalid", verified: true } });
   assert.equal(invalidCatalog.status, 400);
   const member = await http(`/admin/doctors/${doctorA._id}`, { method: "PUT", token: adminToken, data: { hospitalId } });

@@ -73,3 +73,5 @@ test.each([
   expect(window.localStorage.getItem("token")).toBeNull();
   expect(mockNavigate).not.toHaveBeenCalled();
 });
+jest.mock("../../services/workspacePages", () => ({ preloadWorkspace: jest.fn() }));
+jest.mock("../../services/workspaceReads", () => ({ primeWorkspaceReads: jest.fn() }));
