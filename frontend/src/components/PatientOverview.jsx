@@ -2,7 +2,8 @@ import { lazy, Suspense, useId, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import useLiveReducedMotion from './useLiveReducedMotion';
 import { FaArrowRight, FaPlus, FaTint, FaWeight, FaHeartbeat, FaHeart, FaCalendarCheck, FaUtensils, FaRobot, FaShieldAlt, FaExclamationTriangle, FaChartLine, FaCube } from 'react-icons/fa';
-import HeartScene from './3d/HeartScene';
+import { CareIllustration } from './premium/PremiumPrimitives';
+import OperationsPreview from './premium/OperationsPreview';
 import ModelPrediction from './ModelPrediction';
 import { useStudioPreferences } from './studio/StudioPreferences';
 import { AppointmentCountdown } from './studio/AppointmentCalendar';
@@ -50,7 +51,7 @@ export default function PatientOverview({ displayName, latest, data, risk, analy
       </div>
       <div className="overview-scene">
         <span className="overview-scene-index">DOCTIS / HEALTH STUDIO</span>
-        <div className="overview-heart-slot"><HeartScene bpm={latest?.heartRate} status={risk?.label} busy={loading} className="overview-heart-canvas" /></div>
+        <div className="overview-heart-slot"><CareIllustration variant="body" /></div>
         <div className={`overview-risk ${latest ? risk?.className || '' : ''}`}><span className="overview-risk-symbol"><FaShieldAlt /></span><div><small>Cảnh báo theo ngưỡng chỉ số</small><strong>{latest ? risk?.label || '—' : 'Chưa có đánh giá'}</strong></div></div>
       </div>
     </section>
@@ -62,6 +63,7 @@ export default function PatientOverview({ displayName, latest, data, risk, analy
       <div className="overview-metric-grid">{metrics.map((item,index) => <motion.button key={item.key} type="button" className={`overview-metric ${item.tone}`} onClick={() => setMetricKey(item.key)} aria-label={`Xem biểu đồ ${item.title}`} aria-pressed={metricKey === item.key} initial={false} whileHover={reduced ? undefined : { y: -4, rotateX: 2 }} whileTap={reduced ? undefined : { scale: .98 }} transition={{duration:.2}}><span className="overview-metric-top"><span className="overview-metric-icon">{item.icon}</span><span className="overview-metric-order">0{index+1}</span></span><div><span className="overview-metric-label">{item.title}</span><strong>{item.value}<small>{item.value !== '—' ? item.unit : ''}</small></strong></div><span className="overview-metric-bottom"><span><i />{item.value !== '—' ? 'Đã ghi nhận' : 'Chưa có dữ liệu'}</span><FaArrowRight className="overview-metric-arrow" /></span></motion.button>)}</div>
     </section>
 
+    <OperationsPreview patient />
     <ModelPrediction health={latest} />
 
     <section className="overview-workbench" aria-label="Diễn biến và chăm sóc">

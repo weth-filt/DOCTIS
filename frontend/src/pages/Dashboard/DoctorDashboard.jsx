@@ -1,4 +1,6 @@
 import { ConversationBack, ConversationNotice, useConversationViewport } from "../../components/ConversationViewport";
+import { WelcomeBanner } from "../../components/premium/PremiumPrimitives";
+import OperationsPreview from "../../components/premium/OperationsPreview";
 import HealthAnalytics from "../../components/HealthAnalytics";
 import ModelPrediction from "../../components/ModelPrediction";
 import CareScene from "../../components/CareScene";
@@ -999,15 +1001,15 @@ export default function DoctorDashboard() {
   ];
 
   return (
-    <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}><div className={`doctor-layout role-studio ${roleNavOpen ? "role-menu-open" : ""}`} data-studio-theme={prefs.theme} data-studio-simple={prefs.simpleUI} data-sidebar-collapsed={prefs.sidebarCollapsed}>
+    <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}><div className={`doctor-layout role-studio ${roleNavOpen ? "role-menu-open" : ""} ${activeMenu === "overview" ? "premium-preview" : ""}`} data-studio-theme={prefs.theme} data-studio-simple={prefs.simpleUI} data-sidebar-collapsed={prefs.sidebarCollapsed}>
       <StudioExperience page={`doctor-${activeMenu}`} name={currentUser?.fullName || currentUser?.username || "Bác sĩ"} />
       <aside className="doctor-sidebar">
         <div>
           <div className="doctor-logo">
             <FaUserMd />
             <div>
-              <h2>Doctor Care</h2>
-              <span>Clinical workspace</span>
+              <h2>DOCTIS</h2>
+              <span>Không gian bác sĩ</span>
             </div>
           </div>
 
@@ -1130,11 +1132,7 @@ export default function DoctorDashboard() {
         {/* ================= OVERVIEW ================= */}
         {activeMenu === "overview" && (
           <>
-            <section className="role-overview-stage clinical-overview-stage">
-              <div className="role-stage-copy"><span className="role-stage-eyebrow">KHÔNG GIAN CHĂM SÓC</span><h2>Mỗi kết nối,<br /><em>một bước chăm sóc.</em></h2><p>Theo dõi những thay đổi mới nhất và tiếp tục kế hoạch của bệnh nhân trong một không gian.</p><div className="role-stage-actions"><button type="button" onClick={() => setActiveMenu("patients")}><FaUserInjured /> Hồ sơ bệnh nhân <span aria-hidden="true">↗</span></button><button type="button" onClick={() => setActiveMenu("appointment")}><FaCalendarAlt /> Xem lịch hẹn</button></div></div>
-              <div className="role-stage-object"><span className="role-orbit role-orbit-one" /><span className="role-orbit role-orbit-two" /><HeartScene compact status="neutral" /><span className="role-scene-caption">DOCTIS · CHĂM SÓC KẾT NỐI</span></div>
-              <div className="role-stage-agenda"><span className="role-stage-eyebrow">ƯU TIÊN CỦA BẠN</span><button type="button" onClick={() => setActiveMenu("alerts")}><span className="role-priority-icon attention"><FaExclamationTriangle /></span><span><strong>{highRisk.length} bệnh nhân cần chú ý</strong><small>Dựa trên đánh giá hiện có</small></span><span aria-hidden="true">↗</span></button><button type="button" onClick={() => setActiveMenu("appointment")}><span className="role-priority-icon"><FaCalendarAlt /></span><span><strong>{todayAppointments.length} cuộc hẹn hôm nay</strong><small>Xem thời gian và trạng thái</small></span><span aria-hidden="true">↗</span></button><p><FaNotesMedical /> Dữ liệu được giữ trong hồ sơ bệnh nhân.</p></div>
-            </section>
+            <WelcomeBanner eyebrow="KHÔNG GIAN BÁC SĨ · DOCTIS 2.0" title={`Chào bác sĩ ${currentUser?.fullName || currentUser?.username || ""}.`} description="Theo dõi bệnh nhân, sắp xếp lịch khám và tiếp nối từng kế hoạch chăm sóc."><button type="button" onClick={() => setActiveMenu("patients")}><FaUserInjured /> Hồ sơ bệnh nhân</button><button type="button" onClick={() => setActiveMenu("appointment")}><FaCalendarAlt /> Xem lịch hẹn</button><a href="/routing">Điều phối & lịch nhận ca</a></WelcomeBanner>
             <section className="doctor-grid">
               <div className="doctor-card blue">
                 <div className="card-icon"><FaUserInjured /></div>
@@ -1165,6 +1163,7 @@ export default function DoctorDashboard() {
               </div>
             </section>
 
+            <OperationsPreview />
             <section className="dashboard-split">
               <div className="patient-table">
                 <div className="table-top">

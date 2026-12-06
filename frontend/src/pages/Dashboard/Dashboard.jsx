@@ -1693,7 +1693,7 @@ export default function Dashboard() {
 
 
   return (
-    <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}><div className="dashboard-layout doctis-v5 health-studio-layout" data-studio-theme={preferences.theme} data-studio-simple={preferences.simpleUI} data-sidebar-collapsed={preferences.sidebarCollapsed}>
+    <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}><div className={`dashboard-layout doctis-v5 health-studio-layout ${menu === "dashboard" ? "premium-preview" : ""}`} data-studio-theme={preferences.theme} data-studio-simple={preferences.simpleUI} data-sidebar-collapsed={preferences.sidebarCollapsed}>
       <aside className={`studio-sidebar ${mobileMenuOpen ? "is-open" : ""}`} aria-label="Điều hướng DOCTIS">
         <button type="button" className="studio-brand" onClick={() => { setMenu("dashboard"); setMobileMenuOpen(false); }}>
           <span className="studio-brand-mark"><FaHeartbeat /></span>

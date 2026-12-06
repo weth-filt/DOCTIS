@@ -49,6 +49,8 @@ const originalScrollIntoView = HTMLElement.prototype.scrollIntoView;
 const originalMatchMedia = window.matchMedia;
 const appointmentDate = new Date(new Date().getFullYear(), new Date().getMonth(), 10, 9, 30).toISOString();
 const READ_FIXTURES = {
+  "/v2/routing/me": {role:"user",managedHospitalIds:[],intake:null},
+  "/care-team": {address:{ward:"Hải Châu",address:"Địa chỉ giả lập"}},
   "/care-plans/my": null,
   "/care-plans/current": null,
   "/ai/conversations": {conversations:[],hasMore:false},

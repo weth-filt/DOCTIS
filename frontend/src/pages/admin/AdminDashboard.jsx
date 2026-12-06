@@ -1,4 +1,6 @@
 import { WorkspaceIntro, WorkspaceNotice, WorkspaceTabs } from "../../components/WorkspacePrimitives";
+import { WelcomeBanner } from "../../components/premium/PremiumPrimitives";
+import OperationsPreview from "../../components/premium/OperationsPreview";
 import { useWorkspaceMotion } from "../../components/WorkspaceMotion";
 import AdminCoordination from "../../components/coordination/AdminCoordination";
 import AdminCatalogManager from "../../components/coordination/AdminCatalogManager";
@@ -203,7 +205,7 @@ export default function AdminDashboard() {
   ];
 
   return (
-    <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}><div className={`admin-page role-studio ${roleNavOpen ? "role-menu-open" : ""}`} data-studio-theme={prefs.theme} data-studio-simple={prefs.simpleUI} data-sidebar-collapsed={prefs.sidebarCollapsed}>
+    <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}><div className={`admin-page role-studio ${roleNavOpen ? "role-menu-open" : ""} ${view === "dashboard" ? "premium-preview" : ""}`} data-studio-theme={prefs.theme} data-studio-simple={prefs.simpleUI} data-sidebar-collapsed={prefs.sidebarCollapsed}>
       <StudioExperience page={`admin-${view}`} name={displayName(getStoredUser())} />
       <aside className="admin-sidebar">
         <div className="admin-brand">
@@ -251,19 +253,15 @@ export default function AdminDashboard() {
           {view === "catalog" && <AdminCatalogManager onChanged={() => setCatalogVersion(value => value + 1)} />}
           {view === "dashboard" && (
             <section key="dashboard" className="admin-view">
-              <section className="role-overview-stage admin-overview-stage">
-                <div className="role-stage-copy"><span className="role-stage-eyebrow">MẠNG LƯỚI DOCTIS</span><h2>Kết nối con người.<br /><em>Điều phối chăm sóc.</em></h2><p>Một góc nhìn chung về tài khoản, đội ngũ bác sĩ và mối quan hệ chăm sóc trong hệ thống.</p><div className="role-stage-actions"><button type="button" onClick={() => setView("assignment")}><FaUserCog /> Quản lý phân công <span aria-hidden="true">↗</span></button><button type="button" onClick={() => setView("users")}><FaUsers /> Danh bạ</button></div></div>
-                <div className="role-stage-object"><span className="role-orbit role-orbit-one" /><span className="role-orbit role-orbit-two" /><HeartScene compact status="neutral" /><span className="role-scene-caption">CÔNG NGHỆ · CON NGƯỜI · CHĂM SÓC</span></div>
-                <div className="care-network-map" aria-label="Tình trạng mạng lưới chăm sóc"><div className="care-network-center"><FaUserMd /><strong>{assignDoctors.length}</strong><span>Bác sĩ trong mạng lưới</span></div><div className="care-network-paths" aria-hidden="true"><i /><i /></div><div className="care-network-endpoints"><div><span className="network-dot assigned" /><strong>{assignedCount}</strong><span>Đã phân công</span></div><div><span className="network-dot waiting" /><strong>{unassignedCount}</strong><span>Đang chờ</span></div></div></div>
-              </section>
-
+              <WelcomeBanner eyebrow="DOCTIS OPERATIONS CENTER" title="Kết nối mạng lưới. Điều phối chăm sóc." description="Một góc nhìn về đội ngũ bác sĩ, hồ sơ tiếp nhận và năng lực chăm sóc trong hệ thống."><a href="/routing"><FaHospital /> Trung tâm điều phối</a><button type="button" onClick={() => setView("catalog")}>Danh mục bệnh viện</button><button type="button" onClick={() => setView("users")}>Quản lý tài khoản</button></WelcomeBanner>
               <div className="admin-stat-grid">
                 <StatCard icon={<FaUsers />} label="Tổng tài khoản" value={users.length} note="Tất cả tài khoản" tone="blue" />
                 <StatCard icon={<FaUserMd />} label="Bác sĩ" value={doctors.length} note="Đang có quyền doctor" tone="violet" />
-                <StatCard icon={<FaUserPlus />} label="Bệnh nhân" value={patients.length} note="Tài khoản người dùng" tone="cyan" />
+                <StatCard icon={<FaUserPlus />} label="Người dùng" value={patients.length} note="Gồm bệnh nhân và quản lý cơ sở" tone="cyan" />
                 <StatCard icon={<FaUserShield />} label="Admin" value={admins.length} note="Tài khoản quản trị" tone="rose" />
               </div>
 
+              <OperationsPreview />
               <div className="admin-dashboard-grid">
                 <section className="admin-panel assignment-summary">
                   <div className="panel-heading"><div><span className="panel-kicker">CARE NETWORK</span><h3>Phân công bác sĩ</h3></div><button className="panel-link" type="button" onClick={() => setView("assignment")}>Quản lý <FaChevronRight /></button></div>

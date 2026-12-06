@@ -60,6 +60,7 @@ import "./CSS/health-clarity.css";
 import "./CSS/admin.css";
 import "./CSS/clinical-theme.css";
 import "./CSS/studio-experience.css";
+import "./CSS/premium-preview.css";
 
 const Dashboard = lazy(loadPatientWorkspace);
 const DoctorDashboard = lazy(loadDoctorWorkspace);

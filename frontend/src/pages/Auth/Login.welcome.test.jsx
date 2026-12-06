@@ -5,7 +5,7 @@ import { beginPatientWelcome, completePatientWelcome, hasPendingPatientWelcome, 
 
 const mockNavigate = jest.fn();
 jest.mock("react-router-dom", () => ({ useNavigate: () => mockNavigate }), { virtual: true });
-jest.mock("../../services/api", () => ({ __esModule: true, default: { post: jest.fn() } }));
+jest.mock("../../services/api", () => ({ __esModule: true, default: { post: jest.fn(), get: jest.fn() } }));
 jest.mock("../../components/Auth3DVisual", () => () => null);
 jest.mock("framer-motion", () => ({
   motion: { div: ({ children, initial, animate, transition, ...props }) => <div {...props}>{children}</div> },
@@ -23,6 +23,7 @@ beforeEach(() => {
   window.sessionStorage.clear();
   completePatientWelcome();
   jest.clearAllMocks();
+  API.get.mockResolvedValue({data:{managedHospitalIds:[]}});
   alertSpy = jest.spyOn(window, "alert").mockImplementation(() => {});
 });
 afterEach(() => {
@@ -75,3 +76,34 @@ test.each([
 });
 jest.mock("../../services/workspacePages", () => ({ preloadWorkspace: jest.fn() }));
 jest.mock("../../services/workspaceReads", () => ({ primeWorkspaceReads: jest.fn() }));
+
+test("hospital membership routes role user to routing without the patient welcome", async () => {
+  API.post.mockResolvedValue(response("user"));
+  API.get.mockResolvedValue({data:{managedHospitalIds:["fixture-hospital"]}});
+  mockNavigate.mockImplementation(() => expect(hasPendingPatientWelcome()).toBe(false));
+  submitLogin();
+  await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/routing", {replace:true}));
+  expect(API.get).toHaveBeenCalledWith("/v2/routing/me");
+});
+
+test("membership lookup failure does not misroute a manager or keep partial credentials", async () => {
+  API.post.mockResolvedValue(response("user"));
+  API.get.mockRejectedValue(new Error("Offline"));
+  submitLogin();
+  await waitFor(() => expect(screen.getByRole("alert")).toBeTruthy());
+  expect(mockNavigate).not.toHaveBeenCalled();
+  expect(localStorage.getItem("token")).toBeNull();
+  expect(hasPendingPatientWelcome()).toBe(false);
+  expect(window.alert).not.toHaveBeenCalled();
+});
+
+test("password can be shown and hidden without changing the value", () => {
+  render(<Login/>);
+  const password = document.getElementById("login-password");
+  fireEvent.change(password,{target:{value:"test-only-password"}});
+  fireEvent.click(screen.getByRole("button",{name:"Hiện mật khẩu"}));
+  expect(password.type).toBe("text");
+  expect(password.value).toBe("test-only-password");
+  fireEvent.click(screen.getByRole("button",{name:"Ẩn mật khẩu"}));
+  expect(password.type).toBe("password");
+});

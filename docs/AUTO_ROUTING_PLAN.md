@@ -1,5 +1,9 @@
 # DOCTIS 2.0 — Kế hoạch điều phối tự động
 
+## Điểm tiếp tục 07/12/2026 — dữ liệu Đà Nẵng và bản mẫu UI
+
+Xem [báo cáo, tài khoản và cách kiểm tra](DOCTIS_V2_UI_REDESIGN.md). Đã chuẩn bị 23 phường, 12 cơ sở tham chiếu V1 (chỉ 3 cơ sở mô phỏng bật tiếp nhận), 23 bệnh nhân mới có địa chỉ, 14 bác sĩ demo và 3 quản lý cơ sở. Phân công cũ giữ nguyên; counter đối soát không sai lệch. Đã sửa manager role user vào `/routing` thay vì dashboard bệnh nhân. Có bản mẫu login/tổng quan các vai trò/trung tâm điều phối, theme sáng/tối/hệ thống và ảnh Chrome. Frontend 222/222 đạt ở lượt chạy riêng; Backend 186 đạt, 26 opt-in bỏ qua. Chưa mở rộng toàn bộ trang nghiệp vụ: chờ duyệt Giai đoạn 2 theo tài liệu thiết kế đính kèm. Không đổi AI, engine, API hay Mobile; không push/deploy.
+
 ## Phạm vi và nguồn yêu cầu
 
 Triển khai trên `doctis-v2` theo tài liệu `Prompt_DOCTIS_2.0_Dieu_phoi_tu_dong.docx` do chủ dự án cung cấp. Yêu cầu trực tiếp trong cuộc trò chuyện cho phép và yêu cầu commit sau mỗi pha, được ưu tiên hơn câu không commit trong tài liệu. Không push, deploy, truy cập ghi production, reset Git hoặc thay thế các tệp chưa được theo dõi.

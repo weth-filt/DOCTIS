@@ -1,5 +1,7 @@
 # DOCTIS 2.0 — chạy và bàn giao môi trường thử nghiệm
 
+Bộ trải nghiệm Đà Nẵng và bản mẫu UI mới: xem [dữ liệu demo, tài khoản theo phường, cách điều phối và kết quả kiểm thử](DOCTIS_V2_UI_REDESIGN.md). Bộ này dùng ba cơ sở mô phỏng, không thay dữ liệu hoặc cấu hình V1.
+
 Cập nhật 06/12/2026. Mã chức năng Pha 1–3 đã commit; Pha 4 lưu tại `de0fe9a`. Xem [báo cáo kiểm chứng và giới hạn hiệu năng](DOCTIS_V2_PHASE4_REPORT.md), [API](DOCTIS_V2_API.md) và [điểm tiếp tục](AUTO_ROUTING_PLAN.md).
 
 ## Bắt đầu hoặc tiếp tục sau gián đoạn

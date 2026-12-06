@@ -5,7 +5,7 @@ export const DEFAULT_STUDIO_PREFERENCES = Object.freeze({ theme: "light", simple
 
 function normalizePreferences(value) {
   return {
-    theme: value?.theme === "dark" ? "dark" : "light",
+    theme: ["dark", "system"].includes(value?.theme) ? value.theme : "light",
     simpleUI: value?.simpleUI === true,
     sidebarCollapsed: value?.sidebarCollapsed === true,
   };
@@ -30,6 +30,15 @@ const StudioPreferencesContext = createContext({
 
 export function StudioPreferencesProvider({ children }) {
   const [preferences, setPreferences] = useState(readStudioPreferences);
+  const [systemDark, setSystemDark] = useState(() => Boolean(window.matchMedia?.("(prefers-color-scheme: dark)").matches));
+  const theme = preferences.theme === "system" ? systemDark ? "dark" : "light" : preferences.theme;
+  useEffect(() => {
+    const media = window.matchMedia?.("(prefers-color-scheme: dark)");
+    const sync = () => setSystemDark(Boolean(media?.matches));
+    media?.addEventListener?.("change", sync);
+    return () => media?.removeEventListener?.("change", sync);
+  }, []);
+  useEffect(() => { document.documentElement.dataset.doctisTheme = theme; }, [theme]);
   // Sensor permission is a per-session opt-in and is never written to storage.
   const [deviceTilt, setDeviceTilt] = useState(false);
   useEffect(() => {
@@ -44,14 +53,14 @@ export function StudioPreferencesProvider({ children }) {
     return () => window.removeEventListener("storage", sync);
   }, []);
 
-  const setTheme = useCallback(theme => setPreferences(current => ({ ...current, theme: theme === "dark" ? "dark" : "light" })), []);
-  const toggleTheme = useCallback(() => setPreferences(current => ({ ...current, theme: current.theme === "dark" ? "light" : "dark" })), []);
+  const setTheme = useCallback(theme => setPreferences(current => ({ ...current, theme: ["dark", "system"].includes(theme) ? theme : "light" })), []);
+  const toggleTheme = useCallback(() => setPreferences(current => ({ ...current, theme: theme === "dark" ? "light" : "dark" })), [theme]);
   const setSimpleUI = useCallback(value => setPreferences(current => ({ ...current, simpleUI: Boolean(value) })), []);
   const toggleSimpleUI = useCallback(() => setPreferences(current => ({ ...current, simpleUI: !current.simpleUI })), []);
   const setSidebarCollapsed = useCallback(value => setPreferences(current => ({ ...current, sidebarCollapsed: Boolean(value) })), []);
   const toggleSidebarCollapsed = useCallback(() => setPreferences(current => ({ ...current, sidebarCollapsed: !current.sidebarCollapsed })), []);
-  const value = useMemo(() => ({ ...preferences, deviceTilt, setDeviceTilt, setTheme, toggleTheme, setSimpleUI, toggleSimpleUI, setSidebarCollapsed, toggleSidebarCollapsed }),
-    [preferences, deviceTilt, setTheme, toggleTheme, setSimpleUI, toggleSimpleUI, setSidebarCollapsed, toggleSidebarCollapsed]);
+  const value = useMemo(() => ({ ...preferences, theme, themePreference: preferences.theme, deviceTilt, setDeviceTilt, setTheme, toggleTheme, setSimpleUI, toggleSimpleUI, setSidebarCollapsed, toggleSidebarCollapsed }),
+    [preferences, theme, deviceTilt, setTheme, toggleTheme, setSimpleUI, toggleSimpleUI, setSidebarCollapsed, toggleSidebarCollapsed]);
   return <StudioPreferencesContext.Provider value={value}>{children}</StudioPreferencesContext.Provider>;
 }
 

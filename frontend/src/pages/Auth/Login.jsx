@@ -8,12 +8,14 @@ import {
   FaExclamationCircle,
   FaArrowRight,
   FaSignInAlt,
+  FaEye,
+  FaEyeSlash,
 } from "react-icons/fa";
 
 import API from "../../services/api";
 import { preloadWorkspace } from "../../services/workspacePages";
 import { primeWorkspaceReads } from "../../services/workspaceReads";
-import Auth3DVisual from "../../components/Auth3DVisual";
+import { ThemeChoice, CareIllustration } from "../../components/premium/PremiumPrimitives";
 import { beginPatientWelcome, completePatientWelcome } from "../../components/studio/patientWelcomeSession";
 
 export default function Login() {
@@ -21,6 +23,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const nav = useNavigate();
 
@@ -33,7 +36,6 @@ export default function Login() {
     if (!emailValue || !password) {
       const msg = "Vui lòng nhập đầy đủ email và mật khẩu.";
       setErrorMessage(msg);
-      alert(msg);
       return;
     }
 
@@ -51,7 +53,6 @@ export default function Login() {
       if (!token) {
         const failMsg = "Đăng nhập thất bại: server không trả về token.";
         setErrorMessage(failMsg);
-        alert(failMsg);
         return;
       }
 
@@ -69,8 +70,21 @@ export default function Login() {
       // Lưu token và user data
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(userData));
-      preloadWorkspace(role);
-      primeWorkspaceReads(role);
+
+      // Membership is authoritative at this endpoint; role=user also includes
+      // hospital managers. Never infer privileges from an email or cached role.
+      let manager = false;
+      if (role !== "admin" && role !== "doctor") {
+        try {
+          const current = await API.get("/v2/routing/me");
+          manager = Boolean(current.data.managedHospitalIds?.length);
+        } catch (error) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("user");
+          throw error;
+        }
+      }
+      if (!manager) { preloadWorkspace(role); primeWorkspaceReads(role); }
 
       if (role === "admin") {
         completePatientWelcome();
@@ -78,6 +92,9 @@ export default function Login() {
       } else if (role === "doctor") {
         completePatientWelcome();
         nav("/doctor", { replace: true });
+      } else if (manager) {
+        completePatientWelcome();
+        nav("/routing", { replace: true });
       } else {
         beginPatientWelcome();
         nav("/dashboard", { replace: true });
@@ -88,14 +105,13 @@ export default function Login() {
         err.response?.data?.message ||
         "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.";
       setErrorMessage(errText);
-      alert(errText);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="doctis-auth-page">
+    <div className="doctis-auth-page premium-auth">
       {/* Vùng thương hiệu & 3D Visual bên trái */}
       <section className="doctis-auth-brand-panel" aria-label="Giới thiệu DOCTIS">
         <header className="auth-brand-top">
@@ -105,12 +121,12 @@ export default function Login() {
             </div>
             <div>
               <div className="auth-logo-text">DOCTIS</div>
-              <div className="auth-logo-tagline">Nền tảng Y tế Thông minh</div>
+              <div className="auth-logo-tagline">2.0 · INTELLIGENT HEALTHCARE</div>
             </div>
           </div>
         </header>
 
-        <Auth3DVisual />
+        <div className="premium-auth-story"><span className="premium-eyebrow">KẾT NỐI ĐỂ CHĂM SÓC TỐT HƠN</span><h2>Chăm sóc thông minh,<br /><em>đồng hành cùng bạn.</em></h2><p>Một không gian cho chỉ số sức khỏe, bác sĩ và hành trình chăm sóc đái tháo đường loại 2.</p><CareIllustration variant="team" /><div className="premium-auth-note"><FaHeartbeat aria-hidden="true" /><span>Cá nhân hóa chăm sóc<strong>Kết nối bệnh nhân · Bác sĩ · Bệnh viện</strong></span></div></div>
 
         <footer className="auth-brand-footer">
           <small style={{ color: "rgba(255, 255, 255, 0.7)", fontSize: "13px" }}>
@@ -121,6 +137,7 @@ export default function Login() {
 
       {/* Vùng thao tác đăng nhập bên phải */}
       <main className="doctis-auth-form-panel">
+        <div className="premium-auth-theme"><ThemeChoice /></div>
         <motion.div
           className="auth-form-card"
           initial={{ opacity: 0, y: 18 }}
@@ -128,8 +145,9 @@ export default function Login() {
           transition={{ duration: 0.35, ease: "easeOut" }}
         >
           <header className="auth-header">
-            <h1>Đăng nhập</h1>
-            <p>Truy cập bảng điều khiển sức khỏe cá nhân của bạn</p>
+            <span className="premium-eyebrow">CHÀO MỪNG ĐẾN DOCTIS</span>
+            <h1>Chào mừng trở lại.</h1>
+            <p>Đăng nhập để tiếp tục hành trình chăm sóc của bạn.</p>
           </header>
 
           {errorMessage && (
@@ -181,7 +199,7 @@ export default function Login() {
                 <FaLock className="doc-input-icon" aria-hidden="true" />
                 <input
                   id="login-password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   className="doc-input doc-input-with-icon"
                   placeholder="Nhập mật khẩu"
                   autoComplete="current-password"
@@ -189,6 +207,7 @@ export default function Login() {
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={loading}
                 />
+                <button type="button" className="premium-password-toggle" aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} onClick={() => setShowPassword(v => !v)}>{showPassword ? <FaEyeSlash /> : <FaEye />}</button>
               </div>
             </div>
 
@@ -219,6 +238,7 @@ export default function Login() {
               </button>
             </p>
           </footer>
+          <p className="premium-auth-privacy"><FaLock aria-hidden="true" /> Không gian chăm sóc theo quyền truy cập của bạn.</p>
         </motion.div>
       </main>
     </div>
