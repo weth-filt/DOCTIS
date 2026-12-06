@@ -48,6 +48,12 @@ Mốc xuất phát: `doctis-v2` và `backup-doctis-v1` ở `240f0e1`; `main` ở
 
 ## Tiến độ
 
+### Pha 5 — tài liệu bàn giao local (06/12/2026)
+
+- Pha 4 đã lưu ở `de0fe9a` (29 tệp), bao gồm báo cáo tải với tiêu chí đăng ký chưa đạt. Tài liệu bàn giao tiếp theo: [DOCTIS_V2_RUNBOOK.md](DOCTIS_V2_RUNBOOK.md) và [DOCTIS_V2_API.md](DOCTIS_V2_API.md).
+- Đã đối chiếu API với routes/input/command/management hiện có; runbook chỉ dùng runner DB riêng, mô tả dry-run/migration có kiểm soát, seed, API/worker hai tiến trình, Web/Mobile local, pause/rollback giữ assignment và tiếp tục sau gián đoạn. Cấu hình tham chiếu hiện có `backend/.env.example`; không nạp lại `.env` V1 hoặc đổi URL production cho kiểm thử.
+- Hoàn thành tài liệu; các giới hạn nghiệm thu chức năng native/hiệu năng tải cao/pilot thật trong báo cáo Pha 4 vẫn mở. Tài liệu không thay thế kiểm chứng trên thiết bị thật hoặc profiling; không có thao tác push/deploy/ghi production.
+
 ### Pha 4 — điểm tiếp tục hiện hành (06/12/2026, sau `4423c2a`)
 
 - Đã đối chiếu toàn bộ diff và tệp mới: kế thừa 7 tệp tracked đang sửa và 5 tệp mới của Pha 4; không ghi đè tài liệu/ZIP/thư mục chưa theo dõi của người dùng. `main` và `backup-doctis-v1` không đổi.

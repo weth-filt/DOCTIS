@@ -83,7 +83,7 @@ Chạy local để xem chức năng: `node backend/scripts/dev-v2-server.js` (lo
 - Hiệu năng đăng ký ở tải cao chưa đạt, cần tối ưu dựa trên profiling và đo lại; chưa xác nhận năng lực production hoặc tải dài hạn.
 - Chưa chạy Android/iOS trên thiết bị thật, kiểm thử giao diện bằng trình duyệt thủ công đầy đủ hoặc geocoder bên ngoài. Expo Web build không thay thế các bài này.
 - Đối soát không sửa dữ liệu không rõ nguồn, không suy đoán tải legacy. Độ chính xác chẩn đoán lâm sàng và dữ liệu bệnh nhân thật nằm ngoài phép hồi quy kỹ thuật này.
-- Tài liệu vận hành/API/migration/rollback đầy đủ của Pha 5 chưa nghiệm thu. Báo cáo này chỉ bàn giao trạng thái Pha 4 và các lệnh kiểm chứng liên quan.
+- Tại mốc commit Pha 4, tài liệu Pha 5 chưa hoàn tất. Phần bàn giao tiếp theo đã bổ sung [runbook vận hành/migration/rollback](DOCTIS_V2_RUNBOOK.md) và [hợp đồng API](DOCTIS_V2_API.md); các giới hạn hiệu năng/native nêu trên vẫn giữ nguyên.
 - `main` giữ `c6878206ce15117012c019b3649517baad53bf87`; `backup-doctis-v1` giữ `240f0e1c7eaf7628dd5f982c955df3449cc98447`. Không push/deploy hoặc thao tác database production. `DOCTIS_GitHub.txt`, ZIP mã nguồn và `Tai_lieu_bao_ve_DOCTIS/` chưa theo dõi được giữ nguyên.
 
 ## Danh sách tệp Pha 4
