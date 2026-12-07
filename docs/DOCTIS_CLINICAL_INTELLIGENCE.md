@@ -31,7 +31,7 @@ Các tab nội bộ trên dashboard không tự tạo route giả. Bảng/hộp 
 ## Thực hiện theo giai đoạn
 
 1. Audit, checkpoint và assets gốc; chụp baseline local. **Đã thực hiện**: ảnh Login/Patient/Doctor/Admin/Routing/Profile 1440×900 trong `.local-doctis-v2/clinical-intelligence/before/`.
-2. Foundation: shared shell/topbar, tokens, theme, primitives, chart styles, motion/reduced motion.
+2. Foundation: **đã tích hợp** shared shell/topbar, tokens sáng/tối, card/empty/confirmation/calendar, biểu đồ Recharts, skip navigation, motion/reduced motion. Không thêm dependency.
 3. Dashboard Patient/Doctor/Admin và auth, routing, profile, AI có cấu trúc mới và dữ liệu hiện có.
 4. Đồng bộ form/table/dialog/notification/chat và mọi màn hình thực có; giữ handlers và API.
 5. Visual QA đúng sáu viewport/two themes và các màn hình nghiệp vụ; sửa layout theo ảnh chụp.
@@ -47,3 +47,4 @@ Chưa đánh dấu hoàn tất trước khi triển khai và chạy kiểm thử
 
 - Kiểm thử foundation/auth/consent/profile draft/biểu đồ: 22/22 đạt, 5 suites. Chưa thay đổi bất cứ Backend/DB/AI nào trong đợt này.
 - Visual QA vòng đầu phát hiện CSS grid cũ cộng thêm margin sidebar làm lãng phí thêm 224px; đã sửa nguyên nhân cấu trúc layout. Phát hiện font serif còn bị selector cũ ưu tiên; dùng reset font chung trong shell, không chỉ sửa từng tiêu đề.
+- Chuyển hồ sơ sang tab làm một bài kiểm thử địa chỉ cũ tìm option trong phần đang ẩn. Đã cập nhật tương tác kiểm thử để mở tab địa chỉ và y tế tương ứng; giữ các assertion bảo toàn bản nháp và payload không chứa trường địa chỉ bảo vệ. Chờ kết quả chạy lại, không đánh dấu đạt trước.

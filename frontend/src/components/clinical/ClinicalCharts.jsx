@@ -1,0 +1,14 @@
+import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import useLiveReducedMotion from "../useLiveReducedMotion";
+import { ClinicalEmpty } from "./ClinicalShell";
+export const CLINICAL_CHART_COLORS=["#2563eb","#8b5cf6","#0d9488","#e5a338","#dd6d85","#58a4d5","#7b8aa3"];
+export function ClinicalDonut({ rows = [], label = "hồ sơ" }) {
+  const reduced=useLiveReducedMotion(), values=rows.filter(r=>Number.isFinite(r.value)&&r.value>0),total=values.reduce((s,r)=>s+r.value,0);
+  if(!total)return <ClinicalEmpty title="Chưa có số liệu" description="Biểu đồ xuất hiện khi có dữ liệu trong phạm vi của bạn."/>;
+  return <div className="ci-donut-layout"><div className="ci-donut" role="img" aria-label={`${label}: ${values.map(r=>`${r.name} ${r.value}`).join(", ")}`}><ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{width:190,height:190}}><PieChart><Pie data={values} dataKey="value" nameKey="name" innerRadius="67%" outerRadius="88%" paddingAngle={3} stroke="none" isAnimationActive={!reduced} animationDuration={250}>{values.map((r,i)=><Cell key={r.name} fill={CLINICAL_CHART_COLORS[i%CLINICAL_CHART_COLORS.length]}/>)}</Pie><Tooltip contentStyle={{background:"var(--ci-surface)",border:"1px solid var(--ci-border)",borderRadius:10,color:"var(--ci-text)"}}/></PieChart></ResponsiveContainer><div className="ci-donut-label"><strong>{total}</strong><small>{label}</small></div></div><ul className="ci-chart-legend">{values.map((r,i)=><li key={r.name}><i style={{background:CLINICAL_CHART_COLORS[i%CLINICAL_CHART_COLORS.length]}}/><span>{r.name}</span><strong>{r.value}</strong></li>)}</ul></div>;
+}
+export function ClinicalBars({ rows = [], label = "Số bệnh nhân" }) {
+  const reduced=useLiveReducedMotion();
+  if(!rows.length)return <ClinicalEmpty title="Chưa có dữ liệu phân bổ"/>;
+  return <div className="ci-bar-chart" role="img" aria-label={`${label}: ${rows.map(r=>`${r.name} ${r.value}`).join(", ")}`}><ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{width:500,height:220}}><BarChart data={rows} margin={{top:12,right:8,bottom:4,left:-28}}><CartesianGrid stroke="var(--ci-chart-grid)" vertical={false} strokeDasharray="3 4"/><XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill:"var(--ci-muted)",fontSize:11}}/><YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{fill:"var(--ci-muted)",fontSize:11}}/><Tooltip cursor={{fill:"var(--ci-soft-blue)"}} contentStyle={{background:"var(--ci-surface)",border:"1px solid var(--ci-border)",borderRadius:10,color:"var(--ci-text)"}}/><Bar dataKey="value" name={label} maxBarSize={30} radius={[6,6,0,0]} isAnimationActive={!reduced} animationDuration={250}>{rows.map((r,i)=><Cell key={r.name} fill={CLINICAL_CHART_COLORS[i%3]}/>)}</Bar></BarChart></ResponsiveContainer></div>;
+}

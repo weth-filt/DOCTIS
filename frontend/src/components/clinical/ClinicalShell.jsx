@@ -1,0 +1,43 @@
+import { useId, useState } from "react";
+import { FiActivity, FiArrowLeft, FiArrowRight, FiShield, FiX } from "react-icons/fi";
+import { useStudioPreferences } from "../studio/StudioPreferences";
+import useWorkspaceDialog from "../useWorkspaceDialog";
+
+export const CLINICAL_ASSETS = Object.freeze({ physician: "/images/clinical-intelligence/physician-portrait.png", anatomy: "/images/clinical-intelligence/anatomy-model.png" });
+
+// All role workspaces share this surface, tokens, skip navigation and theme.
+// Existing navigation handlers/route guards remain owned by their role pages.
+export function ClinicalShell({ role, className = "", children, ...props }) {
+  const prefs = useStudioPreferences();
+  return <div {...props} className={`ci-app-shell ci-role-${role} ${className}`} data-ci-role={role} data-studio-theme={prefs.theme} data-studio-simple={prefs.simpleUI} data-sidebar-collapsed={prefs.sidebarCollapsed}><a className="ci-skip-link" href="#clinical-content">Bỏ qua điều hướng</a>{children}</div>;
+}
+export function ClinicalTopbar({ className = "", children, ...props }) {
+  return <header {...props} className={`ci-topbar ${className}`}>{children}</header>;
+}
+export function ClinicalCard({ title, eyebrow, action, className = "", children, ...props }) {
+  return <section {...props} className={`ci-card ${className}`}>{(title || action) && <header className="ci-card-heading"><div>{eyebrow && <span className="ci-eyebrow">{eyebrow}</span>}<h2>{title}</h2></div>{action}</header>}{children}</section>;
+}
+export function ClinicalAIEmblem({ className = "" }) {
+  const id = useId().replace(/:/g, "");
+  return <svg className={`ci-ai-emblem ${className}`} viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id={`ci-ai-${id}`} cx="30%" cy="25%"><stop stopColor="#c9e9ff"/><stop offset=".45" stopColor="#718df0"/><stop offset="1" stopColor="#5936ae"/></radialGradient></defs><circle cx="60" cy="60" r="52" fill="#8b5cf611"/><ellipse cx="60" cy="60" rx="53" ry="22" fill="none" stroke="#b0baf4" transform="rotate(-30 60 60)"/><circle cx="60" cy="60" r="34" fill={`url(#ci-ai-${id})`}/><path d="M45 60H75M60 45V75" stroke="#eef6ff" strokeWidth="6" strokeLinecap="round"/><circle cx="16" cy="76" r="5" fill="#8b5cf6"/><circle cx="100" cy="32" r="6" fill="#55c5c7"/></svg>;
+}
+export function ClinicalEmpty({ title = "Chưa có dữ liệu", description, children }) {
+  return <div className="ci-empty"><span aria-hidden="true"><FiActivity/></span><strong>{title}</strong>{description && <p>{description}</p>}{children}</div>;
+}
+export function AuthBrand() {
+  return <section className="doctis-auth-brand-panel ci-auth-brand" aria-label="Giới thiệu DOCTIS"><a href="/" className="ci-auth-logo"><span><FiActivity/></span><div>DOCTIS<small>CLINICAL INTELLIGENCE</small></div></a><div className="ci-auth-copy"><span className="ci-eyebrow">CHĂM SÓC ĐƯỢC KẾT NỐI</span><h2>Chăm sóc thông minh,<br/>đồng hành cùng bạn<br/><em>mỗi ngày.</em></h2><p>Kết nối chỉ số sức khỏe, bác sĩ và hành trình chăm sóc đái tháo đường loại 2.</p></div><div className="ci-auth-photo"><span className="ci-photo-orbit"/><img src={CLINICAL_ASSETS.physician} alt="Minh họa nhân viên y tế thân thiện" width="1024" height="1536" fetchPriority="high"/><div className="ci-photo-label"><FiShield/><span>Chăm sóc có kết nối<strong>Bệnh nhân · Bác sĩ · Bệnh viện</strong></span></div></div><footer>DOCTIS 2.0 · Đồng hành cùng sức khỏe của bạn.</footer></section>;
+}
+export function MonthCard({ appointments = [], onOpen }) {
+  const [month, setMonth] = useState(()=>new Date(new Date().getFullYear(),new Date().getMonth(),1));
+  const [selected, setSelected] = useState(null);
+  const today = new Date(), first=(month.getDay()+6)%7, count=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+  const records=appointments.filter(a=>{const d=new Date(a.appointmentDate);return d.getFullYear()===month.getFullYear()&&d.getMonth()===month.getMonth();});
+  const dates=new Set(records.map(a=>new Date(a.appointmentDate).getDate()));
+  const move=delta=>{setMonth(new Date(month.getFullYear(),month.getMonth()+delta,1));setSelected(null);};
+  return <ClinicalCard className="ci-month-card" title={month.toLocaleDateString("vi-VN",{month:"long",year:"numeric"})} action={<div className="ci-month-controls"><button type="button" aria-label="Xem tháng trước" onClick={()=>move(-1)}><FiArrowLeft/></button><button type="button" aria-label="Xem tháng sau" onClick={()=>move(1)}><FiArrowRight/></button></div>}><div className="ci-month-days">{["T2","T3","T4","T5","T6","T7","CN"].map(d=><small key={d}>{d}</small>)}{Array.from({length:first},(_,i)=><i key={`blank-${i}`}/>)}{Array.from({length:count},(_,i)=>{const day=i+1;return <button type="button" key={day} aria-label={`Ngày ${day}, ${dates.has(day)?"có lịch hẹn":"chưa có lịch hẹn"}`} aria-pressed={selected===day} data-today={today.getFullYear()===month.getFullYear()&&today.getMonth()===month.getMonth()&&today.getDate()===day} onClick={()=>setSelected(day)}>{day}{dates.has(day)&&<i/>}</button>;})}</div><p className="ci-note">{selected ? `${records.filter(a=>new Date(a.appointmentDate).getDate()===selected).length} lịch hẹn ngày ${selected}.` : `${records.length} lịch hẹn đã lưu trong tháng.`}</p>{onOpen&&<button type="button" className="ci-text-button" onClick={onOpen}>Mở lịch hẹn <FiArrowRight/></button>}</ClinicalCard>;
+}
+export function ClinicalConfirm({ title, description, busy, onClose, onConfirm, children }) {
+  const ref=useWorkspaceDialog(true,()=>{if(!busy)onClose();});
+  const id=useId();
+  return <div className="ci-confirm-backdrop"><section role="dialog" aria-modal="true" aria-labelledby={id} ref={ref} tabIndex={-1} className="ci-confirm"><header><h2 id={id}>{title}</h2><button type="button" aria-label="Đóng xác nhận" disabled={busy} onClick={onClose}><FiX/></button></header><p>{description}</p>{children}<footer><button type="button" className="ci-button secondary" disabled={busy} onClick={onClose}>Quay lại</button><button type="button" className="ci-button danger" disabled={busy} onClick={onConfirm}>{busy ? "Đang ghi nhận…" : "Xác nhận quyết định"}</button></footer></section></div>;
+}
