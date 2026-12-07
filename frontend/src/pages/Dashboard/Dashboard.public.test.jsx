@@ -87,27 +87,32 @@ test("patient cancellation hides actions for completed records, closing preserve
 test("saving the care-team location synchronizes only location fields without overwriting a clinical profile draft", async () => {
   await open(); navigate("Hồ sơ bệnh nhân");
   fireEvent.click(screen.getByRole("button", { name: "Chỉnh sửa", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: "Thông tin y tế cơ bản" }));
   fireEvent.change(screen.getByLabelText("Tiền sử bệnh"), { target: { value: "Bản nháp lâm sàng chưa lưu" } });
   navigate("Bệnh viện và bác sĩ phụ trách");
   await screen.findByRole("heading", { name: hospital.name });
   navigate("Hồ sơ bệnh nhân");
+  fireEvent.click(screen.getByRole("button", { name: "Thông tin địa chỉ" }));
   await screen.findByRole("option", { name: "Phường mới đã lưu" });
   fireEvent.change(screen.getByLabelText("Phường *"), { target: { value: "ward-new" } });
   fireEvent.change(screen.getByLabelText("Địa chỉ chi tiết *"), { target: { value: "Địa chỉ mới qua biểu mẫu" } });
   fireEvent.click(screen.getByRole("button", { name: "Lưu địa chỉ" }));
   await screen.findByText("Đã cập nhật địa chỉ kiểm thử");
   navigate("Hồ sơ bệnh nhân");
+  fireEvent.click(screen.getByRole("button", { name: "Thông tin y tế cơ bản" }));
   expect(screen.getByLabelText("Tiền sử bệnh").value).toBe("Bản nháp lâm sàng chưa lưu");
+  fireEvent.click(screen.getByRole("button", { name: "Thông tin địa chỉ" }));
   expect(screen.getByLabelText("Địa chỉ chi tiết *").value).toBe("Địa chỉ mới qua biểu mẫu");
   expect(screen.getByLabelText("Phường *").value).toBe("ward-new");
   expect(screen.getByLabelText("Thành phố").value).toBe("Đà Nẵng");
   fireEvent.click(screen.getByRole("button", { name: "Xem hồ sơ", exact: true }));
   expect(screen.getByLabelText("Địa chỉ chi tiết *").closest("fieldset").disabled).toBe(true);
-});
+}, 15000); // Multi-tab draft/payload integration performs many accessible JSDOM queries.
 
 test("saving clinical profile excludes protected location fields from the generic profile endpoint", async () => {
   const { container } = await open(); navigate("Hồ sơ bệnh nhân");
   fireEvent.click(screen.getByRole("button", { name: "Chỉnh sửa", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: "Thông tin y tế cơ bản" }));
   fireEvent.change(screen.getByLabelText("Tiền sử bệnh"), { target: { value: "Bản nháp lâm sàng đã xác nhận" } });
   fireEvent.click(container.querySelector(".profile-save-btn"));
   await waitFor(() => expect(API.put).toHaveBeenCalledWith("/profile", expect.objectContaining({ medicalHistory: "Bản nháp lâm sàng đã xác nhận" })));

@@ -1,6 +1,6 @@
+import { OperationsDashboard } from "../../components/clinical/ClinicalRoleOverviews";
+import { ClinicalShell, ClinicalTopbar } from "../../components/clinical/ClinicalShell";
 import { WorkspaceIntro, WorkspaceNotice, WorkspaceTabs } from "../../components/WorkspacePrimitives";
-import { WelcomeBanner } from "../../components/premium/PremiumPrimitives";
-import OperationsPreview from "../../components/premium/OperationsPreview";
 import { useWorkspaceMotion } from "../../components/WorkspaceMotion";
 import AdminCoordination from "../../components/coordination/AdminCoordination";
 import AdminCatalogManager from "../../components/coordination/AdminCatalogManager";
@@ -20,9 +20,9 @@ import { MotionConfig, motion, AnimatePresence } from "framer-motion";
 import API from "../../services/api";
 import { readWorkspace } from "../../services/workspaceReads";
 import {
-  FaChartLine, FaChevronRight, FaCrown, FaExchangeAlt, FaHospital,
+  FaChartLine, FaCrown, FaHospital,
   FaHeartbeat, FaSearch, FaSignOutAlt, FaShieldAlt,
-  FaTimes, FaUserCog, FaUserMd, FaUserPlus, FaUsers, FaUserShield,
+  FaTimes, FaUserCog, FaUserMd, FaUsers,
   FaUserTimes, FaEdit, FaSave, FaPhone, FaEnvelope,
 } from "react-icons/fa";
 
@@ -205,7 +205,7 @@ export default function AdminDashboard() {
   ];
 
   return (
-    <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}><div className={`admin-page role-studio ${roleNavOpen ? "role-menu-open" : ""} ${view === "dashboard" ? "premium-preview" : ""}`} data-studio-theme={prefs.theme} data-studio-simple={prefs.simpleUI} data-sidebar-collapsed={prefs.sidebarCollapsed}>
+    <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}><ClinicalShell role="admin" className={`admin-page role-studio ${roleNavOpen ? "role-menu-open" : ""} `} data-studio-theme={prefs.theme} data-studio-simple={prefs.simpleUI} data-sidebar-collapsed={prefs.sidebarCollapsed}>
       <StudioExperience page={`admin-${view}`} name={displayName(getStoredUser())} />
       <aside className="admin-sidebar">
         <div className="admin-brand">
@@ -231,7 +231,7 @@ export default function AdminDashboard() {
       {roleNavOpen && <button className="role-menu-backdrop" type="button" aria-label="Close menu" onClick={() => setRoleNavOpen(false)} />}
       <AnimatePresence><WorkspaceNotice feedback={feedback} onClose={() => setFeedback(null)} /></AnimatePresence>
       <main className="admin-main">
-        <header className="admin-topbar">
+        <ClinicalTopbar className="admin-topbar">
           <a className="coord-secondary" href="/routing">Điều phối tự động và công suất</a>
           <button className="role-menu-toggle" type="button" onClick={() => setRoleNavOpen(v => !v)} aria-label="Menu" aria-expanded={roleNavOpen}>☰</button>
           <div>
@@ -244,51 +244,14 @@ export default function AdminDashboard() {
             <div><strong>{displayName(getStoredUser())}</strong><span>System Administrator</span></div>
           </div>
           </div>
-        </header>
+        </ClinicalTopbar>
 
         {error && <motion.div className="admin-error" initial={{opacity:0,y:-8}} animate={{opacity:1,y:0}}><FaTimes /><span>{error}</span><button type="button" onClick={() => setError("")}>Đóng</button></motion.div>}
 
-        <div ref={screenRef} className="role-workspace-content">
+        <div id="clinical-content" ref={screenRef} className="role-workspace-content">
           {view === "coordination" && <AdminCoordination reloadKey={catalogVersion} focusIntakeId={focusIntakeId} focusRequestKey={focusRequestKey} onManageCatalog={() => setView("catalog")} onChanged={() => loadAssignmentData()} />}
           {view === "catalog" && <AdminCatalogManager onChanged={() => setCatalogVersion(value => value + 1)} />}
-          {view === "dashboard" && (
-            <section key="dashboard" className="admin-view">
-              <WelcomeBanner eyebrow="DOCTIS OPERATIONS CENTER" title="Kết nối mạng lưới. Điều phối chăm sóc." description="Một góc nhìn về đội ngũ bác sĩ, hồ sơ tiếp nhận và năng lực chăm sóc trong hệ thống."><a href="/routing"><FaHospital /> Trung tâm điều phối</a><button type="button" onClick={() => setView("catalog")}>Danh mục bệnh viện</button><button type="button" onClick={() => setView("users")}>Quản lý tài khoản</button></WelcomeBanner>
-              <div className="admin-stat-grid">
-                <StatCard icon={<FaUsers />} label="Tổng tài khoản" value={users.length} note="Tất cả tài khoản" tone="blue" />
-                <StatCard icon={<FaUserMd />} label="Bác sĩ" value={doctors.length} note="Đang có quyền doctor" tone="violet" />
-                <StatCard icon={<FaUserPlus />} label="Người dùng" value={patients.length} note="Gồm bệnh nhân và quản lý cơ sở" tone="cyan" />
-                <StatCard icon={<FaUserShield />} label="Admin" value={admins.length} note="Tài khoản quản trị" tone="rose" />
-              </div>
-
-              <OperationsPreview />
-              <div className="admin-dashboard-grid">
-                <section className="admin-panel assignment-summary">
-                  <div className="panel-heading"><div><span className="panel-kicker">CARE NETWORK</span><h3>Phân công bác sĩ</h3></div><button className="panel-link" type="button" onClick={() => setView("assignment")}>Quản lý <FaChevronRight /></button></div>
-                  <div className="assignment-progress">
-                    <div className="progress-ring"><svg viewBox="0 0 120 120"><circle className="progress-track" cx="60" cy="60" r="50" /><circle className="progress-value" cx="60" cy="60" r="50" style={{strokeDashoffset: 314 - 314 * (assignPatients.length ? assignedCount / assignPatients.length : 0)}} /></svg><strong>{assignPatients.length ? Math.round(assignedCount / assignPatients.length * 100) : 0}%</strong></div>
-                    <div className="assignment-progress-copy"><h4>{assignedCount} bệnh nhân đang được phụ trách</h4><p>{unassignedCount ? `${unassignedCount} bệnh nhân đang chờ được phân công.` : "Không có bệnh nhân chờ phân công mới."}{legacyCount > 0 && ` ${legacyCount} phân công cũ cần đối chiếu bệnh viện.`}</p><div className="mini-legend"><span><i className="dot assigned" /> Đang phụ trách</span><span><i className="dot waiting" /> Chờ phân công</span></div></div>
-                  </div>
-                </section>
-
-                <section className="admin-panel doctor-load">
-                  <div className="panel-heading"><div><span className="panel-kicker">DOCTOR LOAD</span><h3>Tải bệnh nhân theo bác sĩ</h3></div><FaExchangeAlt className="panel-heading-icon" /></div>
-                  <div className="doctor-load-list">
-                    {assignDoctors.slice(0,5).map(d => <div className="doctor-load-row" key={d._id}><div className="doctor-mini-avatar"><FaUserMd /></div><div className="doctor-load-info"><strong>{displayName(d)}</strong><span>Bác sĩ phụ trách • {d.patientCount || 0} bệnh nhân</span></div><button type="button" className="doctor-edit-mini" onClick={() => openDoctorEditor(d)} title="Chỉnh sửa bác sĩ"><FaEdit /></button><div className="doctor-load-count"><strong>{d.patientCount || 0}</strong><span>BN</span></div></div>)}
-                    {!assignDoctors.length && <div className="empty-state compact"><FaUserMd /><span>Chưa có dữ liệu phân công.</span></div>}
-                  </div>
-                </section>
-              </div>
-
-              <section className="admin-panel recent-users">
-                <div className="panel-heading"><div><span className="panel-kicker">USER DIRECTORY</span><h3>Tài khoản trong hệ thống</h3></div><button className="panel-link" type="button" onClick={() => setView("users")}>Xem tất cả <FaChevronRight /></button></div>
-                <div className="user-preview-grid">
-                  {users.slice(0,6).map(item => <div className="user-preview" key={item._id}><div className={`user-preview-avatar role-${item.role}`}>{item.role === "doctor" ? <FaUserMd /> : <FaUsers />}</div><div><strong>{displayName(item)}</strong><span>{item.email || "Chưa có email"}</span></div><RoleBadge role={item.role} /></div>)}
-                  {!users.length && !loading && <div className="empty-state"><FaUsers /><span>Chưa có người dùng.</span></div>}
-                </div>
-              </section>
-            </section>
-          )}
+          {view === "dashboard" && <OperationsDashboard users={users} doctors={doctors} admins={admins} assignDoctors={assignDoctors} onNavigate={setView} onEditDoctor={openDoctorEditor}/>}
 
           {view === "assignment" && (
             <section key="assignment" className="admin-view">
@@ -407,14 +370,10 @@ export default function AdminDashboard() {
         )}
       </AnimatePresence>
       {legacyEndPatient && <LegacyUnassignDialog patient={legacyEndPatient} onClose={() => setLegacyEndPatient(null)} onSaved={response => { showFeedback(response.msg || "Đã kết thúc phân công cũ.", "success"); loadAssignmentData(); }} />}
-    </div></MotionConfig>
+    </ClinicalShell></MotionConfig>
   );
 }
 
-function StatCard({icon,label,value,note,tone}) {
-  const reducedMotion = useLiveReducedMotion();
-  return <motion.div className={`admin-stat-card tone-${tone}`} whileHover={reducedMotion ? undefined : {y:-3}} whileTap={reducedMotion ? undefined : {scale:.99}} transition={{duration:.18}}><div className="stat-top"><span className="stat-icon">{icon}</span></div><strong>{value}</strong><h3>{label}</h3><p>{note}</p></motion.div>;
-}
 function RoleBadge({role}) {
   const map={admin:["admin","Admin"],doctor:["doctor","Doctor"],user:["user","Bệnh nhân"]}; const [cls,label]=map[role] || ["user",role || "Unknown"];
   return <span className={`role-badge ${cls}`}><i />{label}</span>;

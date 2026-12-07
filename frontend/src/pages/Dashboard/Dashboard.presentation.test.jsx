@@ -143,7 +143,8 @@ test("profile section navigation and numeric steppers target existing controls",
   const sections = within(screen.getByRole("navigation", { name: "Các phần trong hồ sơ" }));
   expect(sections.getAllByRole("button").length).toBe(5);
   fireEvent.click(sections.getByRole("button", { name: /Thông tin y tế cơ bản/ }));
-  expect(HTMLElement.prototype.scrollIntoView).toHaveBeenCalled();
+  expect(screen.getByLabelText("Tiền sử bệnh").closest(".studio-profile-section").hidden).toBe(false);
+  expect(screen.getByLabelText("Họ và tên *").closest(".studio-profile-section").hidden).toBe(true);
   expect(screen.getByLabelText("Họ và tên *").value).toBe("Bệnh nhân kiểm thử");
   navigate("Thông tin sức khỏe");
   expect(screen.getByRole("heading", { name: "Thể trạng" })).toBeTruthy();

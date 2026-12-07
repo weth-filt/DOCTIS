@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  FaHeartbeat,
   FaEnvelope,
   FaKey,
   FaLock,
@@ -12,7 +11,8 @@ import {
 } from "react-icons/fa";
 
 import API from "../../services/api";
-import Auth3DVisual from "../../components/Auth3DVisual";
+import { AuthBrand } from "../../components/clinical/ClinicalShell";
+import { ThemeChoice } from "../../components/premium/PremiumPrimitives";
 
 export default function Forgot() {
   const nav = useNavigate();
@@ -141,32 +141,12 @@ export default function Forgot() {
   };
 
   return (
-    <div className="doctis-auth-page">
+    <div className="doctis-auth-page ci-auth ci-auth-forgot">
       {/* Vùng thương hiệu & 3D Visual bên trái */}
-      <section className="doctis-auth-brand-panel" aria-label="Giới thiệu DOCTIS">
-        <header className="auth-brand-top">
-          <div className="auth-logo-badge">
-            <div className="auth-logo-icon-box">
-              <FaHeartbeat />
-            </div>
-            <div>
-              <div className="auth-logo-text">DOCTIS</div>
-              <div className="auth-logo-tagline">Nền tảng Y tế Thông minh</div>
-            </div>
-          </div>
-        </header>
-
-        <Auth3DVisual />
-
-        <footer className="auth-brand-footer">
-          <small style={{ color: "rgba(255, 255, 255, 0.7)", fontSize: "13px" }}>
-            © {new Date().getFullYear()} DOCTIS Healthcare. Quy trình khôi phục tài khoản an toàn.
-          </small>
-        </footer>
-      </section>
+      <AuthBrand />
 
       {/* Vùng form khôi phục mật khẩu bên phải */}
-      <main className="doctis-auth-form-panel">
+      <main className="doctis-auth-form-panel"><div className="premium-auth-theme"><ThemeChoice /></div>
         <motion.div
           className="auth-form-card"
           initial={{ opacity: 0, y: 18 }}

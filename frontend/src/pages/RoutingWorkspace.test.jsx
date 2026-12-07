@@ -1,7 +1,7 @@
-import {render, screen, waitFor} from "@testing-library/react";
+import {fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import RoutingWorkspace from "./RoutingWorkspace";
 import API from "../services/api";
-jest.mock("../services/api",()=>({__esModule:true,default:{get:jest.fn()}}));
+jest.mock("../services/api",()=>({__esModule:true,default:{get:jest.fn(),post:jest.fn()}}));
 jest.mock("react-router-dom",()=>({Link:({to,children,...props})=><a href={to} {...props}>{children}</a>,Navigate:()=>null}),{virtual:true});
 jest.mock("../components/coordination/PatientRoutingPanel",()=>()=> <section aria-label="Yêu cầu chăm sóc bệnh nhân"/>);
 
@@ -21,4 +21,22 @@ test("ordinary patient keeps own care request panel and cannot see staff tabs",a
   expect(await screen.findByRole("region",{name:"Yêu cầu chăm sóc bệnh nhân"})).toBeTruthy();
   expect(screen.queryByRole("tab",{name:"Chính sách và công suất"})).toBeNull();
   expect(API.get.mock.calls.map(([path])=>path)).toEqual(["/v2/routing/me"]);
+});
+test("ending care requires confirmation and keeps the selected revision and reason",async()=>{
+  const row={_id:"intake-fixture",patientId:{fullName:"Bệnh nhân giả lập"},routingStatus:"assigned",status:"assigned",revision:7,createdAt:new Date().toISOString()};
+  API.get.mockImplementation(path=>Promise.resolve({data:path==="/v2/routing/me"?{role:"user",managedHospitalIds:["hospital-fixture"],enabled:true}:path==="/v2/routing/hospitals"?{hospitals:[]}:path.endsWith("/doctors")?{doctors:[],nextCursor:null}:{rows:[row],nextCursor:null}}));
+  API.post.mockResolvedValue({data:{}});
+  render(<RoutingWorkspace/>);
+  fireEvent.click(await screen.findByRole("button",{name:"Xem hồ sơ Bệnh nhân giả lập"}));
+  fireEvent.change(screen.getByLabelText("Lý do / ghi nhận quyết định"),{target:{value:"Quyết định giả lập đã đối chiếu"}});
+  fireEvent.click(screen.getByRole("button",{name:"Ghi nhận kết thúc theo dõi"}));
+  const dialog=screen.getByRole("dialog",{name:"Kết thúc theo dõi hồ sơ?"});
+  expect(API.post).not.toHaveBeenCalled();
+  fireEvent.click(within(dialog).getByRole("button",{name:"Quay lại"}));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(API.post).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button",{name:"Ghi nhận kết thúc theo dõi"}));
+  fireEvent.click(screen.getByRole("button",{name:"Xác nhận quyết định"}));
+  await waitFor(()=>expect(API.post).toHaveBeenCalledTimes(1));
+  expect(API.post).toHaveBeenCalledWith("/v2/routing/intakes/intake-fixture/end-care",expect.objectContaining({revision:7,reason:"Quyết định giả lập đã đối chiếu",requestId:expect.any(String)}));
 });

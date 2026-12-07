@@ -1,8 +1,8 @@
+import { AuthBrand } from "../../components/clinical/ClinicalShell";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  FaHeartbeat,
   FaLock,
   FaEnvelope,
   FaExclamationCircle,
@@ -15,7 +15,7 @@ import {
 import API from "../../services/api";
 import { preloadWorkspace } from "../../services/workspacePages";
 import { primeWorkspaceReads } from "../../services/workspaceReads";
-import { ThemeChoice, CareIllustration } from "../../components/premium/PremiumPrimitives";
+import { ThemeChoice } from "../../components/premium/PremiumPrimitives";
 import { beginPatientWelcome, completePatientWelcome } from "../../components/studio/patientWelcomeSession";
 
 export default function Login() {
@@ -111,29 +111,9 @@ export default function Login() {
   };
 
   return (
-    <div className="doctis-auth-page premium-auth">
+    <div className="doctis-auth-page ci-auth">
       {/* Vùng thương hiệu & 3D Visual bên trái */}
-      <section className="doctis-auth-brand-panel" aria-label="Giới thiệu DOCTIS">
-        <header className="auth-brand-top">
-          <div className="auth-logo-badge">
-            <div className="auth-logo-icon-box">
-              <FaHeartbeat />
-            </div>
-            <div>
-              <div className="auth-logo-text">DOCTIS</div>
-              <div className="auth-logo-tagline">2.0 · INTELLIGENT HEALTHCARE</div>
-            </div>
-          </div>
-        </header>
-
-        <div className="premium-auth-story"><span className="premium-eyebrow">KẾT NỐI ĐỂ CHĂM SÓC TỐT HƠN</span><h2>Chăm sóc thông minh,<br /><em>đồng hành cùng bạn.</em></h2><p>Một không gian cho chỉ số sức khỏe, bác sĩ và hành trình chăm sóc đái tháo đường loại 2.</p><CareIllustration variant="team" /><div className="premium-auth-note"><FaHeartbeat aria-hidden="true" /><span>Cá nhân hóa chăm sóc<strong>Kết nối bệnh nhân · Bác sĩ · Bệnh viện</strong></span></div></div>
-
-        <footer className="auth-brand-footer">
-          <small style={{ color: "rgba(255, 255, 255, 0.7)", fontSize: "13px" }}>
-            © {new Date().getFullYear()} DOCTIS Healthcare. Đồng hành cùng sức khỏe của bạn.
-          </small>
-        </footer>
-      </section>
+      <AuthBrand />
 
       {/* Vùng thao tác đăng nhập bên phải */}
       <main className="doctis-auth-form-panel">

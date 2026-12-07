@@ -1,3 +1,4 @@
+import { ClinicalShell, ClinicalTopbar } from "../../components/clinical/ClinicalShell";
 import { ConversationBack, ConversationNotice, useConversationViewport } from "../../components/ConversationViewport";
 import useSavedCarePlan from "../../components/useSavedCarePlan";
 import { careDaysToWeek, weekToCareDays, careSnapshotChanged, vietnamDay } from "../../utils/savedCarePlan";
@@ -266,6 +267,7 @@ export default function Dashboard() {
   const preferences = useStudioPreferences();
   const [collapsedGroups, setCollapsedGroups] = useState({});
   const [profileReadOnly, setProfileReadOnly] = useState(false);
+  const [profileTab, setProfileTab] = useState("\u0054\u0068\u00f4\u006e\u0067 \u0074\u0069\u006e \u0063\u00e1 \u006e\u0068\u00e2\u006e");
   useEffect(() => { if (preferences.sidebarCollapsed) setCollapsedGroups({}); }, [preferences.sidebarCollapsed]);
 
   const [menu, setMenuState] = useState("dashboard");
@@ -357,12 +359,14 @@ export default function Dashboard() {
   // Backend Doctor Page có thể cung cấp dữ liệu qua /prescriptions/my.
   const [prescriptions, setPrescriptions] = useState([]);
   const [prescriptionLoading, setPrescriptionLoading] = useState(false);
-  const [prescriptionError, setPrescriptionError] = useState(false);  const doctorChatEndRef = useRef(null);
+  const [prescriptionError, setPrescriptionError] = useState(false);
+  const doctorChatEndRef = useRef(null);
   const doctorChatBodyRef = useRef(null);
   const doctorChatStickToBottomRef = useRef(true);
   useConversationMotion(doctorChatBodyRef, selectedDoctor?._id || selectedDoctor?.id, doctorMessages, doctorLoading);
   const [mobileConversationOpen, setMobileConversationOpen] = useState(false);
-  const doctorViewport = useConversationViewport(doctorChatBodyRef, getId(selectedDoctor), doctorMessages, menu === "doctor-chat", doctorLoading);  const doctorAttachmentInputRef = useRef(null);
+  const doctorViewport = useConversationViewport(doctorChatBodyRef, getId(selectedDoctor), doctorMessages, menu === "doctor-chat", doctorLoading);
+  const doctorAttachmentInputRef = useRef(null);
   const fileInputRef = useRef(null);
   const profileRef = useRef({});
   const [savedCareProfile, setSavedCareProfile] = useState(null);
@@ -506,6 +510,7 @@ export default function Dashboard() {
   }, [menu, loadAddressWards]);
   useEffect(() => {
     if (menu !== "profile" || !addressFocusRequest) return undefined;
+    setProfileTab("Thông tin địa chỉ");
     const frame = requestAnimationFrame(() => {
       document.getElementById(profileSectionId("Thông tin địa chỉ"))?.scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth", block: "start" });
       document.getElementById("patient-service-address")?.focus({ preventScroll: true });
@@ -768,6 +773,7 @@ export default function Dashboard() {
 
   const focusProfileError = (errors) => {
     const name = ["cccd", "email", "phone", "fatherPhone", "motherPhone", "emergencyContactPhone"].find(field => errors[field]);
+    if (name) setProfileTab(["fatherPhone", "motherPhone"].includes(name) ? "Thông tin người thân" : name === "emergencyContactPhone" ? "Người liên hệ khẩn cấp" : "Thông tin cá nhân");
     // Wait for error rendering and for the editor to be enabled after an API failure.
     profileErrorFocus.current = name || null;
   };
@@ -1113,6 +1119,7 @@ export default function Dashboard() {
 
     for (const [field, message] of required) {
       if (!String(profile[field] || "").trim()) {
+        setProfileTab(field === "bloodType" ? "Thông tin y tế cơ bản" : "Thông tin cá nhân");
         alert(message);
         return;
       }
@@ -1123,10 +1130,12 @@ export default function Dashboard() {
       !String(profile.motherPhone || "").trim()
     ) {
       alert("Vui lòng nhập ít nhất một số điện thoại người thân (bố hoặc mẹ).");
+      setProfileTab("Thông tin người thân");
       return;
     }
 
     if (chronicSelected.length === 0 && !chronicOther.trim()) {
+      setProfileTab("Thông tin y tế cơ bản");
       alert(
         "Vui lòng chọn bệnh nền hiện tại (chọn 'Không có bệnh nền' nếu bạn không mắc bệnh nào)."
       );
@@ -1134,6 +1143,7 @@ export default function Dashboard() {
     }
 
     if (allergyTags.length === 0) {
+      setProfileTab("Thông tin y tế cơ bản");
       alert(
         "Vui lòng nhập dị ứng (bấm 'Không có dị ứng' nếu bạn không bị dị ứng)."
       );
@@ -1693,7 +1703,7 @@ export default function Dashboard() {
 
 
   return (
-    <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}><div className={`dashboard-layout doctis-v5 health-studio-layout ${menu === "dashboard" ? "premium-preview" : ""}`} data-studio-theme={preferences.theme} data-studio-simple={preferences.simpleUI} data-sidebar-collapsed={preferences.sidebarCollapsed}>
+    <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}><ClinicalShell role="patient" className={`dashboard-layout doctis-v5 health-studio-layout `} data-studio-theme={preferences.theme} data-studio-simple={preferences.simpleUI} data-sidebar-collapsed={preferences.sidebarCollapsed}>
       <aside className={`studio-sidebar ${mobileMenuOpen ? "is-open" : ""}`} aria-label="Điều hướng DOCTIS">
         <button type="button" className="studio-brand" onClick={() => { setMenu("dashboard"); setMobileMenuOpen(false); }}>
           <span className="studio-brand-mark"><FaHeartbeat /></span>
@@ -1742,7 +1752,7 @@ export default function Dashboard() {
       </AnimatePresence>
 
       <div className="studio-main-shell">
-        <header className="studio-topbar">
+        <ClinicalTopbar className="studio-topbar">
           <div className="studio-topbar-title">
             <button type="button" className="studio-menu-toggle" onClick={() => setMobileMenuOpen((open) => !open)} aria-label="Mở điều hướng" aria-expanded={mobileMenuOpen}><FaBars /></button>
             <div><span className="studio-breadcrumb">DOCTIS <i>/</i> BỆNH NHÂN</span><h1>{pageTitle}</h1><p>{pageDescription}</p></div>
@@ -1754,12 +1764,12 @@ export default function Dashboard() {
             <NotificationInbox onOpen={notification => { if (notification.entityType === "appointment") { setFocusAppointmentId(notification.entityId); setMenu("appointments"); fetchAppointments(); } else { setCareTeamRefresh(value => value + 1); setMenu("care-team"); } }} />
             <button type="button" className="studio-topbar-user" onClick={() => setMenu("profile")} aria-label={`Mở hồ sơ: ${displayName}`}><span className="studio-user-avatar">{displayName.slice(0, 1).toUpperCase()}</span><FaChevronDown /></button>
           </div>
-        </header>
+        </ClinicalTopbar>
         <StudioExperience page={menu} name={displayName} smoothScroll={menu === "dashboard"} />
 
         {mobileMenuOpen && <span className="studio-close-on-select" aria-hidden="true" />}
 
-      <main ref={screenRef} className={`studio-content ${menu === "doctor-chat" ? "is-conversation" : ""}`}>
+      <main id="clinical-content" ref={screenRef} className={`studio-content ${menu === "doctor-chat" ? "is-conversation" : ""}`}>
         {["health", "analytics"].includes(menu) && careNeedsRefresh && <div className="care-refresh-banner"><p>Chỉ số của bạn đã thay đổi. Cập nhật kế hoạch chăm sóc?</p><div><button type="button" className="care-persistence-button" onClick={() => setMenu("care-plan")}>Cập nhật kế hoạch</button><button type="button" className="care-persistence-button" onClick={() => setDeferredCareSnapshot(careSnapshotKey)}>Để sau</button></div></div>}
         {menu === "dashboard" && <PatientOverview
           displayName={displayName} latest={latest} data={data} risk={risk}
@@ -1835,10 +1845,10 @@ export default function Dashboard() {
                   Ảnh thẻ 4×6 • JPG, PNG • Tối đa 5MB
                 </p>
               </div>
-              <nav className="profile-section-nav" aria-label="Các phần trong hồ sơ">{["Thông tin cá nhân","Thông tin người thân","Thông tin địa chỉ","Thông tin y tế cơ bản","Người liên hệ khẩn cấp"].map((title,index) => <button type="button" key={title} onClick={() => document.getElementById(profileSectionId(title))?.scrollIntoView({behavior:reducedMotion ? "instant" : "smooth",block:"start"})}><span>{String(index+1).padStart(2,"0")}</span>{title}</button>)}</nav>
+              <nav className="profile-section-nav" aria-label="Các phần trong hồ sơ">{["Thông tin cá nhân","Thông tin người thân","Thông tin địa chỉ","Thông tin y tế cơ bản","Người liên hệ khẩn cấp"].map((title,index) => <button type="button" key={title} aria-label={title} aria-pressed={profileTab === title} onClick={() => { setProfileTab(title); }}><span>{String(index+1).padStart(2,"0")}</span>{title}</button>)}</nav>
               <fieldset className="profile-editor" disabled={profileReadOnly || profileSaving} onBlur={handleProfileBlur} aria-label={profileReadOnly ? "Hồ sơ ở chế độ xem" : "Chỉnh sửa hồ sơ"}>
 
-              <ProfileSection title="Thông tin cá nhân" icon={<FaUser />}>
+              <ProfileSection title="Thông tin cá nhân" active={profileTab === "Thông tin cá nhân"} icon={<FaUser />}>
                 <ProfileField
                   full
                   label="Họ và tên *"
@@ -1911,6 +1921,7 @@ export default function Dashboard() {
 
               <ProfileSection
                 title="Thông tin người thân"
+                active={profileTab === "Thông tin người thân"}
                 icon={<FaAddressBook />}
               >
                 <ProfileField label="Số điện thoại bố *" error={profileFieldErrors.fatherPhone}>
@@ -1934,7 +1945,7 @@ export default function Dashboard() {
                 </ProfileField>
               </ProfileSection>
 
-              <ProfileSection title="Thông tin địa chỉ" icon={<FaMapMarkerAlt />}>
+              <ProfileSection title="Thông tin địa chỉ" active={profileTab === "Thông tin địa chỉ"} icon={<FaMapMarkerAlt />}>
                 <form className="profile-address-form" noValidate onSubmit={saveServiceAddress} aria-label="Thông tin địa chỉ phục vụ" aria-busy={addressSaving}>
                   <p className="profile-address-intro">Địa chỉ đã đăng ký được hiển thị tại đây. Bạn có thể chỉnh sửa và lưu riêng địa chỉ để admin tiếp tục hỗ trợ điều phối.</p>
                   <ProfileField label="Thành phố"><input value={SERVICE_CITY} readOnly aria-describedby="patient-service-city-note" /></ProfileField>
@@ -1955,6 +1966,7 @@ export default function Dashboard() {
 
                             <ProfileSection
                 title="Thông tin y tế cơ bản"
+                active={profileTab === "Thông tin y tế cơ bản"}
                 icon={<FaNotesMedical />}
               >
                 <ProfileField label="Nhóm máu *">
@@ -2098,6 +2110,7 @@ export default function Dashboard() {
 
               <ProfileSection
                 title="Người liên hệ khẩn cấp"
+                active={profileTab === "Người liên hệ khẩn cấp"}
                 icon={<FaExclamationTriangle />}
               >
                 <ProfileField label="Họ tên người liên hệ">
@@ -2792,7 +2805,7 @@ export default function Dashboard() {
       </main>
       </div>
       <ChatImageViewer attachment={previewAttachment} onClose={() => setPreviewAttachment(null)} theme={preferences.theme} />
-    </div></MotionConfig>
+    </ClinicalShell></MotionConfig>
   );
 }
 
@@ -2800,9 +2813,9 @@ function profileSectionId(title) {
   return `profile-${title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g,"d").replace(/[^a-z0-9]+/g,"-")}`;
 }
 
-function ProfileSection({ title, icon, children }) {
+function ProfileSection({ title, icon, children, active = true }) {
   return (
-    <section className="studio-profile-section" id={profileSectionId(title)}>
+    <section className="studio-profile-section" id={profileSectionId(title)} hidden={!active}>
       <div className="profile-section-title">
         {icon}
         <span>{title}</span>

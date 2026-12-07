@@ -1,6 +1,6 @@
+import { ClinicianOverview } from "../../components/clinical/ClinicalRoleOverviews";
+import { ClinicalShell, ClinicalTopbar } from "../../components/clinical/ClinicalShell";
 import { ConversationBack, ConversationNotice, useConversationViewport } from "../../components/ConversationViewport";
-import { WelcomeBanner } from "../../components/premium/PremiumPrimitives";
-import OperationsPreview from "../../components/premium/OperationsPreview";
 import HealthAnalytics from "../../components/HealthAnalytics";
 import ModelPrediction from "../../components/ModelPrediction";
 import CareScene from "../../components/CareScene";
@@ -31,9 +31,7 @@ import {
   FaTimes,
   FaEnvelope,
   FaComments,
-  FaNotesMedical,
   FaPrescriptionBottleAlt,
-  FaUtensils,
   FaSearch,
   FaPlus,
   FaTrash,
@@ -44,7 +42,6 @@ import {
   FaImage,
   FaFileAlt,
   FaDownload,
-  FaChartLine,
   FaClipboardList
 } from "react-icons/fa";
 
@@ -1001,7 +998,7 @@ export default function DoctorDashboard() {
   ];
 
   return (
-    <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}><div className={`doctor-layout role-studio ${roleNavOpen ? "role-menu-open" : ""} ${activeMenu === "overview" ? "premium-preview" : ""}`} data-studio-theme={prefs.theme} data-studio-simple={prefs.simpleUI} data-sidebar-collapsed={prefs.sidebarCollapsed}>
+    <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}><ClinicalShell role="doctor" className={`doctor-layout role-studio ${roleNavOpen ? "role-menu-open" : ""} `} data-studio-theme={prefs.theme} data-studio-simple={prefs.simpleUI} data-sidebar-collapsed={prefs.sidebarCollapsed}>
       <StudioExperience page={`doctor-${activeMenu}`} name={currentUser?.fullName || currentUser?.username || "Bác sĩ"} />
       <aside className="doctor-sidebar">
         <div>
@@ -1086,7 +1083,7 @@ export default function DoctorDashboard() {
 
       {roleNavOpen && <button className="role-menu-backdrop" type="button" aria-label="Close menu" onClick={() => setRoleNavOpen(false)} />}
       <main className={`doctor-main ${activeMenu === "messages" ? "doctor-main-messages studio-doctor-messages" : ""}`}>
-        <header className={activeMenu === "messages" ? "conversation-page-heading" : "role-topbar"}>
+        <ClinicalTopbar className={activeMenu === "messages" ? "conversation-page-heading" : "role-topbar"}>
           <a className="coord-secondary" href="/routing">Hàng việc và lịch trực</a>
           <button className="role-menu-toggle" type="button" onClick={() => setRoleNavOpen(v => !v)} aria-label="Menu" aria-expanded={roleNavOpen}>☰</button>
           <div>
@@ -1126,109 +1123,11 @@ export default function DoctorDashboard() {
             </div>
           </div>
           </div>
-        </header>
+        </ClinicalTopbar>
 
-        <div ref={screenRef} className={`role-workspace-content ${activeMenu === "messages" ? "is-role-conversation" : ""}`}>
+        <div id="clinical-content" ref={screenRef} className={`role-workspace-content ${activeMenu === "messages" ? "is-role-conversation" : ""}`}>
         {/* ================= OVERVIEW ================= */}
-        {activeMenu === "overview" && (
-          <>
-            <WelcomeBanner eyebrow="KHÔNG GIAN BÁC SĨ · DOCTIS 2.0" title={`Chào bác sĩ ${currentUser?.fullName || currentUser?.username || ""}.`} description="Theo dõi bệnh nhân, sắp xếp lịch khám và tiếp nối từng kế hoạch chăm sóc."><button type="button" onClick={() => setActiveMenu("patients")}><FaUserInjured /> Hồ sơ bệnh nhân</button><button type="button" onClick={() => setActiveMenu("appointment")}><FaCalendarAlt /> Xem lịch hẹn</button><a href="/routing">Điều phối & lịch nhận ca</a></WelcomeBanner>
-            <section className="doctor-grid">
-              <div className="doctor-card blue">
-                <div className="card-icon"><FaUserInjured /></div>
-                <h2>{patients.length}</h2>
-                <p>Tổng bệnh nhân</p>
-                <span className="card-caption">Đang được theo dõi</span>
-              </div>
-
-              <div className="doctor-card red">
-                <div className="card-icon"><FaExclamationTriangle /></div>
-                <h2>{highRisk.length}</h2>
-                <p>Cần chú ý</p>
-                <span className="card-caption">Theo chỉ số gần nhất</span>
-              </div>
-
-              <div className="doctor-card purple">
-                <div className="card-icon"><FaCalendarAlt /></div>
-                <h2>{todayAppointments.length}</h2>
-                <p>Lịch hôm nay</p>
-                <span className="card-caption">Cuộc hẹn đã ghi nhận</span>
-              </div>
-
-              <div className="doctor-card green">
-                <div className="card-icon"><FaChartLine /></div>
-                <h2>{patients.filter(p => p.latestHealth).length}</h2>
-                <p>Có dữ liệu sức khỏe</p>
-                <span className="card-caption">Theo dõi liên tục</span>
-              </div>
-            </section>
-
-            <OperationsPreview />
-            <section className="dashboard-split">
-              <div className="patient-table">
-                <div className="table-top">
-                  <div>
-                    <h2>Bệnh nhân cần theo dõi</h2>
-                    <p>Nhấn “Hồ sơ” để xem toàn bộ dữ liệu, kế hoạch và đơn thuốc.</p>
-                  </div>
-                  <button className="soft-btn" onClick={() => {
-              setActiveMenu("patients");
-              setSelectedPatient(null);
-            }}>
-                    Xem tất cả
-                  </button>
-                </div>
-
-                {loading ? (
-                  <div className="empty-state"><div className="spinner" /> Đang tải bệnh nhân...</div>
-                ) : patients.length === 0 ? (
-                  <div className="empty-state"><FaUserInjured /> Chưa có bệnh nhân.</div>
-                ) : (
-                  <div className="patient-cards">
-                    {patients.slice(0, 8).map((p) => (
-                      <div className="mini-patient" key={p._id}>
-                        <div className="mini-avatar">
-                          {getPatientName(p).charAt(0).toUpperCase()}
-                        </div>
-                        <div className="mini-patient-info">
-                          <strong>{getPatientName(p)}</strong>
-                          <span>{p.email || "Chưa cập nhật email"}</span>
-                          <div className="mini-metrics">
-                            <span>Glu: {p.latestHealth?.glucose ?? "—"}</span>
-                            <span>BMI: {p.latestHealth?.bmi ?? "—"}</span>
-                          </div>
-                        </div>
-                        <div className="mini-actions">
-                          <span className={`risk ${riskClass(riskLabel(p.latestHealth))}`}>
-                            {riskLabel(p.latestHealth)}
-                          </span>
-                          <button className="view-btn" onClick={() => openPatient(p)}>
-                            <FaEye /> Hồ sơ
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="insight-panel">
-                <div className="panel-kicker"><FaNotesMedical /> CLINICAL SNAPSHOT</div>
-                <h2>Không bỏ sót dữ liệu quan trọng</h2>
-                <p>
-                  Mỗi hồ sơ bệnh nhân gom chỉ số, lịch sử, dị ứng, bệnh nền,
-                  kế hoạch ăn uống và thuốc vào cùng một màn hình.
-                </p>
-                <div className="insight-list">
-                  <div><FaCheckCircle /> Theo dõi chỉ số mới nhất</div>
-                  <div><FaUtensils /> Kiểm tra kế hoạch ăn uống</div>
-                  <div><FaPrescriptionBottleAlt /> Quản lý đơn thuốc</div>
-                  <div><FaComments /> Trao đổi trực tiếp với bệnh nhân</div>
-                </div>
-              </div>
-            </section>
-          </>
-        )}
+        {activeMenu === "overview" && <ClinicianOverview user={currentUser} patients={patients} highRisk={highRisk} appointments={appointments} todayAppointments={todayAppointments} loading={loading} onNavigate={setActiveMenu} onPatient={openPatient}/>}
 
         {/* ================= PATIENTS ================= */}
         {activeMenu === "patients" && (
@@ -2185,6 +2084,6 @@ export default function DoctorDashboard() {
       )}
       <CancelAppointmentDialog appointment={cancelAppointment} onClose={() => setCancelAppointment(null)} onCancelled={updated => { acceptAppointment(updated); fetchAppointments(); setAppointmentFeedback({ type: "success", message: "Đã hủy lịch hẹn. Lịch được giữ trong lịch sử." }); }} />
       <ChatImageViewer attachment={previewAttachment} onClose={() => setPreviewAttachment(null)} onDownload={downloadAttachment} theme={prefs.theme} />
-    </div></MotionConfig>
+    </ClinicalShell></MotionConfig>
   );
 }
