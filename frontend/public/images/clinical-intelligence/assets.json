@@ -1,0 +1,18 @@
+{
+  "createdAt": "2026-12-07",
+  "generator": "Built-in image_gen",
+  "usage": "DOCTIS Clinical Intelligence frontend. Original generated assets; no third-party stock photo, hospital logo or real staff identity.",
+  "assets": [
+    {
+      "file": "physician-portrait.png",
+      "kind": "AI-generated fictional physician",
+      "prompt": "Use case: photorealistic-natural. Project asset for DOCTIS Clinical Intelligence, a premium Vietnamese healthcare web application. Create a polished high-resolution photographic portrait of a fictional Vietnamese female physician around 35 years old, kind confident natural smile, professional white medical coat over pale blue scrubs, realistic stethoscope, holding a slim tablet with both hands with anatomically correct fingers. Three-quarter body from above head to mid thigh, full shoulders and arms visible, facing camera with slight three-quarter turn. Natural soft daylight, authentic skin texture, premium commercial healthcare photography, clean meticulous fabric and accurate equipment. Single person isolated on genuinely transparent background for compositing into a turquoise login panel; no scenery, no frame, no typography, no logos, no badges with readable text, no watermark. Portrait composition with generous transparent margins, polished photographic realism, no cartoon or flat vector aesthetic."
+    },
+    {
+      "file": "anatomy-model.png",
+      "kind": "Decorative educational artificial anatomy model",
+      "limitation": "Not a diagnostic image or validated medical reference. No organ-level disease inference is made.",
+      "prompt": "Create a premium commercial 3D educational medical teaching mannequin torso with head, neck, shoulders and upper arms, ending at the waist on a discreet dark blue pedestal. This is a clearly artificial plastic anatomical teaching model, not a person and not human skin. A smooth opaque cyan-blue anatomical shell with a precision front cutaway window shows finely rendered normal internal organs: paired lungs, small heart between the lungs, liver, stomach, pancreas, and kidneys in appropriate positions. Realistic dimensional sculpted head and shoulder contours, finely layered organ forms, polished medical museum exhibit quality. Blue, cyan, and soft lavender materials with soft studio lighting, gentle highlights and ambient occlusion. Vertically centered portrait asset, genuinely transparent background. No labels, no text, no logos, no numbers, no watermark, no glowing sci-fi effects, no charts or ECG. This is decorative educational artwork for a health dashboard, without implying an individual patient's disease. Detailed 3D render, not a simple line drawing or flat vector."
+    }
+  ]
+}
