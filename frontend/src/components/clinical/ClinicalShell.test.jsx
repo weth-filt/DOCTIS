@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MonthCard } from "./ClinicalShell";
-import { ClinicalDonut } from "./ClinicalCharts";
+import { ClinicalCapacityChart, ClinicalDonut } from "./ClinicalCharts";
 
 test("calendar counts saved appointments only and changes the displayed month",()=>{
   const date=new Date(), nextMonth=new Date(date.getFullYear(),date.getMonth()+1,12,10);
@@ -18,4 +18,11 @@ test("empty operational data does not create a fake donut",()=>{
   render(<ClinicalDonut rows={[{name:"Không có",value:0},{name:"Không hợp lệ",value:NaN}]}/>);
   expect(screen.getByText("Chưa có số liệu")).toBeTruthy();
   expect(screen.queryByRole("img")).toBeNull();
+});
+test("capacity chart retains reservations and limits without inventing missing counter data",()=>{
+  const {rerender}=render(<ClinicalCapacityChart counters={[{doctorId:"doctor-fixture",shiftKey:"shift-fixture",pendingWorkUnits:2,reservedWorkUnits:1,capacityUnits:4}]}/>);
+  expect(screen.getByRole("img",{name:/3\/4 đơn vị/})).toBeTruthy();
+  rerender(<ClinicalCapacityChart counters={[{doctorId:"unknown",shiftKey:"unknown",capacityUnits:4}]}/>);
+  expect(screen.queryByRole("img")).toBeNull();
+  expect(screen.getByText("Chưa có số liệu công suất theo ca")).toBeTruthy();
 });
