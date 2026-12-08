@@ -6,6 +6,14 @@ jest.mock("react-router-dom",()=>({Link:({to,children,...props})=><a href={to} {
 jest.mock("../components/coordination/PatientRoutingPanel",()=>()=> <section aria-label="Yêu cầu chăm sóc bệnh nhân"/>);
 
 beforeEach(()=>{localStorage.clear();localStorage.setItem("token","test-token-only");jest.clearAllMocks();});
+
+test("pending membership lookup does not label a manager as patient or expose a patient dashboard link",()=>{
+  API.get.mockImplementation(()=>new Promise(()=>{}));
+  render(<RoutingWorkspace/>);
+  expect(screen.getByText("Đang xác minh quyền")).toBeTruthy();
+  expect(screen.queryByRole("link",{name:"Về tổng quan"})).toBeNull();
+  expect(screen.queryByText("Bệnh nhân",{exact:true})).toBeNull();
+});
 test("hospital manager role user receives hospital workspace without the patient form or dashboard link",async()=>{
   API.get.mockImplementation(path=>Promise.resolve({data:path==="/v2/routing/me"?{role:"user",managedHospitalIds:["hospital-fixture"],enabled:true}:path==="/v2/routing/hospitals"?{hospitals:[{_id:"hospital-fixture",name:"MÔ PHỎNG · Cơ sở",routingPolicy:{version:1}}]}:path.endsWith("/doctors")?{doctors:[],nextCursor:null}:{rows:[],nextCursor:null}}));
   render(<RoutingWorkspace/>);

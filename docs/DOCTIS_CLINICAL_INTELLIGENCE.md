@@ -20,6 +20,8 @@ Thư mục đính kèm chỉ có tệp văn bản, không có 8 ảnh. Không tu
 
 ## Visual audit
 
+Cập nhật cuối phục hồi 08/12: [báo cáo/ảnh mới](clinical-intelligence/RECOVERY_2026-12-08.md). Hồi quy mã cuối 227/227 và build đạt; 17 thao tác Chrome, ma trận 157 màn hình và 12 trạng thái công suất đạt. Đã nâng chú thích trong stylesheet CI lên 12px, sửa tương phản nút chính tối và lỗi nhãn vai trò trước khi tải membership; các kết quả/giới hạn ngày 07 bên dưới là lịch sử.
+
 - Bản `8b04296` còn banner 250–350px, chỉ số 185px, card điều phối dài nằm trước biểu đồ bệnh nhân. Bố cục một chiều khiến dữ liệu chính bị đẩy xuống dưới 900px.
 - CSS cũ chồng nhiều lớp `clinical-theme`, `studio-experience`, `patient-redesign`, `role-studio`; token heading còn serif. Chỉ scope `premium-preview` trên overview làm form, chat và các tab khác thiếu đồng bộ.
 - PatientOverview còn hình người SVG đơn giản. Login/Doctor dùng cùng minh họa vector. Cần tài sản ảnh mới và cấu trúc dashboard theo vai trò.
