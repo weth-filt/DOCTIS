@@ -1,5 +1,17 @@
 # DOCTIS 2.0 — Kế hoạch điều phối tự động
 
+## Điểm tiếp tục sau mất điện — 08/12/2026
+
+Đã phục hồi từ `3e90506`, bảo toàn 26 tệp đã commit và 8 tệp tracked còn dở. Checkpoint `e54c01f` lưu phần dở đã kiểm thử. Đã khởi động lại Mongo V2/API/worker/React/Flask, nối lại Ollama; guard DB đạt trước worker/API, không seed/migrate. Hoàn thiện cỡ chữ CI, tương phản tối, lịch sáu tuần/anatomy và nhãn vai trò khi membership tải chậm. Mã cuối: 227/227 frontend, 45 suites, build đạt; Chrome 157 trường hợp + 12 công suất, 17 thao tác đạt; 19 API đọc/quyền; AI 12 pipeline + 1 HTTP, model giữ checksum. Đối soát 31 counter, 0 sai lệch, writes=0.
+
+Đọc [báo cáo phục hồi và ảnh mới](clinical-intelligence/RECOVERY_2026-12-08.md), [QA mới](clinical-intelligence/recovery-2026-12-08/QA.json), [runbook](DOCTIS_V2_RUNBOOK.md). Backend health đúng `/api/health`. Công suất hôm nay đang rỗng theo API ngày hiện tại; không seed để lấp chart. Bằng chứng/lỗi các lượt thử và ảnh cũ vẫn giữ nguyên. Không lặp lại foundation/dashboard, không chạy baseline lại. Chưa thể đối chiếu 8 ảnh đính kèm không còn truy cập được; native/đa trình duyệt/OTP thật/mọi ghi end-to-end và SLO cũ vẫn chưa nghiệm thu.
+
+## Điểm tiếp tục mới — Clinical Intelligence 07/12/2026
+
+Yêu cầu mới đã thay thế mốc chờ duyệt bản mẫu bên dưới: triển khai toàn bộ frontend theo đặc tả đính kèm. Đã có checkpoint/assets, design system, cấu trúc mới cho Auth/Patient/Doctor/Admin/Routing/Profile/AI và đồng bộ các tab nghiệp vụ. Hồi quy 225/225, bổ sung 8/8, build React cuối đạt; Chrome 157 trường hợp + 12 công suất, 17 bước thao tác; 19 kiểm tra API đọc/quyền. DB V2 xác minh lại, counter 0 sai lệch, AI giữ checksum. Không đổi Backend/engine/DB/Mobile, không push/deploy. Bốn mục untracked đầu phiên giữ nguyên.
+
+Đọc [bàn giao](DOCTIS_CLINICAL_HANDOFF.md), [báo cáo và giới hạn](DOCTIS_CLINICAL_INTELLIGENCE.md), [ảnh/ma trận QA](clinical-intelligence/README.md). Các commit mốc: `71ab33d` audit/assets, `0a375eb` foundation, `3e90506` màn hình chính; commit sau đó lưu đồng bộ/công suất, bằng chứng QA và runbook. Xem Git log/status thực tế trước khi tiếp tục; không xây dựng lại từ đầu. Chưa có 8 ảnh tham khảo để đối chiếu, chưa nghiệm thu native/đa trình duyệt/OTP email thật hoặc mọi thao tác ghi end-to-end trong đợt UI này.
+
 ## Điểm tiếp tục 07/12/2026 — dữ liệu Đà Nẵng và bản mẫu UI
 
 Xem [báo cáo, tài khoản và cách kiểm tra](DOCTIS_V2_UI_REDESIGN.md). Đã chuẩn bị 23 phường, 12 cơ sở tham chiếu V1 (chỉ 3 cơ sở mô phỏng bật tiếp nhận), 23 bệnh nhân mới có địa chỉ, 14 bác sĩ demo và 3 quản lý cơ sở. Phân công cũ giữ nguyên; counter đối soát không sai lệch. Đã sửa manager role user vào `/routing` thay vì dashboard bệnh nhân. Có bản mẫu login/tổng quan các vai trò/trung tâm điều phối, theme sáng/tối/hệ thống và ảnh Chrome. Frontend 222/222 đạt ở lượt chạy riêng; Backend 186 đạt, 26 opt-in bỏ qua. Chưa mở rộng toàn bộ trang nghiệp vụ: chờ duyệt Giai đoạn 2 theo tài liệu thiết kế đính kèm. Không đổi AI, engine, API hay Mobile; không push/deploy.

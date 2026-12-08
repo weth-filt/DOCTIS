@@ -1,5 +1,7 @@
 # DOCTIS 2.0 — chạy và bàn giao môi trường thử nghiệm
 
+Giao diện Clinical Intelligence (07/12/2026): [bàn giao, localhost và kiểm chứng](DOCTIS_CLINICAL_HANDOFF.md), [design system / phạm vi](DOCTIS_CLINICAL_INTELLIGENCE.md), [ảnh trước và sau](clinical-intelligence/README.md). Chỉ lớp frontend được nâng cấp; quy trình cô lập database bên dưới giữ nguyên.
+
 Bộ trải nghiệm Đà Nẵng và bản mẫu UI mới: xem [dữ liệu demo, tài khoản theo phường, cách điều phối và kết quả kiểm thử](DOCTIS_V2_UI_REDESIGN.md). Bộ này dùng ba cơ sở mô phỏng, không thay dữ liệu hoặc cấu hình V1.
 
 Cập nhật 06/12/2026. Mã chức năng Pha 1–3 đã commit; Pha 4 lưu tại `de0fe9a`. Xem [báo cáo kiểm chứng và giới hạn hiệu năng](DOCTIS_V2_PHASE4_REPORT.md), [API](DOCTIS_V2_API.md) và [điểm tiếp tục](AUTO_ROUTING_PLAN.md).
@@ -56,6 +58,11 @@ Trong terminal API, đặt cờ pilot bằng ID cơ sở **giả lập đã xác
 ```powershell
 $env:AUTO_ROUTING_ENABLED='true'
 $env:AUTO_ROUTING_HOSPITAL_IDS='cb13072126a8e4cbcc7d5242'
+$env:AI_SERVICE_URL='http://127.0.0.1:8000'
+$env:AI_PROVIDER='ollama'
+$env:OLLAMA_HOST='http://127.0.0.1:11434'
+$env:OLLAMA_MODEL='qwen2.5:3b'
+$env:OLLAMA_NUM_CTX='4096'
 node backend/scripts/dev-v2-server.js
 ```
 
@@ -80,6 +87,9 @@ Terminal Web ở thư mục gốc:
 
 ```powershell
 $env:REACT_APP_API_URL='http://127.0.0.1:5002/api'
+$env:HOST='127.0.0.1'
+$env:PORT='3002'
+$env:BROWSER='none'
 npm.cmd --prefix frontend start
 ```
 
@@ -95,6 +105,18 @@ npm.cmd --prefix mobile run web
 Build kiểm tra bằng `npm.cmd --prefix mobile run build:web`. `mobile/.env.example` hiện có URL deployment V1, vì vậy phải đặt biến local như trên khi kiểm thử. Trên emulator Android, địa chỉ host thường là `10.0.2.2`; cần kiểm tra kết nối tương ứng trước khi dùng. Thiết bị thật không truy cập được API bind loopback qua Wi-Fi; chưa cấu hình/nghiệm thu đường truy cập native trong pha này. Không đổi sang API production để vượt lỗi kết nối.
 
 ## Thử luồng vận hành
+
+### AI và kiểm tra sau khi khởi động lại
+
+Kiểm tra cổng 3002/5002/8000/11434/27029 trước khi chạy; kiểm tra command line của tiến trình sở hữu cổng. Không dùng PID từ phiên trước để dừng tiến trình. Nếu PowerShell chặn chạy script Mongo, có thể dùng lệnh `powershell.exe` với tùy chọn chỉ cho tiến trình như trên; không đổi Execution Policy toàn máy.
+
+AI dự đoán chạy bằng `python AI/ai_model.py` ở thư mục gốc, bind loopback 8000. Dùng đúng Python đã có dependency trong `AI/requirements.txt`; không chạy `train_model.py`/`fetch_dataset.py` để khôi phục dịch vụ. Ollama thường tự chạy trên Windows; kiểm tra `http://127.0.0.1:11434/api/tags` có `qwen2.5:3b` trước. Chỉ chạy `ollama serve` nếu cổng trống và không có server tương ứng. Không tải hoặc thay model.
+
+Backend health JSON đúng là `http://127.0.0.1:5002/api/health` (`database: connected`); AI là `http://127.0.0.1:8000/health` (`ready: true`). `/health` của Backend trả SPA fallback nên chỉ HTTP 200 không đủ xác nhận API/DB. Web dùng `http://localhost:3002/`. Routing worker không có trang web riêng; xem command line/log và độ mới đối soát ở Giám sát của Admin. Chỉ sau khi `verify-v2-db.js` đạt mới khởi động API/worker.
+
+Phục hồi 08/12/2026 giữ pilot ba cơ sở **MÔ PHỎNG** đã đối chiếu ID/tên trong DB: `cb13072126a8e4cbcc7d5242`, `31e454ca57b49cc072eb59e1`, `9292d966970d7a10b0d686ef`. Nếu dùng lại bộ này, đặt cùng danh sách phân cách dấu phẩy cho API và worker; không tự mở allowlist sang cơ sở khác. Log mới dùng tiền tố `.local-doctis-v2/recovery-*`, không ghi đè log cũ. Xem [nhật ký phục hồi](clinical-intelligence/RECOVERY_2026-12-08.md).
+
+### Thao tác trên dữ liệu giả lập
 
 1. Đăng ký bệnh nhân giả lập trong phường hợp lệ, chọn nhu cầu chăm sóc và chia sẻ rõ ràng. Không chọn thì hồ sơ cần bổ sung thông tin, không tự tạo phân công.
 2. Worker lọc cơ sở đủ điều kiện trong pilot; giữ chỗ có hạn. Thiếu khoảng cách/đồng ý hoặc không còn công suất thì chờ/ngoại lệ, không giả vờ đã tiếp nhận.
