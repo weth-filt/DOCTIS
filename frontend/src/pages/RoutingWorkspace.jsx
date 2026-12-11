@@ -7,7 +7,7 @@ import PatientRoutingPanel from "../components/coordination/PatientRoutingPanel"
 import { HospitalPolicyForm, DoctorProfileForm } from "../components/coordination/RoutingSettings";
 import { createRequestKey, errorText } from "../components/coordination/coordinationUtils";
 import { routingLabels, routingReason } from "../components/coordination/routingLabels";
-import { FaBars, FaColumns, FaHeartbeat, FaHospital, FaListUl, FaSlidersH, FaChartLine, FaSignOutAlt, FaSyncAlt } from "react-icons/fa";
+import { FaBars, FaCheckCircle, FaColumns, FaExclamationCircle, FaHeartbeat, FaHospital, FaListUl, FaSlidersH, FaChartLine, FaSignOutAlt, FaSyncAlt, FaTimes, FaUserMd } from "react-icons/fa";
 import { ThemeChoice, RoutingTimeline } from "../components/premium/PremiumPrimitives";
 import { ClinicalShell, ClinicalTopbar, ClinicalConfirm, ClinicalCard, ClinicalEmpty } from "../components/clinical/ClinicalShell";
 import { useStudioPreferences } from "../components/studio/StudioPreferences";
@@ -47,6 +47,7 @@ export default function RoutingWorkspace() {
   const [hospitals, setHospitals] = useState([]), [hospitalId, setHospitalId] = useState(""), [doctors, setDoctors] = useState([]), [doctorCursor, setDoctorCursor] = useState(null), [doctorId, setDoctorId] = useState("");
   const [selectedId, setSelectedId] = useState(""), [reason, setReason] = useState(""), [tab, setTab] = useState("queue"), [metrics, setMetrics] = useState(null), [audit, setAudit] = useState(null);
   const [error, setError] = useState(""), [notice, setNotice] = useState(""), [busy, setBusy] = useState(false), [membershipUser, setMembershipUser] = useState("");
+  const [policyPreview, setPolicyPreview] = useState(null);
   const lock = useRef(false), attempt = useRef(null);
   const staff = me?.role === "admin" || Boolean(me?.managedHospitalIds?.length), selected = rows.find(r => idOf(r) === selectedId);
   const readQueue = useCallback(async (before, signal) => { const r = await API.get("/v2/routing/queue", { params: { status: status || undefined, before: before || undefined }, signal }); if (!signal?.aborted) { setRows(old => before ? [...old, ...r.data.rows] : r.data.rows); setCursor(r.data.nextCursor); } }, [status]);
@@ -76,6 +77,7 @@ export default function RoutingWorkspace() {
     else return save(path, payload);
   };
   const hospital = hospitals.find(h => idOf(h) === hospitalId), doctor = doctors.find(d => idOf(d) === doctorId);
+  const activePolicy = policyPreview && policyPreview._hospitalId === hospitalId ? policyPreview.policy : hospital?.routingPolicy;
   const showAudit = async () => { try { setAudit((await API.get(`/v2/routing/intakes/${selectedId}/decisions`)).data.decisions); } catch (e) { setError(routingFailure(e)); } };
   const roleLabel = !me ? "Đang xác minh quyền" : staff && me.role !== "admin" ? "Quản trị bệnh viện" : me.role === "admin" ? "Quản trị hệ thống" : me.role === "doctor" ? "Bác sĩ" : "Bệnh nhân";
   const selectTab = value => { setTab(value); setMenuOpen(false); };
@@ -85,7 +87,19 @@ export default function RoutingWorkspace() {
   return <ClinicalShell role="routing" className="premium-routing" data-menu-open={menuOpen}>
     {menuOpen && <button type="button" className="premium-routing-backdrop" aria-label="Đóng điều hướng" onClick={()=>setMenuOpen(false)}/> }
     <aside ref={navigationRef} role={menuOpen ? "dialog" : undefined} aria-modal={menuOpen ? "true" : undefined} className="premium-routing-side" aria-label="Điều hướng điều phối">
-      <Link className="premium-routing-brand" to="/routing"><FaHeartbeat aria-hidden="true"/><span>DOCTIS<small>CLINICAL ROUTING</small></span></Link>
+      <div className="ci-sidebar-head">
+        <Link className="premium-routing-brand" to="/routing"><FaHeartbeat aria-hidden="true"/><span>DOCTIS<small>CLINICAL ROUTING</small></span></Link>
+        <button
+          type="button"
+          className="ci-sidebar-rail-toggle"
+          onClick={prefs.toggleSidebarCollapsed}
+          aria-pressed={prefs.sidebarCollapsed}
+          aria-label={prefs.sidebarCollapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
+          title={prefs.sidebarCollapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
+        >
+          ‹
+        </button>
+      </div>
       <span className="premium-eyebrow">KHÔNG GIAN ĐIỀU PHỐI</span>
       <nav aria-label="Chức năng điều phối">
         <button type="button" title="Hàng chờ chăm sóc" aria-current={tab === "queue" ? "page" : undefined} onClick={()=>selectTab("queue")}><FaListUl aria-hidden="true"/> <span>Hàng chờ chăm sóc</span></button>
@@ -93,12 +107,17 @@ export default function RoutingWorkspace() {
         {me?.role === "admin" && <button type="button" title="Giám sát vận hành" aria-current={tab === "monitor" ? "page" : undefined} onClick={()=>selectTab("monitor")}><FaChartLine aria-hidden="true"/> <span>Giám sát vận hành</span></button>}
         {me && (!staff || me.role === "admin") && <Link title="Về tổng quan" to={me?.role === "admin" ? "/admin" : me?.role === "doctor" ? "/doctor" : "/dashboard"}><FaHospital aria-hidden="true"/> <span>Về tổng quan</span></Link>}
       </nav>
-      <div className="premium-help"><h3>Tiếp nhận → phân công</h3><p>Bệnh viện xác nhận hồ sơ trước. Worker sau đó cân bằng tải giữa các bác sĩ đủ điều kiện.</p></div>
-      <footer>
-        <div className="premium-routing-user"><strong>{roleLabel}</strong><span>{hospital?.name || "Dữ liệu trong phạm vi được cấp quyền"}</span></div>
-        <button className="coord-secondary ci-routing-logout" type="button" title="Đăng xuất" onClick={()=>{localStorage.removeItem("token");localStorage.removeItem("user");window.location.assign("/");}}><FaSignOutAlt aria-hidden="true"/> <span>Đăng xuất</span></button>
-        <button className="premium-routing-menu" type="button" onClick={()=>setMenuOpen(false)}>Đóng menu</button>
-      </footer>
+      <div className="ci-routing-side-bottom">
+        <div className="premium-help ci-routing-side-note">
+          <h3>Tiếp nhận → phân công</h3>
+          <p>Bệnh viện xác nhận hồ sơ trước. Worker sau đó cân bằng tải giữa các bác sĩ đủ điều kiện.</p>
+        </div>
+        <footer>
+          <div className="premium-routing-user"><strong>{roleLabel}</strong><span title={hospital?.name || "Dữ liệu trong phạm vi được cấp quyền"}>{hospital?.name || "Dữ liệu trong phạm vi được cấp quyền"}</span></div>
+          <button className="coord-secondary ci-routing-logout" type="button" title="Đăng xuất" onClick={()=>{localStorage.removeItem("token");localStorage.removeItem("user");window.location.assign("/");}}><FaSignOutAlt aria-hidden="true"/> <span>Đăng xuất</span></button>
+          <button className="premium-routing-menu" type="button" onClick={()=>setMenuOpen(false)}>Đóng menu</button>
+        </footer>
+      </div>
     </aside>
     <div className="premium-routing-main">
       <ClinicalTopbar className="premium-routing-top">
@@ -124,9 +143,9 @@ export default function RoutingWorkspace() {
           </div>
         </header>
 
-        {error && <p role="alert" className="coord-error">{error}</p>}
-        {notice && <p role="status" className="coord-success">{notice}</p>}
-        {!me && <p role="status" className="ci-note">Đang tải quyền và dữ liệu…</p>}
+        {error && <div role="alert" className="coord-error ci-routing-toast is-error"><FaExclamationCircle aria-hidden="true"/><span>{error}</span><button type="button" aria-label="Đóng thông báo lỗi" onClick={()=>setError("")}><FaTimes aria-hidden="true"/></button></div>}
+        {notice && <div role="status" className="coord-success ci-routing-toast is-success"><FaCheckCircle aria-hidden="true"/><span>{notice}</span><button type="button" aria-label="Đóng thông báo" onClick={()=>setNotice("")}><FaTimes aria-hidden="true"/></button></div>}
+        {!me && <div role="status" className="ci-routing-loading"><span className="ci-skeleton ci-skeleton-plot" aria-hidden="true"/><span className="ci-sr-only">Đang tải quyền và dữ liệu…</span></div>}
 
         {me && (staff || me.role === "doctor") && <RoutingStats rows={rows} metrics={metrics}/>}
         {me?.role === "user" && !staff && <PatientRoutingPanel />}
@@ -218,7 +237,214 @@ export default function RoutingWorkspace() {
             </section>
           </div>}
 
-          {tab === "settings" && <section className="coord-panel">{staff ? <><label className="ci-settings-hospital-pick">Cơ sở quản lý<select value={hospitalId} onChange={e => setHospitalId(e.target.value)}>{hospitals.map(h => <option value={h._id} key={h._id}>{h.name}</option>)}</select></label>{hospital ? <div className="routing-layout ci-settings-grid"><HospitalPolicyForm key={`${hospital._id}:${hospital.routingPolicy.version}`} hospital={hospital} isAdmin={me.role === "admin"} busy={busy} onSave={body => save(`/hospitals/${hospital._id}/policy`, body, "put")} /><div className="ci-settings-doctor-col"><label>Bác sĩ<select value={doctorId} onChange={e => setDoctorId(e.target.value)}><option value="">Chọn bác sĩ</option>{doctors.map(d => <option value={d._id} key={d._id}>{d.fullName || d.username}</option>)}</select></label>{doctorCursor && <button className="coord-secondary" type="button" onClick={() => loadDoctors(doctorCursor).catch(e => setError(routingFailure(e)))}>Tải thêm bác sĩ</button>}{doctor && <DoctorProfileForm key={`${doctor._id}:${doctor.profile?.revision || 0}`} profile={doctor.profile} manager busy={busy} onSave={body => save(`/doctors/${doctor._id}/profile`, body, "put")} />}</div></div> : <p>Chưa có cơ sở được ủy quyền.</p>}{me.role === "admin" && <form className="ci-membership-form" onSubmit={e => { e.preventDefault(); save(`/memberships/${membershipUser}`, { hospitalId, active: true }, "put"); }}><h3>Ủy quyền quản lý cơ sở</h3><label>Mã tài khoản trong mục Người dùng<input required pattern="[a-fA-F0-9]{24}" value={membershipUser} onChange={e => setMembershipUser(e.target.value)} /></label><div className="routing-actions"><button className="coord-primary" disabled={busy || !hospitalId}>Cấp quyền cơ sở đã chọn</button><button type="button" className="coord-secondary" disabled={busy || !hospitalId || !/^[a-f\d]{24}$/i.test(membershipUser)} onClick={() => save(`/memberships/${membershipUser}`, { hospitalId, active: false }, "put")}>Thu hồi quyền</button></div></form>}</> : <DoctorProfileForm key={me.profile?.revision || 0} profile={me.profile} busy={busy} onSave={body => save(`/doctors/${me.userId}/profile`, body, "put")} />}</section>}
+          {tab === "settings" && (
+            staff ? (
+              <div className="ci-policy-workspace">
+                {hospital ? (
+                  <div className="ci-policy-columns">
+                    <div className="ci-policy-main-col">
+                      <HospitalPolicyForm
+                        key={`${hospital._id}:${hospital.routingPolicy.version}`}
+                        hospital={hospital}
+                        isAdmin={me.role === "admin"}
+                        busy={busy}
+                        onPolicyPreview={(next) => setPolicyPreview({ _hospitalId: hospital._id, policy: next })}
+                        hospitalPicker={
+                          <label className="ci-policy-field">
+                            <span className="ci-field-label">Cơ sở quản lý</span>
+                            <select
+                              className="ci-input-40"
+                              value={hospitalId}
+                              onChange={(e) => {
+                                setHospitalId(e.target.value);
+                                setPolicyPreview(null);
+                              }}
+                            >
+                              {hospitals.map((h) => (
+                                <option value={h._id} key={h._id}>
+                                  {h.name}
+                                </option>
+                              ))}
+                            </select>
+                            <small className="ci-field-feedback">Chọn cơ sở để cấu hình chính sách tiếp nhận</small>
+                          </label>
+                        }
+                        onSave={(body) => save(`/hospitals/${hospital._id}/policy`, body, "put")}
+                      />
+                    </div>
+
+                    <aside className="ci-policy-side-col" aria-label="Tóm tắt chính sách và bác sĩ phụ trách">
+                      {/* Tóm tắt chính sách */}
+                      <section className="ci-policy-card ci-policy-summary-card">
+                        <header className="ci-policy-card-head">
+                          <div className="ci-policy-title-group">
+                            <span className="ci-eyebrow">TÓM TẮT CHÍNH SÁCH</span>
+                            <h4>{hospital.name}</h4>
+                          </div>
+                        </header>
+                        <dl className="ci-policy-summary-list">
+                          <div>
+                            <dt>Trạng thái</dt>
+                            <dd>
+                              <span className={`ci-status ${activePolicy?.enabled ? "ci-status-assigned" : ""}`}>
+                                {activePolicy?.enabled ? "Đang nhận điều phối" : "Đang tắt"}
+                              </span>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>Hồ sơ mới/ngày</dt>
+                            <dd className="ci-tabular">{activePolicy?.dailyNewLimit ?? 0} hồ sơ</dd>
+                          </div>
+                          <div>
+                            <dt>Đơn vị việc/ca</dt>
+                            <dd className="ci-tabular">{activePolicy?.shiftWorkUnits ?? 0} đơn vị</dd>
+                          </div>
+                          <div>
+                            <dt>Phạm vi · Giữ chỗ</dt>
+                            <dd className="ci-tabular">
+                              {activePolicy?.maxDistanceKm ?? 0} km · {activePolicy?.reservationMinutes ?? 0} phút
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>Ca làm việc</dt>
+                            <dd className="ci-tabular">{activePolicy?.shifts?.length ?? 0} ca đã thiết lập</dd>
+                          </div>
+                        </dl>
+                      </section>
+
+                      {/* 6. BÁC SĨ PHỤ TRÁCH */}
+                      <section className="ci-policy-card ci-doctor-assign-card">
+                        <header className="ci-policy-card-head">
+                          <div className="ci-policy-title-group">
+                            <span className="ci-eyebrow">6 · BÁC SĨ PHỤ TRÁCH</span>
+                            <div className="ci-policy-title-row">
+                              <h4>Bác sĩ tại cơ sở</h4>
+                              <span className="ci-count-pill ci-tabular">{doctors.length} BS</span>
+                            </div>
+                            <p className="ci-policy-sub">Chọn bác sĩ để thiết lập lịch trực, ngày nghỉ và giới hạn nhận ca.</p>
+                          </div>
+                        </header>
+
+                        <label className="ci-policy-field">
+                          <span className="ci-field-label">Bác sĩ</span>
+                          <select
+                            className="ci-input-40"
+                            value={doctorId}
+                            onChange={(e) => setDoctorId(e.target.value)}
+                          >
+                            <option value="">Chọn bác sĩ ({doctors.length})</option>
+                            {doctors.map((d) => (
+                              <option value={d._id} key={d._id}>
+                                {d.fullName || d.username}
+                                {d.profile?.acceptingPatients ? " · Đang nhận" : " · Chưa nhận"}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+
+                        {doctorCursor && (
+                          <button
+                            className="ci-button secondary ci-w-full ci-mt-8"
+                            type="button"
+                            onClick={() => loadDoctors(doctorCursor).catch((e) => setError(routingFailure(e)))}
+                          >
+                            Tải thêm bác sĩ
+                          </button>
+                        )}
+
+                        {doctor ? (
+                          <div className="ci-mt-16">
+                            <DoctorProfileForm
+                              key={`${doctor._id}:${doctor.profile?.revision || 0}`}
+                              profile={doctor.profile}
+                              manager
+                              busy={busy}
+                              onSave={(body) => save(`/doctors/${doctor._id}/profile`, body, "put")}
+                            />
+                          </div>
+                        ) : (
+                          <div className="ci-doctor-empty-hint">
+                            <FaUserMd aria-hidden="true" />
+                            <span>Chọn một bác sĩ trong danh sách trên để xem và cập nhật lịch trực, công suất cá nhân.</span>
+                          </div>
+                        )}
+                      </section>
+
+                      {/* Ghi chú Tiếp nhận → phân công */}
+                      <section className="ci-policy-card ci-workflow-note-card">
+                        <h4>Tiếp nhận → phân công</h4>
+                        <p>
+                          Bệnh viện xác nhận tiếp nhận hồ sơ trước. Sau bước này, routing worker mới tự động cân bằng tải và đề xuất bác sĩ đủ điều kiện trong ca trực.
+                        </p>
+                      </section>
+
+                      {/* Ủy quyền quản lý cơ sở (Admin) */}
+                      {me.role === "admin" && (
+                        <form
+                          className="ci-policy-card ci-membership-form"
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            save(`/memberships/${membershipUser}`, { hospitalId, active: true }, "put");
+                          }}
+                        >
+                          <header className="ci-policy-card-head">
+                            <div className="ci-policy-title-group">
+                              <span className="ci-eyebrow">QUẢN TRỊ ỦY QUYỀN</span>
+                              <h4>Ủy quyền quản lý cơ sở</h4>
+                            </div>
+                          </header>
+                          <label className="ci-policy-field">
+                            <span className="ci-field-label">Mã tài khoản (24 ký tự hex)</span>
+                            <input
+                              className="ci-input-40 ci-tabular"
+                              required
+                              pattern="[a-fA-F0-9]{24}"
+                              placeholder="Ví dụ: 65f0a1b2c3d4e5f60718293a"
+                              value={membershipUser}
+                              onChange={(e) => setMembershipUser(e.target.value)}
+                            />
+                            <small className="ci-field-feedback">Tra cứu mã tài khoản trong mục Người dùng</small>
+                          </label>
+                          <div className="ci-membership-actions">
+                            <button className="ci-button" disabled={busy || !hospitalId}>
+                              Cấp quyền cơ sở
+                            </button>
+                            <button
+                              type="button"
+                              className="ci-button secondary"
+                              disabled={busy || !hospitalId || !/^[a-f\d]{24}$/i.test(membershipUser)}
+                              onClick={() => save(`/memberships/${membershipUser}`, { hospitalId, active: false }, "put")}
+                            >
+                              Thu hồi quyền
+                            </button>
+                          </div>
+                        </form>
+                      )}
+                    </aside>
+                  </div>
+                ) : (
+                  <ClinicalEmpty title="Chưa có cơ sở được ủy quyền" description="Tài khoản hiện tại chưa được gắn quyền quản lý cơ sở y tế nào." />
+                )}
+              </div>
+            ) : (
+              <div className="ci-policy-workspace ci-policy-single">
+                <section className="ci-policy-card">
+                  <header className="ci-policy-card-head">
+                    <div className="ci-policy-title-group">
+                      <span className="ci-eyebrow">CẤU HÌNH CÁ NHÂN</span>
+                      <h3>Lịch và công suất bác sĩ</h3>
+                    </div>
+                  </header>
+                  <DoctorProfileForm
+                    key={me.profile?.revision || 0}
+                    profile={me.profile}
+                    busy={busy}
+                    onSave={(body) => save(`/doctors/${me.userId}/profile`, body, "put")}
+                  />
+                </section>
+              </div>
+            )
+          )}
 
           {tab === "monitor" && metrics && <section className="coord-panel ci-monitor-panel"><RoutingOperations operations={metrics.operations} assignmentLatency={metrics.assignmentLatency} /><h2>Hàng chờ và công suất</h2><ClinicalCard title="Công việc và giới hạn theo ca"><ClinicalCapacityChart counters={metrics.capacities}/></ClinicalCard><div className="routing-metrics">{metrics.statuses.map(s => <article key={s._id}><small>{routingLabels[s._id] || s._id}</small><strong className="ci-tabular">{s.count}</strong></article>)}</div><p className="ci-note">Thời gian đến phân công p50: {metrics.assignmentLatency.p50Ms == null ? "Chưa có mẫu" : `${Math.round(metrics.assignmentLatency.p50Ms / 1000)} giây`} · p95: {metrics.assignmentLatency.p95Ms == null ? "Chưa có mẫu" : `${Math.round(metrics.assignmentLatency.p95Ms / 1000)} giây`} (gồm thời gian chờ xác nhận bên ngoài).</p><div className="routing-table"><table><thead><tr><th>Trạng thái job</th><th>Số lượng</th><th>Lượt xử lý</th><th>Cũ nhất</th></tr></thead><tbody>{metrics.jobs.map(j => <tr key={j._id}><td>{j._id}</td><td className="ci-tabular">{j.count}</td><td className="ci-tabular">{j.attempts}</td><td className="ci-tabular">{new Date(j.oldest).toLocaleString("vi-VN")}</td></tr>)}</tbody></table><table><thead><tr><th>Bác sĩ</th><th>Ca</th><th>Ca mới / giới hạn</th><th>Công việc / công suất</th></tr></thead><tbody>{metrics.capacities.map(c => <tr key={c._id}><td><code>#{idOf(c.doctorId).slice(-8)}</code></td><td>{c.shiftKey}</td><td className="ci-tabular">{c.assignedToday + c.reserved} / {c.newCaseLimit}</td><td className="ci-tabular">{c.pendingWorkUnits + c.reservedWorkUnits} / {c.capacityUnits}</td></tr>)}</tbody></table></div><label>Lý do dừng hoặc tiếp tục<textarea rows={2} maxLength={500} value={reason} onChange={e => setReason(e.target.value)} /></label><div className="routing-actions"><button className="coord-primary" disabled={busy || !reason.trim()} onClick={() => save("/control", { revision: metrics.control.revision, paused: !metrics.control.paused, reason }, "put")}>{metrics.control.paused ? "Tiếp tục nhận ca" : "Tạm dừng nhận ca"}</button></div><p className="ci-note">Worker ngừng lấy việc mới khi tạm dừng; chỗ giữ hết hạn được giải phóng. Phân công hợp lệ được giữ nguyên.</p></section>}
         </>}

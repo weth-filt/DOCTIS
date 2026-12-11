@@ -1262,7 +1262,7 @@
     padding-inline: 0;
   }
 
-  .ci-app-shell[data-sidebar-collapsed="true"] :is(.studio-sidebar-caption, .studio-nav-heading, .admin-sidebar-label, .admin-security-card, .studio-user-card > svg, .premium-routing-side > .premium-eyebrow, .premium-routing-side > .premium-help, .premium-routing-user) {
+  .ci-app-shell[data-sidebar-collapsed="true"] :is(.studio-sidebar-caption, .studio-nav-heading, .admin-sidebar-label, .admin-security-card, .studio-user-card > svg, .premium-routing-side > .premium-eyebrow, .premium-routing-side .premium-help, .ci-routing-side-note, .premium-routing-user) {
     display: none !important;
   }
 
@@ -4255,6 +4255,965 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+/* Routing Sidebar Bottom Blocks — Auto-fit, Clean Padding, Zero Overlap */
+.ci-routing-side-bottom {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 10px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.ci-role-routing .premium-routing-side .ci-routing-side-note {
+  margin: 0 !important;
+  padding: 11px 12px !important;
+  border-radius: 11px;
+  background: var(--ci-surface-2);
+  border: 1px solid var(--ci-border);
+  min-width: 0;
+}
+
+.ci-role-routing .premium-routing-side .ci-routing-side-note h3 {
+  font-size: 12px !important;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 0 0 4px !important;
+  color: var(--ci-heading);
+}
+
+.ci-role-routing .premium-routing-side .ci-routing-side-note p {
+  font-size: 11.5px !important;
+  line-height: 1.5 !important;
+  margin: 0 !important;
+  color: var(--ci-muted);
+  overflow-wrap: break-word;
+}
+
+.ci-role-routing .premium-routing-side footer {
+  margin-top: 0 !important;
+  padding-top: 10px;
+  border-top: 1px solid var(--ci-border);
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ci-role-routing .premium-routing-user {
+  padding: 10px 12px !important;
+  border-radius: 11px;
+  min-width: 0;
+}
+
+.ci-role-routing .premium-routing-user span {
+  margin-top: 2px;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+@media (max-height: 620px) {
+  .ci-role-routing .premium-routing-side .ci-routing-side-note {
+    display: none;
+  }
+}
+
+/* Routing Toast / Alert Banner */
+.ci-routing-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px !important;
+  margin: 0 0 12px !important;
+  border-radius: 11px !important;
+  font-size: 13px !important;
+  font-weight: 550;
+  box-shadow: var(--ci-shadow);
+}
+
+.ci-routing-toast.is-success {
+  background: var(--ci-success-bg) !important;
+  color: var(--ci-success-text) !important;
+  border: 1px solid color-mix(in srgb, var(--ci-success-text) 28%, transparent) !important;
+}
+
+.ci-routing-toast.is-error {
+  background: var(--ci-danger-bg) !important;
+  color: var(--ci-danger-text) !important;
+  border: 1px solid color-mix(in srgb, var(--ci-danger-text) 28%, transparent) !important;
+}
+
+.ci-routing-toast > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.ci-routing-toast > button {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.78;
+}
+
+.ci-routing-toast > button:hover {
+  opacity: 1;
+  background: rgba(15, 23, 42, 0.06);
+}
+
+/* ==========================================================================
+   9B. ROUTING POLICY & CAPACITY WORKSPACE (2-COLUMN CARD ARCHITECTURE)
+   Container max ~1200px · 24px between cards · 16px between fields
+   ========================================================================== */
+
+.ci-policy-workspace {
+  width: 100%;
+  max-width: 1200px;
+  margin: 4px auto 0;
+  min-width: 0;
+}
+
+.ci-policy-workspace.ci-policy-single {
+  max-width: 780px;
+}
+
+.ci-policy-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(300px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.ci-policy-main-col,
+.ci-policy-form {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.ci-policy-side-col {
+  position: sticky;
+  top: calc(var(--ci-topbar-h) + 14px);
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.ci-policy-card {
+  padding: 20px 22px;
+  border-radius: var(--ci-radius);
+  background: var(--ci-surface);
+  border: 1px solid var(--ci-border);
+  box-shadow: var(--ci-shadow);
+  min-width: 0;
+}
+
+.ci-policy-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ci-border);
+}
+
+.ci-policy-title-group {
+  min-width: 0;
+  flex: 1;
+}
+
+.ci-policy-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: 2px;
+}
+
+.ci-policy-card h3 {
+  font-size: 18px !important;
+  font-weight: 750;
+  color: var(--ci-heading);
+  margin: 0 !important;
+  line-height: 1.3;
+}
+
+.ci-policy-card h4 {
+  font-size: 15.5px !important;
+  font-weight: 700;
+  color: var(--ci-heading);
+  margin: 2px 0 0 !important;
+  line-height: 1.35;
+}
+
+.ci-policy-sub {
+  font-size: 12.5px !important;
+  color: var(--ci-muted);
+  margin: 4px 0 0 !important;
+  line-height: 1.5 !important;
+}
+
+/* Uniform Field Layout (16px Grid Gap, 40px Input Height, Reserved Feedback Slot) */
+.ci-facility-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.ci-capacity-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.ci-policy-field {
+  display: flex !important;
+  flex-direction: column;
+  gap: 6px !important;
+  margin: 0 !important;
+  min-width: 0;
+}
+
+.ci-field-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ci-heading);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ci-field-label > i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ci-app-shell .ci-input-40 {
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 8px 12px !important;
+  border-radius: 9px !important;
+  font-size: 13.5px !important;
+  width: 100%;
+}
+
+.ci-input-affix {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.ci-app-shell .ci-input-affix .ci-input-40 {
+  padding-right: 58px !important;
+}
+
+.ci-app-shell .ci-input-affix.is-invalid .ci-input-40,
+.ci-app-shell .ci-policy-field input[aria-invalid="true"] {
+  border-color: var(--ci-danger-text) !important;
+  box-shadow: 0 0 0 3px var(--ci-danger-bg) !important;
+}
+
+.ci-input-unit {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--ci-surface);
+  border: 1px solid var(--ci-border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ci-muted);
+  pointer-events: none;
+  line-height: 1.2;
+}
+
+.ci-field-feedback {
+  display: block;
+  min-height: 17px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ci-muted);
+  font-weight: 400;
+}
+
+.ci-field-feedback.is-error {
+  color: var(--ci-danger-text);
+  font-weight: 600;
+}
+
+/* 2-Column Toggle Switch Cards */
+.ci-toggle-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ci-toggle-stack {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ci-toggle-card {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px !important;
+  margin: 0 !important;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--ci-surface-2);
+  border: 1px solid var(--ci-border);
+  cursor: pointer;
+  transition: border-color var(--ci-fast), background-color var(--ci-fast);
+  min-width: 0;
+}
+
+.ci-toggle-card:hover {
+  border-color: var(--ci-border-strong);
+}
+
+.ci-toggle-card.is-on {
+  background: color-mix(in srgb, var(--ci-soft-blue) 68%, var(--ci-surface));
+  border-color: color-mix(in srgb, var(--ci-primary) 34%, var(--ci-border));
+}
+
+.ci-toggle-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.ci-toggle-copy strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ci-heading);
+  line-height: 1.4;
+}
+
+.ci-toggle-copy small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--ci-muted);
+  line-height: 1.4;
+}
+
+.ci-toggle-control {
+  position: relative;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 24px;
+}
+
+.ci-toggle-control input {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.ci-toggle-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--ci-border-strong);
+  transition: background-color 180ms ease;
+}
+
+.ci-toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ci-toggle-control input:checked + .ci-toggle-track {
+  background: var(--ci-action);
+}
+
+.ci-toggle-control input:checked + .ci-toggle-track .ci-toggle-thumb {
+  transform: translate3d(18px, 0, 0);
+}
+
+.ci-toggle-control input:focus-visible + .ci-toggle-track {
+  outline: 2px solid var(--ci-primary);
+  outline-offset: 2px;
+}
+
+/* Ranking Weights — Visual Proportion Bar & 3 Slider Cards */
+.ci-weight-total-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ci-weight-total-pill.is-ok {
+  background: var(--ci-success-bg);
+  color: var(--ci-success-text);
+}
+
+.ci-weight-total-pill.is-warn {
+  background: var(--ci-warning-bg);
+  color: var(--ci-warning-text);
+}
+
+.ci-weight-visual {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--ci-surface-2);
+  border: 1px solid var(--ci-border);
+}
+
+.ci-weight-bar {
+  display: flex;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--ci-border);
+  overflow: hidden;
+  gap: 2px;
+}
+
+.ci-weight-bar > span {
+  height: 100%;
+  transition: width 180ms ease;
+}
+
+.ci-weight-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ci-muted);
+}
+
+.ci-weight-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ci-weight-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.ci-weight-legend strong {
+  color: var(--ci-heading);
+}
+
+.ci-weights-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ci-weight-control-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--ci-surface-2);
+  border: 1px solid var(--ci-border);
+  min-width: 0;
+}
+
+.ci-weight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ci-weight-val-badge {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--ci-surface);
+  border: 1px solid var(--ci-border);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ci-heading);
+}
+
+.ci-weight-slider {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--ci-action);
+  cursor: pointer;
+}
+
+.ci-policy-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.ci-policy-alert.is-warning {
+  background: var(--ci-warning-bg);
+  color: var(--ci-warning-text);
+  border: 1px solid color-mix(in srgb, var(--ci-warning-text) 28%, transparent);
+}
+
+.ci-policy-alert svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 15px;
+}
+
+/* Shifts Card — Sub-cards, T2–CN Pill Chips, Ghost Red Delete & Dashed Add */
+.ci-info-tip-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--ci-border);
+  background: var(--ci-surface-2);
+  color: var(--ci-blue-text);
+  font-size: 13px;
+}
+
+.ci-info-tip-btn:hover {
+  background: var(--ci-soft-blue);
+}
+
+.ci-inline-tip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  border-radius: 9px;
+  background: var(--ci-soft-blue);
+  color: var(--ci-blue-text);
+  font-size: 12px;
+}
+
+.ci-shift-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  margin-bottom: 14px;
+  border-radius: 11px;
+  background: var(--ci-surface-2);
+  border: 1px dashed var(--ci-border-strong);
+  color: var(--ci-muted);
+  font-size: 12.5px;
+}
+
+.ci-shift-list {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.ci-app-shell .ci-shift-card {
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  border-radius: 12px !important;
+  background: var(--ci-surface-2);
+  border: 1px solid var(--ci-border) !important;
+}
+
+.ci-shift-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ci-shift-badge-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ci-shift-index {
+  font-size: 12.5px;
+  font-weight: 750;
+  color: var(--ci-heading);
+}
+
+.ci-shift-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ci-soft-blue);
+  color: var(--ci-blue-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ci-shift-tag.is-overnight {
+  background: var(--ci-lavender);
+  color: var(--ci-purple-text);
+}
+
+.ci-shift-tag.is-warn {
+  background: var(--ci-warning-bg);
+  color: var(--ci-warning-text);
+}
+
+.ci-shift-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ci-danger-text);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color var(--ci-fast), border-color var(--ci-fast);
+}
+
+.ci-shift-remove-btn:hover {
+  background: var(--ci-danger-bg);
+  border-color: color-mix(in srgb, var(--ci-danger-text) 28%, transparent);
+}
+
+.ci-shift-body {
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) minmax(0, 1.35fr);
+  gap: 16px;
+  align-items: end;
+}
+
+.ci-shift-times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ci-shift-days-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ci-day-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px !important;
+}
+
+.ci-day-chip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 38px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 9px;
+  border: 1px solid var(--ci-border);
+  background: var(--ci-surface);
+  color: var(--ci-muted);
+  font-size: 12px;
+  font-weight: 650;
+  transition: background-color var(--ci-fast), color var(--ci-fast), border-color var(--ci-fast), transform var(--ci-fast);
+}
+
+.ci-day-chip:hover {
+  border-color: var(--ci-primary);
+  color: var(--ci-heading);
+}
+
+.ci-day-chip.is-active {
+  background: var(--ci-action);
+  border-color: var(--ci-action);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
+}
+
+.ci-shift-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 16px;
+  border-radius: 11px;
+  border: 1.5px dashed var(--ci-border-strong);
+  background: transparent;
+  color: var(--ci-blue-text);
+  font-size: 13px;
+  font-weight: 650;
+  transition: background-color var(--ci-fast), border-color var(--ci-fast);
+}
+
+.ci-shift-add-btn:hover {
+  background: var(--ci-soft-blue);
+  border-color: var(--ci-primary);
+}
+
+/* Sticky Policy Action Bar at Bottom */
+.ci-policy-sticky-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ci-surface) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--ci-border-strong);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1);
+}
+
+:root[data-doctis-theme="dark"] .ci-policy-sticky-bar {
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+}
+
+.ci-policy-guard-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1 1 300px;
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--ci-warning-bg);
+  border: 1px solid color-mix(in srgb, var(--ci-warning-text) 24%, transparent);
+  color: var(--ci-warning-text);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.ci-policy-guard-alert svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 15px;
+}
+
+.ci-policy-sticky-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* Sticky Right Column Cards: Policy Summary, Doctor Card & Workflow Note */
+.ci-policy-summary-list {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+}
+
+.ci-policy-summary-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--ci-border);
+  font-size: 12.5px;
+}
+
+.ci-policy-summary-list > div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.ci-policy-summary-list dt {
+  color: var(--ci-muted);
+  font-weight: 500;
+}
+
+.ci-policy-summary-list dd {
+  margin: 0;
+  font-weight: 650;
+  color: var(--ci-heading);
+  text-align: right;
+}
+
+.ci-doctor-empty-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--ci-surface-2);
+  border: 1px dashed var(--ci-border-strong);
+  color: var(--ci-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ci-doctor-empty-hint svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 16px;
+  color: var(--ci-blue);
+}
+
+.ci-doc-verify-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  border-radius: 9px;
+  background: var(--ci-warning-bg);
+  color: var(--ci-warning-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ci-doc-verify-banner[data-verified="true"] {
+  background: var(--ci-success-bg);
+  color: var(--ci-success-text);
+}
+
+.ci-doctor-policy-form {
+  display: grid;
+  gap: 14px;
+}
+
+.ci-doc-limits-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ci-doc-limits-grid .ci-policy-card {
+  padding: 14px;
+}
+
+.ci-doctor-policy-form .ci-shifts-section {
+  padding: 14px;
+  background: var(--ci-surface-2);
+  box-shadow: none;
+}
+
+.ci-doctor-policy-form .ci-shift-body {
+  grid-template-columns: 1fr;
+}
+
+.ci-doc-form-footer {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ci-border);
+}
+
+.ci-doc-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ci-workflow-note-card {
+  background: linear-gradient(145deg, var(--ci-surface), var(--ci-soft-blue));
+}
+
+.ci-workflow-note-card h4 {
+  margin: 0 0 6px !important;
+}
+
+.ci-workflow-note-card p {
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  line-height: 1.55 !important;
+  color: var(--ci-text) !important;
+}
+
+.ci-membership-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ci-mt-8 { margin-top: 8px !important; }
+.ci-mt-12 { margin-top: 12px !important; }
+.ci-mt-16 { margin-top: 16px !important; }
+.ci-w-full { width: 100% !important; }
+
+@media (max-width: 1120px) {
+  .ci-policy-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ci-policy-side-col {
+    position: static;
+  }
+}
+
+@media (max-width: 780px) {
+  .ci-toggle-grid-2,
+  .ci-capacity-grid-3,
+  .ci-weights-grid-3,
+  .ci-shift-body,
+  .ci-doc-limits-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ci-policy-card {
+    padding: 16px;
+  }
+  .ci-policy-sticky-bar {
+    position: static;
+    padding: 14px;
+  }
+  .ci-policy-sticky-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
 }
 
 /* ==========================================================================
