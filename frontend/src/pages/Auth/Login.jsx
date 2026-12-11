@@ -23,9 +23,16 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [errorSeq, setErrorSeq] = useState(0);
+  const [rippleKey, setRippleKey] = useState(0);
   const [showPassword, setShowPassword] = useState(false);
 
   const nav = useNavigate();
+
+  const reportError = (msg) => {
+    setErrorMessage(msg);
+    setErrorSeq((n) => n + 1);
+  };
 
   const login = async () => {
     if (loading) return;
@@ -35,7 +42,7 @@ export default function Login() {
 
     if (!emailValue || !password) {
       const msg = "Vui lòng nhập đầy đủ email và mật khẩu.";
-      setErrorMessage(msg);
+      reportError(msg);
       return;
     }
 
@@ -52,7 +59,7 @@ export default function Login() {
 
       if (!token) {
         const failMsg = "Đăng nhập thất bại: server không trả về token.";
-        setErrorMessage(failMsg);
+        reportError(failMsg);
         return;
       }
 
@@ -104,7 +111,7 @@ export default function Login() {
         err.response?.data?.msg ||
         err.response?.data?.message ||
         "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.";
-      setErrorMessage(errText);
+      reportError(errText);
     } finally {
       setLoading(false);
     }
@@ -131,8 +138,8 @@ export default function Login() {
           </header>
 
           {errorMessage && (
-            <div className="doc-alert doc-alert-danger" role="alert">
-              <FaExclamationCircle className="doc-alert-icon" />
+            <div key={errorSeq} className="doc-alert doc-alert-danger ci-auth-alert-shake" role="alert">
+              <FaExclamationCircle className="doc-alert-icon" aria-hidden="true" />
               <span>{errorMessage}</span>
             </div>
           )}
@@ -140,11 +147,12 @@ export default function Login() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
+              setRippleKey((n) => n + 1);
               login();
             }}
             noValidate
           >
-            <div className="doc-field">
+            <div className={`doc-field ${email ? "has-value" : ""}`}>
               <label className="doc-label" htmlFor="login-email">
                 Địa chỉ Email
               </label>
@@ -163,13 +171,12 @@ export default function Login() {
               </div>
             </div>
 
-            <div className="doc-field">
+            <div className={`doc-field ${password ? "has-value" : ""}`}>
               <label className="doc-label" htmlFor="login-password">
                 <span>Mật khẩu</span>
                 <button
                   type="button"
                   className="auth-link"
-                  style={{ fontSize: "13px" }}
                   onClick={() => nav("/forgot")}
                 >
                   Quên mật khẩu?
@@ -180,14 +187,14 @@ export default function Login() {
                 <input
                   id="login-password"
                   type={showPassword ? "text" : "password"}
-                  className="doc-input doc-input-with-icon"
+                  className="doc-input doc-input-with-icon doc-input-with-trailing"
                   placeholder="Nhập mật khẩu"
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={loading}
                 />
-                <button type="button" className="premium-password-toggle" aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} onClick={() => setShowPassword(v => !v)}>{showPassword ? <FaEyeSlash /> : <FaEye />}</button>
+                <button type="button" className="premium-password-toggle" aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} title={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} onClick={() => setShowPassword(v => !v)}>{showPassword ? <FaEyeSlash /> : <FaEye />}</button>
               </div>
             </div>
 
@@ -195,12 +202,17 @@ export default function Login() {
               type="submit"
               className="doc-btn doc-btn-primary auth-submit-btn"
               disabled={loading}
+              aria-busy={loading || undefined}
             >
+              {rippleKey > 0 && <span key={rippleKey} className="ci-btn-ripple" aria-hidden="true" />}
               {loading ? (
-                "Đang đăng nhập..."
+                <>
+                  <span className="ci-btn-spinner" aria-hidden="true" />
+                  <span>Đang đăng nhập...</span>
+                </>
               ) : (
                 <>
-                  <FaSignInAlt /> Đăng nhập
+                  <FaSignInAlt aria-hidden="true" /> <span>Đăng nhập</span>
                 </>
               )}
             </button>

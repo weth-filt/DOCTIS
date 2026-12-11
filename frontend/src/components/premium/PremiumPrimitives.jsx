@@ -4,8 +4,12 @@ import { useStudioPreferences } from "../studio/StudioPreferences";
 
 export function ThemeChoice() {
   const { theme, themePreference, setTheme } = useStudioPreferences();
-  return <div className="premium-theme" role="group" aria-label="Chế độ giao diện">
-    {[["light", "Sáng", FaSun], ["dark", "Tối", FaMoon], ["system", "Hệ thống", FaDesktop]].map(([value, label, Icon]) => <button type="button" key={value} aria-label={`Giao diện ${label.toLowerCase()}`} aria-pressed={(themePreference || theme) === value} title={label} onClick={() => setTheme(value)}><Icon aria-hidden="true" /><span>{label}</span></button>)}
+  const options = [["light", "Sáng", FaSun], ["dark", "Tối", FaMoon], ["system", "Hệ thống", FaDesktop]];
+  const activeKey = themePreference || theme || "light";
+  const activeIndex = Math.max(0, options.findIndex(([v]) => v === activeKey));
+  return <div className="premium-theme ci-segmented-theme" role="group" aria-label="Chế độ giao diện" style={{ "--ci-theme-idx": activeIndex }}>
+    <span className="ci-theme-slider" aria-hidden="true" />
+    {options.map(([value, label, Icon]) => <button type="button" key={value} aria-label={`Giao diện ${label.toLowerCase()}`} aria-pressed={activeKey === value} title={`Giao diện ${label.toLowerCase()}`} onClick={() => setTheme(value)}><Icon aria-hidden="true" /><span>{label}</span></button>)}
   </div>;
 }
 

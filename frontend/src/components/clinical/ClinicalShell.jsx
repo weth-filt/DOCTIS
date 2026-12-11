@@ -1,9 +1,50 @@
-import { useId, useState } from "react";
-import { FiActivity, FiArrowLeft, FiArrowRight, FiShield, FiX } from "react-icons/fi";
+import { useEffect, useId, useRef, useState } from "react";
+import { FiActivity, FiArrowLeft, FiArrowRight, FiDroplet, FiHeart, FiShield, FiX } from "react-icons/fi";
 import { useStudioPreferences } from "../studio/StudioPreferences";
 import useWorkspaceDialog from "../useWorkspaceDialog";
+import useLiveReducedMotion from "../useLiveReducedMotion";
 
 export const CLINICAL_ASSETS = Object.freeze({ physician: "/images/clinical-intelligence/physician-portrait.png", anatomy: "/images/clinical-intelligence/anatomy-model.png" });
+
+export function CountUpNumber({ value, decimals = 0, suffix = "", prefix = "" }) {
+  const reduced = useLiveReducedMotion();
+  const numeric = typeof value === "number" ? value : Number(value);
+  const valid = Number.isFinite(numeric);
+  const [display, setDisplay] = useState(() => (valid ? (reduced ? numeric : 0) : 0));
+  const prevRef = useRef(reduced && valid ? numeric : 0);
+
+  useEffect(() => {
+    if (!valid) return undefined;
+    if (reduced) {
+      prevRef.current = numeric;
+      setDisplay(numeric);
+      return undefined;
+    }
+    const from = prevRef.current;
+    const to = numeric;
+    if (from === to) {
+      setDisplay(to);
+      return undefined;
+    }
+    const duration = 360;
+    const start = performance.now();
+    let raf = 0;
+    const tick = now => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const next = from + (to - from) * eased;
+      setDisplay(next);
+      if (t < 1) raf = requestAnimationFrame(tick);
+      else prevRef.current = to;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [numeric, reduced, valid]);
+
+  if (!valid) return value ?? "—";
+  const formatted = decimals > 0 ? display.toFixed(decimals) : String(Math.round(display));
+  return `${prefix}${formatted}${suffix}`;
+}
 
 // All role workspaces share this surface, tokens, skip navigation and theme.
 // Existing navigation handlers/route guards remain owned by their role pages.
@@ -12,22 +53,36 @@ export function ClinicalShell({ role, className = "", children, ...props }) {
   return <div {...props} className={`ci-app-shell ci-v5 ci-role-${role} ${className}`} data-ci-role={role} data-ci-version="5.0" data-studio-theme={prefs.theme} data-studio-simple={prefs.simpleUI} data-sidebar-collapsed={prefs.sidebarCollapsed}><a className="ci-skip-link" href="#clinical-content">Bỏ qua điều hướng</a>{children}</div>;
 }
 export function ClinicalTopbar({ className = "", children, ...props }) {
-  return <header {...props} className={`ci-topbar ${className}`}>{children}</header>;
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 6);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+  return <header {...props} data-scrolled={scrolled || undefined} className={`ci-topbar ${scrolled ? "is-scrolled" : ""} ${className}`}>{children}</header>;
 }
 export function ClinicalCard({ title, eyebrow, action, className = "", children, ...props }) {
   return <section {...props} className={`ci-card ${className}`}>{(title || action) && <header className="ci-card-heading"><div>{eyebrow && <span className="ci-eyebrow">{eyebrow}</span>}<h2>{title}</h2></div>{action}</header>}{children}</section>;
 }
 export function ClinicalSparkline({ values = [], tone = "blue" }) {
+  const id = useId().replace(/:/g, "");
   const nums = values.filter(v => Number.isFinite(v));
   if (nums.length < 2) return null;
   const min = Math.min(...nums), max = Math.max(...nums), span = max - min || 1;
   const pts = nums.slice(-10);
-  const d = pts.map((v, i) => {
-    const x = (i / (pts.length - 1)) * 56;
-    const y = 18 - ((v - min) / span) * 14;
-    return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
-  }).join(" ");
-  return <svg className={`ci-sparkline ci-sparkline-${tone}`} viewBox="0 0 56 20" width="56" height="20" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+  const coords = pts.map((v, i) => {
+    const x = (i / (pts.length - 1)) * 60;
+    const y = 19 - ((v - min) / span) * 14;
+    return [x, y];
+  });
+  const d = coords.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  const area = `${d} L60,22 L0,22 Z`;
+  return <svg className={`ci-sparkline ci-sparkline-${tone}`} viewBox="0 0 60 22" width="60" height="22" aria-hidden="true">
+    <defs><linearGradient id={`ci-sp-${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="currentColor" stopOpacity="0.28"/><stop offset="100%" stopColor="currentColor" stopOpacity="0"/></linearGradient></defs>
+    <path d={area} fill={`url(#ci-sp-${id})`}/>
+    <path d={d} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>;
 }
 export function ClinicalAIEmblem({ className = "" }) {
   const id = useId().replace(/:/g, "");
@@ -37,7 +92,65 @@ export function ClinicalEmpty({ title = "Chưa có dữ liệu", description, ch
   return <div className="ci-empty"><span aria-hidden="true"><FiActivity/></span><strong>{title}</strong>{description && <p>{description}</p>}{children}</div>;
 }
 export function AuthBrand() {
-  return <section className="doctis-auth-brand-panel ci-auth-brand" aria-label="Giới thiệu DOCTIS"><a href="/" className="ci-auth-logo"><span><FiActivity/></span><div>DOCTIS<small>CLINICAL INTELLIGENCE</small></div></a><div className="ci-auth-copy"><span className="ci-eyebrow">CHĂM SÓC ĐƯỢC KẾT NỐI</span><h2>Chăm sóc thông minh,<br/>đồng hành cùng bạn<br/><em>mỗi ngày.</em></h2><p>Kết nối chỉ số sức khỏe, bác sĩ và hành trình chăm sóc đái tháo đường loại 2.</p></div><div className="ci-auth-photo"><span className="ci-photo-orbit"/><img src={CLINICAL_ASSETS.physician} alt="Minh họa nhân viên y tế thân thiện" width="1024" height="1536" fetchPriority="high"/><div className="ci-photo-label"><FiShield/><span>Chăm sóc có kết nối<strong>Bệnh nhân · Bác sĩ · Bệnh viện</strong></span></div></div><footer>DOCTIS 2.0 · Đồng hành cùng sức khỏe của bạn.</footer></section>;
+  const reduced = useLiveReducedMotion();
+  const { simpleUI } = useStudioPreferences();
+  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const canParallax = !reduced && !simpleUI;
+
+  const handlePointerMove = event => {
+    if (!canParallax || (typeof window !== "undefined" && window.innerWidth <= 900)) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 14;
+    const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 10;
+    setParallax({ x: Number(nx.toFixed(2)), y: Number(ny.toFixed(2)) });
+  };
+  const resetParallax = () => {
+    if (parallax.x !== 0 || parallax.y !== 0) setParallax({ x: 0, y: 0 });
+  };
+
+  return <section className="doctis-auth-brand-panel ci-auth-brand" aria-label="Giới thiệu DOCTIS" onMouseMove={handlePointerMove} onMouseLeave={resetParallax}>
+    <div className="ci-auth-mesh" aria-hidden="true">
+      <span className="ci-auth-blob ci-auth-blob-a" />
+      <span className="ci-auth-blob ci-auth-blob-b" />
+      <span className="ci-auth-blob ci-auth-blob-c" />
+    </div>
+    <svg className="ci-auth-ecg" viewBox="0 0 520 96" preserveAspectRatio="none" aria-hidden="true">
+      <path className="ci-auth-ecg-track" d="M0 54 H110 L126 54 L138 24 L152 78 L166 14 L180 66 L194 46 L208 54 H336 L350 30 L364 74 L378 18 L392 64 L406 54 H520" />
+      <path className="ci-auth-ecg-trace" d="M0 54 H110 L126 54 L138 24 L152 78 L166 14 L180 66 L194 46 L208 54 H336 L350 30 L364 74 L378 18 L392 64 L406 54 H520" />
+    </svg>
+    <a href="/" className="ci-auth-logo"><span><FiActivity/></span><div>DOCTIS<small>CLINICAL INTELLIGENCE</small></div></a>
+    <div className="ci-auth-copy">
+      <span className="ci-eyebrow">CHĂM SÓC ĐƯỢC KẾT NỐI</span>
+      <h2 className="ci-auth-stagger">
+        <span className="ci-stagger-line" style={{ "--ci-line": 0 }}>Chăm sóc thông minh,</span>
+        <span className="ci-stagger-line" style={{ "--ci-line": 1 }}>đồng hành cùng bạn</span>
+        <span className="ci-stagger-line" style={{ "--ci-line": 2 }}><em className="ci-animated-gradient-text">mỗi ngày.</em></span>
+      </h2>
+      <p>Kết nối chỉ số sức khỏe, bác sĩ và hành trình chăm sóc đái tháo đường loại 2.</p>
+      <div className="ci-auth-chips" aria-label="Năng lực theo dõi">
+        <span className="ci-auth-chip"><FiActivity aria-hidden="true" /><span>Theo dõi đường huyết <strong className="ci-tabular"><CountUpNumber value={24} />/7</strong></span></span>
+        <span className="ci-auth-chip"><FiShield aria-hidden="true" /><span>Kết nối <strong className="ci-tabular"><CountUpNumber value={3} /></strong> tuyến y tế</span></span>
+      </div>
+    </div>
+    <div className="ci-auth-photo">
+      <span className="ci-photo-orbit" aria-hidden="true" />
+      <span className="ci-photo-ripple ci-photo-ripple-a" aria-hidden="true" />
+      <span className="ci-photo-ripple ci-photo-ripple-b" aria-hidden="true" />
+      <div className="ci-floating-icons" aria-hidden="true">
+        <span className="ci-float-badge is-heart"><FiHeart /></span>
+        <span className="ci-float-badge is-ecg"><FiActivity /></span>
+        <span className="ci-float-badge is-drop"><FiDroplet /></span>
+        <span className="ci-float-badge is-shield"><FiShield /></span>
+      </div>
+      <img src={CLINICAL_ASSETS.physician} alt="Minh họa nhân viên y tế thân thiện" width="1024" height="1536" fetchPriority="high"/>
+      <div className="ci-photo-label" style={canParallax ? { transform: `translate3d(${parallax.x}px, ${parallax.y}px, 0)` } : undefined}>
+        <span className="ci-photo-label-icon"><FiShield aria-hidden="true"/></span>
+        <span>Chăm sóc có kết nối<strong>Bệnh nhân · Bác sĩ · Bệnh viện</strong></span>
+      </div>
+    </div>
+    <footer>DOCTIS 2.0 · Đồng hành cùng sức khỏe của bạn.</footer>
+  </section>;
 }
 export function MonthCard({ appointments = [], onOpen }) {
   const [month, setMonth] = useState(()=>new Date(new Date().getFullYear(),new Date().getMonth(),1));
