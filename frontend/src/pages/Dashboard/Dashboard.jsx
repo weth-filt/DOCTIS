@@ -1705,10 +1705,22 @@ export default function Dashboard() {
   return (
     <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}><ClinicalShell role="patient" className={`dashboard-layout doctis-v5 health-studio-layout `} data-studio-theme={preferences.theme} data-studio-simple={preferences.simpleUI} data-sidebar-collapsed={preferences.sidebarCollapsed}>
       <aside className={`studio-sidebar ${mobileMenuOpen ? "is-open" : ""}`} aria-label="Điều hướng DOCTIS">
-        <button type="button" className="studio-brand" onClick={() => { setMenu("dashboard"); setMobileMenuOpen(false); }}>
-          <span className="studio-brand-mark"><FaHeartbeat /></span>
-          <span><strong>DOCTIS</strong><small>HEALTH STUDIO</small></span>
-        </button>
+        <div className="ci-sidebar-head">
+          <button type="button" className="studio-brand" onClick={() => { setMenu("dashboard"); setMobileMenuOpen(false); }}>
+            <span className="studio-brand-mark"><FaHeartbeat /></span>
+            <span><strong>DOCTIS</strong><small>HEALTH STUDIO</small></span>
+          </button>
+          <button
+            type="button"
+            className="ci-sidebar-rail-toggle"
+            onClick={preferences.toggleSidebarCollapsed}
+            aria-pressed={preferences.sidebarCollapsed}
+            aria-label={preferences.sidebarCollapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
+            title={preferences.sidebarCollapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
+          >
+            <FaChevronDown aria-hidden="true" />
+          </button>
+        </div>
         <div className="studio-sidebar-caption">KHÔNG GIAN CỦA BẠN</div>
         <nav className="studio-nav" aria-label="Điều hướng chính">
           {navGroups.map((group) => (
@@ -1762,7 +1774,7 @@ export default function Dashboard() {
             <StudioControls />
             <span className="studio-today"><FaCalendarCheck />{new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "long" })}</span>
             <NotificationInbox onOpen={notification => { if (notification.entityType === "appointment") { setFocusAppointmentId(notification.entityId); setMenu("appointments"); fetchAppointments(); } else { setCareTeamRefresh(value => value + 1); setMenu("care-team"); } }} />
-            <button type="button" className="studio-topbar-user" onClick={() => setMenu("profile")} aria-label={`Mở hồ sơ: ${displayName}`}><span className="studio-user-avatar">{displayName.slice(0, 1).toUpperCase()}</span><FaChevronDown /></button>
+            <button type="button" className="studio-topbar-user" onClick={() => setMenu("profile")} aria-label={`Mở hồ sơ: ${displayName}`} title={`Hồ sơ cá nhân · ${displayName}`}><span className="studio-user-avatar">{displayName.slice(0, 1).toUpperCase()}</span></button>
           </div>
         </ClinicalTopbar>
         <StudioExperience page={menu} name={displayName} smoothScroll={menu === "dashboard"} />

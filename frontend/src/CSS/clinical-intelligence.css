@@ -43,9 +43,9 @@
   --ci-chart-grid: #e2e8f0;
 
   /* Compact Geometry & Motion */
-  --ci-sidebar: 220px;
+  --ci-sidebar: 232px;
   --ci-sidebar-collapsed: 64px;
-  --ci-topbar-h: 58px;
+  --ci-topbar-h: 54px;
   --ci-radius: 14px;
   --ci-radius-sm: 10px;
   --ci-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03);
@@ -453,7 +453,18 @@
 }
 
 .ci-card {
-  padding: 14px 16px;
+  padding: 16px;
+  transition: transform var(--ci-normal), box-shadow var(--ci-normal), border-color var(--ci-fast);
+}
+
+.ci-hover-lift {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease;
+}
+
+.ci-hover-lift:hover {
+  transform: translate3d(0, -2px, 0);
+  box-shadow: var(--ci-shadow-hover);
+  border-color: var(--ci-border-strong);
 }
 
 .ci-card-heading {
@@ -465,11 +476,50 @@
 }
 
 .ci-card-heading h2 {
-  font-size: 15.5px !important;
+  font-size: 14.5px !important;
   font-weight: 650;
   color: var(--ci-heading);
   margin: 0;
   line-height: 1.35;
+}
+
+/* Shimmer Skeleton (transform-only) */
+.ci-skeleton {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--ci-surface-2);
+}
+
+.ci-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translate3d(-100%, 0, 0);
+  animation: ci-shimmer 1.3s ease-in-out infinite;
+}
+
+:root[data-doctis-theme="dark"] .ci-skeleton::after {
+  background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.18), transparent);
+}
+
+.ci-skeleton-kpi {
+  height: 28px;
+  width: 72%;
+  margin: 2px 0;
+  grid-column: 2;
+}
+
+.ci-skeleton-plot {
+  width: 100%;
+  height: 184px;
+  border-radius: 10px;
+}
+
+@keyframes ci-shimmer {
+  100% { transform: translate3d(100%, 0, 0); }
 }
 
 .ci-card-heading .ci-eyebrow {
@@ -650,14 +700,25 @@
 }
 
 /* Brand Header inside Sidebar */
+.ci-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 2px 4px 10px;
+  border-bottom: 1px solid var(--ci-border);
+  flex-shrink: 0;
+}
+
 .ci-app-shell :is(.studio-brand, .doctor-logo, .admin-brand, .premium-routing-brand) {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
   width: 100%;
-  margin: 0 0 12px;
-  padding: 2px 6px 12px;
+  margin: 0 0 10px;
+  padding: 2px 6px 10px;
   border: 0;
   border-bottom: 1px solid var(--ci-border);
   background: transparent;
@@ -665,6 +726,42 @@
   text-decoration: none;
   text-align: left;
   transform: none !important;
+}
+
+.ci-sidebar-head .studio-brand {
+  margin: 0;
+  padding: 0 2px;
+  border-bottom: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.ci-sidebar-rail-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 7px;
+  border: 1px solid var(--ci-border);
+  background: var(--ci-surface-2);
+  color: var(--ci-muted);
+  font-size: 11px;
+  transition: color var(--ci-fast), background-color var(--ci-fast), transform var(--ci-fast);
+}
+
+.ci-sidebar-rail-toggle svg {
+  transform: rotate(90deg);
+  transition: transform var(--ci-fast);
+}
+
+.ci-app-shell[data-sidebar-collapsed="true"] .ci-sidebar-rail-toggle svg {
+  transform: rotate(-90deg);
+}
+
+.ci-sidebar-rail-toggle:hover {
+  color: var(--ci-heading);
+  background: var(--ci-soft-blue);
 }
 
 .ci-app-shell :is(.studio-brand strong, .doctor-logo h2, .admin-brand strong) {
@@ -977,22 +1074,33 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   height: var(--ci-topbar-h);
   min-height: var(--ci-topbar-h);
-  padding: 8px 20px;
+  padding: 6px 18px;
   margin: 0 !important;
-  background: var(--ci-surface) !important;
+  background: color-mix(in srgb, var(--ci-surface) 88%, transparent) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 0;
   border-bottom: 1px solid var(--ci-border) !important;
   box-shadow: none !important;
+  transition: box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.ci-app-shell .ci-topbar.is-scrolled {
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+}
+
+:root[data-doctis-theme="dark"] .ci-app-shell .ci-topbar.is-scrolled {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.34) !important;
 }
 
 .ci-app-shell .ci-topbar h1 {
-  font-size: 19px !important;
+  font-size: 16.5px !important;
   font-weight: 700 !important;
   color: var(--ci-heading) !important;
-  line-height: 1.25;
+  line-height: 1.2;
   margin: 1px 0 0 !important;
   white-space: nowrap;
   overflow: hidden;
@@ -1033,23 +1141,39 @@
 }
 
 .ci-app-shell .studio-experience-controls button,
-.ci-app-shell .ci-collapse-btn {
+.ci-app-shell .ci-collapse-btn,
+.ci-app-shell .ci-topbar .coord-bell,
+.ci-app-shell .ci-topbar .studio-topbar-user {
   display: inline-grid;
   place-items: center;
-  min-height: 34px;
-  min-width: 34px;
-  padding: 6px;
+  height: 34px !important;
+  width: 34px !important;
+  min-height: 34px !important;
+  min-width: 34px !important;
+  padding: 0 !important;
+  border-radius: 9px !important;
+  border: 1px solid var(--ci-border) !important;
+  background: var(--ci-surface-2) !important;
+  color: var(--ci-muted) !important;
+  font-size: 16px;
+  box-shadow: none !important;
+  transition: color var(--ci-fast), background-color var(--ci-fast), border-color var(--ci-fast);
+}
+
+.ci-app-shell .ci-topbar .studio-topbar-user .studio-user-avatar {
+  width: 100%;
+  height: 100%;
   border-radius: 8px;
-  border: 1px solid var(--ci-border);
-  background: var(--ci-surface-2);
-  color: var(--ci-muted);
+  font-size: 12.5px;
 }
 
 .ci-app-shell .studio-experience-controls button:hover,
-.ci-app-shell .ci-collapse-btn:hover {
-  color: var(--ci-heading);
-  background: var(--ci-soft-blue);
-  border-color: var(--ci-border-strong);
+.ci-app-shell .ci-collapse-btn:hover,
+.ci-app-shell .ci-topbar .coord-bell:hover,
+.ci-app-shell .ci-topbar .studio-topbar-user:hover {
+  color: var(--ci-heading) !important;
+  background: var(--ci-soft-blue) !important;
+  border-color: var(--ci-border-strong) !important;
   transform: none;
 }
 
@@ -1131,6 +1255,13 @@
   .ci-app-shell[data-sidebar-collapsed="true"] :is(.studio-main-shell, .doctor-main, .admin-main, .premium-routing-main) {
     margin-left: var(--ci-sidebar-collapsed) !important;
     width: calc(100% - var(--ci-sidebar-collapsed)) !important;
+  }
+
+  .ci-app-shell[data-sidebar-collapsed="true"] .ci-sidebar-head {
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    padding-inline: 0;
   }
 
   .ci-app-shell[data-sidebar-collapsed="true"] :is(.studio-brand, .doctor-logo, .admin-brand, .premium-routing-brand) {
@@ -1489,8 +1620,72 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 12px;
   margin: 0 0 12px;
+}
+
+.ci-greeting-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ci-goal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 999px;
+  background: var(--ci-surface);
+  border: 1px solid var(--ci-border);
+  box-shadow: var(--ci-shadow);
+}
+
+.ci-radial-goal {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ci-radial-goal svg {
+  width: 40px;
+  height: 40px;
+}
+
+.ci-radial-track {
+  stroke: var(--ci-border);
+}
+
+.ci-radial-fill {
+  stroke: var(--ci-teal);
+  transition: stroke-dashoffset 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ci-radial-value {
+  position: absolute;
+  font-size: 10px;
+  font-weight: 750;
+  color: var(--ci-heading);
+}
+
+.ci-goal-copy strong {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--ci-heading);
+  line-height: 1.25;
+}
+
+.ci-goal-copy span {
+  display: block;
+  font-size: 10.5px;
+  color: var(--ci-muted);
+  line-height: 1.25;
 }
 
 .ci-greeting-main {
@@ -1724,20 +1919,64 @@
 .ci-tone-rose .ci-kpi-symbol { background: var(--ci-danger-bg); color: var(--ci-danger-text); }
 .ci-tone-teal .ci-kpi-symbol { background: var(--ci-mint); color: var(--ci-teal-text); }
 
-.ci-kpi-name {
+.ci-kpi-head-line {
   grid-column: 2;
-  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ci-kpi-name {
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--ci-muted);
   line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ci-vital-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: var(--ci-pending-bg);
+  color: var(--ci-pending-text);
+  border: 1px solid var(--ci-border);
+}
+
+.ci-vital-badge.is-safe {
+  background: var(--ci-success-bg);
+  color: var(--ci-success-text);
+  border-color: color-mix(in srgb, var(--ci-success-text) 24%, transparent);
+}
+
+.ci-vital-badge.is-warning {
+  background: var(--ci-warning-bg);
+  color: var(--ci-warning-text);
+  border-color: color-mix(in srgb, var(--ci-warning-text) 24%, transparent);
+}
+
+.ci-vital-badge.is-danger {
+  background: var(--ci-danger-bg);
+  color: var(--ci-danger-text);
+  border-color: color-mix(in srgb, var(--ci-danger-text) 24%, transparent);
 }
 
 .ci-health-kpi strong {
   grid-column: 2;
-  font-size: 24px;
-  line-height: 1.25;
+  font-size: 26px;
+  line-height: 1.22;
   letter-spacing: -0.025em;
-  font-weight: 700;
+  font-weight: 750;
   color: var(--ci-heading);
 }
 
@@ -1924,6 +2163,36 @@
   place-items: center;
   font-size: 13px;
   color: var(--ci-muted);
+}
+
+.ci-measurement-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 212px;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--ci-surface-2);
+  border: 1px dashed var(--ci-border);
+  color: var(--ci-muted);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.ci-empty-chart-svg {
+  color: var(--ci-primary);
+  opacity: 0.82;
+}
+
+.ci-chart-tooltip {
+  background: var(--ci-surface) !important;
+  border: 1px solid var(--ci-border) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--ci-shadow-hover) !important;
+  padding: 8px 10px !important;
+  color: var(--ci-text) !important;
 }
 
 /* Right Column Cards: Appointments, DOCTIS AI, Care Plan */
@@ -5371,11 +5640,22 @@ body:has(.ci-auth) {
    ========================================================================== */
 
 @media (prefers-reduced-motion: no-preference) {
-  .ci-card {
-    animation: ci-card-arrive 180ms ease-out both;
+  .ci-card,
+  .ci-health-kpi,
+  .ci-summary-kpi,
+  .ci-ai-card {
+    animation: ci-card-arrive 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--ci-stagger, 0) * 35ms);
+  }
+  .ci-app-shell :is(.studio-content, .role-workspace-content) > * {
+    animation: ci-page-fade 180ms ease-out both;
   }
   @keyframes ci-card-arrive {
-    from { opacity: 0; transform: translateY(4px); }
+    from { opacity: 0; transform: translate3d(0, 6px, 0); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes ci-page-fade {
+    from { opacity: 0.01; transform: translate3d(0, 3px, 0); }
     to { opacity: 1; transform: none; }
   }
 }
