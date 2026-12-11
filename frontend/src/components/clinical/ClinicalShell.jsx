@@ -9,13 +9,25 @@ export const CLINICAL_ASSETS = Object.freeze({ physician: "/images/clinical-inte
 // Existing navigation handlers/route guards remain owned by their role pages.
 export function ClinicalShell({ role, className = "", children, ...props }) {
   const prefs = useStudioPreferences();
-  return <div {...props} className={`ci-app-shell ci-role-${role} ${className}`} data-ci-role={role} data-studio-theme={prefs.theme} data-studio-simple={prefs.simpleUI} data-sidebar-collapsed={prefs.sidebarCollapsed}><a className="ci-skip-link" href="#clinical-content">Bỏ qua điều hướng</a>{children}</div>;
+  return <div {...props} className={`ci-app-shell ci-v5 ci-role-${role} ${className}`} data-ci-role={role} data-ci-version="5.0" data-studio-theme={prefs.theme} data-studio-simple={prefs.simpleUI} data-sidebar-collapsed={prefs.sidebarCollapsed}><a className="ci-skip-link" href="#clinical-content">Bỏ qua điều hướng</a>{children}</div>;
 }
 export function ClinicalTopbar({ className = "", children, ...props }) {
   return <header {...props} className={`ci-topbar ${className}`}>{children}</header>;
 }
 export function ClinicalCard({ title, eyebrow, action, className = "", children, ...props }) {
   return <section {...props} className={`ci-card ${className}`}>{(title || action) && <header className="ci-card-heading"><div>{eyebrow && <span className="ci-eyebrow">{eyebrow}</span>}<h2>{title}</h2></div>{action}</header>}{children}</section>;
+}
+export function ClinicalSparkline({ values = [], tone = "blue" }) {
+  const nums = values.filter(v => Number.isFinite(v));
+  if (nums.length < 2) return null;
+  const min = Math.min(...nums), max = Math.max(...nums), span = max - min || 1;
+  const pts = nums.slice(-10);
+  const d = pts.map((v, i) => {
+    const x = (i / (pts.length - 1)) * 56;
+    const y = 18 - ((v - min) / span) * 14;
+    return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  return <svg className={`ci-sparkline ci-sparkline-${tone}`} viewBox="0 0 56 20" width="56" height="20" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>;
 }
 export function ClinicalAIEmblem({ className = "" }) {
   const id = useId().replace(/:/g, "");

@@ -1,520 +1,4848 @@
-/* DOCTIS Clinical Intelligence. One visual system for all actual role pages. */
-:root {
-  --ci-bg:#f4f7fc;--ci-surface:#fff;--ci-surface-2:#f8fafd;--ci-text:#17243d;--ci-muted:#586982;--ci-border:#e5ebf3;
-  --ci-action:#2563eb;--ci-blue:#2563eb;--ci-blue-text:#1d4ed8;--ci-teal:#0d9488;--ci-teal-text:#0f766e;--ci-purple:#8b5cf6;
-  --ci-soft-blue:#eaf2ff;--ci-mint:#e5f7ef;--ci-lavender:#eef0ff;--ci-chart-grid:#e3eaf4;
-  --ci-shadow:0 4px 18px #23466b07;--ci-radius:15px;--ci-sidebar:224px;--ci-font:"Be Vietnam Pro","Inter","Segoe UI",sans-serif;
-}
-:root[data-doctis-theme="dark"] {
-  --ci-bg:#0b1220;--ci-surface:#162235;--ci-surface-2:#1d2c42;--ci-text:#f1f5f9;--ci-muted:#b1bdd0;--ci-border:#2c3b50;
-  --ci-blue:#60a5fa;--ci-blue-text:#93c5fd;--ci-teal:#2dd4bf;--ci-teal-text:#5eead4;--ci-purple:#a78bfa;
-  --ci-soft-blue:#1b3457;--ci-mint:#153a3a;--ci-lavender:#2a2b4e;--ci-chart-grid:#2b3b52;--ci-shadow:0 4px 18px #0001;
-}
-.ci-app-shell,.ci-auth {font-family:var(--ci-font);color:var(--ci-text);--care-ink:var(--ci-text);--care-muted:var(--ci-muted);--care-paper:var(--ci-surface);--care-canvas:var(--ci-bg);--care-line:var(--ci-border);--care-teal:var(--ci-blue);--care-heading-font:var(--ci-font);--overview-ink:var(--ci-text);--overview-muted:var(--ci-muted);--overview-line:var(--ci-border);--premium-bg:var(--ci-bg);--premium-surface:var(--ci-surface);--premium-secondary:var(--ci-surface-2);--premium-ink:var(--ci-text);--premium-muted:var(--ci-muted);--premium-border:var(--ci-border);--premium-primary:var(--ci-blue);--premium-link:var(--ci-blue-text);--premium-tint:var(--ci-soft-blue);}
-.ci-app-shell:is(.dashboard-layout,.doctor-layout,.admin-page),.ci-app-shell.premium-routing {min-height:100dvh;background:var(--ci-bg);color:var(--ci-text);}
-.ci-app-shell:is(.dashboard-layout,.doctor-layout,.admin-page) {display:block!important;}
-.ci-app-shell :is(.studio-sidebar,.doctor-sidebar,.admin-sidebar) {width:var(--ci-sidebar)!important;min-width:var(--ci-sidebar)!important;}
-.ci-app-shell :is(.studio-main-shell,.doctor-main,.admin-main) {margin-left:var(--ci-sidebar)!important;width:calc(100% - var(--ci-sidebar))!important;}
-@layer clinical-font-reset {
-  :is(.ci-app-shell,.ci-auth,.patient-welcome-page) :is(h1,h2,h3,h4,h5,h6,em,b,a,p,span,strong,small,label,input,button,select,textarea,table) {font-family:var(--ci-font)!important;}
-  .ci-app-shell :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {background:var(--ci-surface-2)!important;color:var(--ci-text)!important;border-color:var(--ci-border)!important;-webkit-text-fill-color:var(--ci-text);color-scheme:light;}
-  :root[data-doctis-theme="dark"] .ci-app-shell :is(input,select,textarea) {color-scheme:dark;}
-  .ci-app-shell :is(.studio-profile-field,.health-input,.studio-health-field,.health-entry-group,.routing-form-grid) label {color:var(--ci-muted)!important;}
-  :root[data-doctis-theme="dark"] body:has(.ci-auth) {background:var(--ci-bg)!important;}
-}
-:is(.ci-app-shell,.ci-auth) :is(h1,h2,h3,h4,h5,p,span,strong,small,label,input,button,select,textarea,table) {font-family:var(--ci-font)!important;}
-:is(.ci-app-shell,.ci-auth) :is(h1,h2,h3,h4) {color:var(--ci-text);font-style:normal;font-weight:650;letter-spacing:-.025em;line-height:1.4;}
-:is(.ci-app-shell,.ci-auth) :is(a,button,input,select,textarea):focus-visible {outline:3px solid var(--ci-blue);outline-offset:3px;}
-.ci-app-shell :is(button,a,input,textarea,select) {font-size:14px;}
-.ci-app-shell button {cursor:pointer;}
-.ci-app-shell button:disabled {cursor:not-allowed;opacity:.55;}
-.ci-app-shell :is(input:not([type="checkbox"]):not([type="radio"]),textarea,select),.ci-auth :is(input,select,textarea) {border:1px solid var(--ci-border);border-radius:9px;background:var(--ci-surface-2);color:var(--ci-text);box-shadow:none;min-height:42px;font:inherit;}
-.ci-app-shell input::placeholder,.ci-app-shell textarea::placeholder,.ci-auth input::placeholder {color:var(--ci-muted);opacity:.8;}
-.ci-app-shell textarea {padding:12px;resize:vertical;}
-.ci-app-shell :is(.doc-btn-primary,.coord-primary,.studio-save-action,.save-btn,.view-btn,.care-persistence-button) {background:var(--ci-action);border-color:var(--ci-action);color:#fff;border-radius:9px;box-shadow:none;}
-.ci-app-shell :is(.coord-secondary,.soft-btn,.panel-link,.workspace-action,.doctor-edit-mini) {background:var(--ci-surface-2);color:var(--ci-blue-text);border:1px solid var(--ci-border);border-radius:9px;}
-.ci-app-shell :is(table) {width:100%;border-collapse:collapse;background:var(--ci-surface);font-size:13px;}
-.ci-app-shell table :is(th,td) {padding:12px 14px;border-bottom:1px solid var(--ci-border);color:var(--ci-text);text-align:left;line-height:1.6;}
-.ci-app-shell table th {font-weight:600;font-size:12px;color:var(--ci-muted);background:var(--ci-surface-2);white-space:nowrap;}
-.ci-app-shell :is(.admin-panel,.patient-table,.coord-panel,.studio-profile-card,.studio-health-form,.health-analytics,.measurement-panel,.prescription-panel,.appointment-month,.appointment-agenda,.care-team-panel,.workspace-intro,.patient-profile-card,.insight-panel) {background:var(--ci-surface);border:1px solid var(--ci-border);border-radius:var(--ci-radius);box-shadow:var(--ci-shadow);color:var(--ci-text);}
-.ci-app-shell :is(.workspace-intro,.patient-function-intro,.coordination-intro,.health-entry-intro,.care-team-intro) {padding:20px 22px;min-height:0;}
-.ci-app-shell :is(.workspace-intro h2,.patient-function-intro h2,.health-entry-intro h2,.studio-form-title,.patient-function-title,.section-title) {font-size:24px!important;line-height:1.4!important;}
-.ci-app-shell :is(.workspace-intro p,.patient-function-intro p,.studio-form-subtitle,.health-entry-intro p) {font-size:13px;line-height:1.75;color:var(--ci-muted);}
-.ci-app-shell :is(.care-scene.compact,.workspace-intro>.care-scene,.profile-masthead-seal,.role-heart-slot,.patient-header-heart,.health-entry-progress,.role-orbit) {display:none;}
-.ci-app-shell :is(.mini-patient,.patient-profile-top,.user-preview,.doctor-load-row,.routing-shift,.care-team-member,.notification-item) {border-color:var(--ci-border);background:var(--ci-surface);color:var(--ci-text);}
-.ci-app-shell :is(.empty-state,.coord-empty,.measurement-empty) {color:var(--ci-muted);background:var(--ci-surface-2);border-color:var(--ci-border);padding:24px;font-size:13px;min-height:90px;}
-.ci-app-shell :is(.modal,.modal-content,.drawer,.doctor-drawer,.admin-modal,.doctor-editor-modal,.cancel-appointment-dialog,.appointment-cancel-dialog,.notification-panel,.aiw-dialog,.chat-image-viewer) {background:var(--ci-surface);color:var(--ci-text);border-color:var(--ci-border);border-radius:16px;box-shadow:0 20px 70px #071a3b29;}
-.ci-app-shell :is(.studio-sidebar,.doctor-sidebar,.admin-sidebar) {position:fixed;inset:0 auto 0 0;width:var(--ci-sidebar);min-width:var(--ci-sidebar);height:100dvh;padding:20px 12px 12px;background:var(--ci-surface);border-right:1px solid var(--ci-border);box-shadow:none;color:var(--ci-text);z-index:40;}
-.ci-app-shell :is(.studio-brand,.doctor-logo,.admin-brand) {margin:0 8px 22px;padding:0 0 18px;border-bottom:1px solid var(--ci-border);color:var(--ci-text);}
-.ci-app-shell :is(.studio-brand strong,.doctor-logo h2,.admin-brand strong) {color:var(--ci-text);font-size:21px;font-weight:750;letter-spacing:.03em;}
-.ci-app-shell :is(.studio-brand small,.doctor-logo span,.admin-brand span) {font-size:12px;letter-spacing:.07em;color:var(--ci-muted);}
-.ci-app-shell :is(.studio-brand-mark,.admin-brand-mark,.doctor-logo>svg) {background:var(--ci-soft-blue);color:var(--ci-blue);border-radius:11px;box-shadow:none;}
-.ci-app-shell :is(.studio-nav-item,.doctor-menu,.admin-menu-item) {display:flex;align-items:center;width:100%;min-height:42px;padding:10px 12px;margin:3px 0;border:0;border-radius:9px;background:transparent;color:var(--ci-muted);font-size:13px;font-weight:500;box-shadow:none;}
-.ci-app-shell :is(.studio-nav-item.is-active,.doctor-menu.active,.admin-menu-item.is-active) {background:var(--ci-soft-blue);color:var(--ci-blue-text);font-weight:650;border-color:transparent;box-shadow:none;}
-.ci-app-shell :is(.studio-nav-icon,.admin-menu-icon,.doctor-menu>svg) {color:inherit;background:transparent;flex-shrink:0;}
-.ci-app-shell .admin-menu-copy :is(strong,small) {color:inherit;}
-.ci-app-shell .admin-menu-copy strong {font-size:13px;font-weight:550;}
-.ci-app-shell .admin-menu-copy small {font-size:12px;}
-.ci-app-shell :is(.studio-nav-indicator,.role-nav-light) {background:var(--ci-blue);width:3px;border-radius:6px;}
-.ci-app-shell :is(.studio-sidebar-caption,.admin-sidebar-label,.studio-nav-heading) {font-size:12px;color:var(--ci-muted);letter-spacing:.07em;line-height:1.5;}
-.ci-app-shell .studio-nav-heading {min-height:26px;padding-block:5px;}
-.ci-app-shell .studio-nav-group {margin-bottom:10px;}
-.ci-app-shell :is(.studio-sidebar-bottom,.admin-sidebar-footer) {border-color:var(--ci-border);padding-top:12px;}
-.ci-app-shell :is(.admin-security-card,.studio-user-card) {background:var(--ci-surface-2);border-color:var(--ci-border);color:var(--ci-text);}
-.ci-app-shell :is(.admin-security-card strong,.admin-security-card span,.studio-user-copy strong) {color:var(--ci-text);}
-.ci-app-shell :is(.studio-logout,.admin-logout,.doctor-logout) {color:#b12f4d;background:transparent;border:0;font-size:12px;}
-.ci-app-shell :is(.studio-main-shell,.doctor-main,.admin-main) {margin-left:var(--ci-sidebar);width:calc(100% - var(--ci-sidebar));padding:0;background:var(--ci-bg);min-height:100dvh;}
-.ci-app-shell .ci-topbar:is(.studio-topbar,.admin-topbar,.role-topbar) {display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;height:68px;padding:10px 24px;margin:0;background:var(--ci-surface);border:0;border-bottom:1px solid var(--ci-border);box-shadow:none;position:sticky;top:0;z-index:30;}
-.ci-app-shell .ci-topbar h1 {font-size:24px!important;font-weight:650;line-height:1.2;margin:3px 0 0;}
-.ci-app-shell .ci-topbar :is(.studio-topbar-title>div>p,.admin-topbar p,.eyebrow,.admin-eyebrow,.studio-today,.role-heart-slot,.patient-header-heart) {display:none;}
-.ci-app-shell .ci-topbar>a {font-size:12px;order:2;min-height:36px;padding:8px 12px;}
-.ci-app-shell .ci-topbar>div:not(.role-header-tools):not(.studio-topbar-actions) {min-width:0;}
-.ci-app-shell .ci-topbar :is(.studio-breadcrumb,.conversation-page-kicker) {font-size:12px;letter-spacing:.1em;color:var(--ci-muted);}
-.ci-app-shell :is(.studio-topbar-actions,.role-header-tools) {gap:8px;}
-.ci-app-shell :is(.studio-control-simple,.studio-control-sidebar) span {display:none;}
-.ci-app-shell .studio-experience-controls button {min-height:34px;min-width:34px;padding:7px;border-radius:9px;background:var(--ci-surface);color:var(--ci-muted);border-color:var(--ci-border);}
-.ci-app-shell :is(.doctor-profile,.admin-topbar-user) {padding:0 0 0 12px;border:0;background:transparent;box-shadow:none;min-width:0;}
-.ci-app-shell :is(.doctor-profile h4,.admin-topbar-user strong) {font-size:12px;}
-.ci-app-shell :is(.doctor-profile span,.admin-topbar-user span) {font-size:12px;color:var(--ci-muted);}
-.ci-app-shell :is(.doctor-avatar,.admin-avatar,.studio-user-avatar) {width:34px;height:34px;border-radius:11px;background:var(--ci-soft-blue);color:var(--ci-blue-text);font-size:13px;}
-.ci-app-shell :is(.studio-content,.role-workspace-content) {padding:20px 24px;max-width:1800px;margin-inline:auto;min-width:0;}
-.ci-app-shell .studio-content>*,.ci-app-shell .role-workspace-content>* {min-width:0;}
-.ci-skip-link {position:fixed;top:-100px;left:20px;z-index:2000;background:var(--ci-action);color:#fff;padding:12px 18px;border-radius:10px;}
-.ci-skip-link:focus {top:12px;}
-.ci-eyebrow {display:block;color:var(--ci-blue-text);font-size:12px;letter-spacing:.08em;font-weight:700;line-height:1.5;}
-.ci-card {background:var(--ci-surface);border:1px solid var(--ci-border);border-radius:var(--ci-radius);padding:18px;min-width:0;box-shadow:var(--ci-shadow);}
-.ci-card-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;}
-.ci-card-heading h2 {font-size:16px!important;margin:0;line-height:1.5;}
-.ci-card-heading .ci-eyebrow {margin-bottom:4px;}
-.ci-summary-kpis {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:18px;}
-.ci-summary-kpi {position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 12px;align-content:center;min-height:105px;padding:16px 18px;border-radius:14px;background:var(--ci-surface);border:1px solid var(--ci-border);box-shadow:var(--ci-shadow);}
-.ci-summary-kpi>.ci-kpi-symbol {grid-column:1;grid-row:1/3;align-self:center;width:36px;height:36px;}
-.ci-summary-kpi .ci-kpi-name {grid-column:2;font-size:12px;}
-.ci-summary-kpi>strong {grid-column:2;font-size:28px;line-height:1.3;font-weight:650;color:var(--ci-text);}
-.ci-summary-kpi>small {grid-column:1/-1;font-size:12px;color:var(--ci-muted);line-height:1.6;margin-top:4px;}
-.ci-tone-featured {background:linear-gradient(120deg,#2158d6,#377aec);border-color:transparent;color:#fff;box-shadow:0 6px 20px #2563eb1c;}
-.ci-tone-featured .ci-kpi-symbol {background:#ffffff24;color:#fff;}.ci-tone-featured :is(.ci-kpi-name,strong,small) {color:#fff;}
-.ci-clinician-top {display:grid;grid-template-columns:minmax(0,6fr) minmax(160px,2.5fr) minmax(210px,3.5fr);gap:16px;margin-bottom:18px;align-items:stretch;}
-.ci-doctor-welcome {position:relative;min-height:180px;padding:23px 155px 20px 24px;border:1px solid #d5e2f5;border-radius:16px;background:linear-gradient(115deg,var(--ci-soft-blue),var(--ci-surface));overflow:hidden;}
-.ci-doctor-welcome h2 {font-size:23px!important;line-height:1.45;margin:8px 0;max-width:380px;}
-.ci-doctor-welcome p {font-size:12px;line-height:1.7;color:var(--ci-muted);margin:0 0 15px;}
-.ci-doctor-welcome .ci-button {font-size:12px;min-height:36px;padding:8px 12px;}
-.ci-doctor-welcome>img {position:absolute;bottom:-18px;right:0;height:210px;width:165px;object-fit:contain;object-position:bottom;}
-.ci-doctor-assist {position:relative;padding:18px;border-radius:16px;border:1px solid var(--ci-border);background:var(--ci-lavender);overflow:hidden;}
-.ci-doctor-assist>.ci-ai-emblem {width:75px;height:75px;margin:-8px auto -2px;}
-.ci-doctor-assist .ci-eyebrow {font-size:12px;}
-.ci-doctor-assist h2 {font-size:14px!important;line-height:1.5;margin:7px 0;}
-.ci-doctor-assist .ci-text-button {font-size:12px!important;padding:0;}
-.ci-clinician-top>.ci-month-card {padding:14px 16px;}
-.ci-clinician-top .ci-month-card .ci-card-heading {margin-bottom:8px;}
-.ci-clinician-top .ci-month-days>button {height:22px;font-size:12px;}
-.ci-clinician-top .ci-month-days>small {padding-bottom:4px;}
-.ci-clinician-top .ci-month-card .ci-note {font-size:12px!important;margin-top:5px;}
-.ci-clinician-top .ci-month-card>.ci-text-button {display:none;}
-.ci-doctor-workgrid {display:grid;grid-template-columns:minmax(0,5fr) minmax(200px,3fr) minmax(240px,4fr);gap:16px;}
-.ci-doctor-workgrid>.ci-card {min-height:235px;}
-.ci-doctor-workgrid .ci-card-heading h2 {font-size:15px!important;}
-.ci-doctor-workgrid .ci-donut-layout {grid-template-columns:1fr;gap:0;}
-.ci-doctor-workgrid .ci-donut {height:135px;}
-.ci-doctor-workgrid .ci-chart-legend {grid-template-columns:1fr 1fr;gap:8px;}
-.ci-doctor-workgrid .ci-chart-legend li {font-size:12px;}
-.ci-schedule-list {list-style:none;padding:0;margin:0;}
-.ci-schedule-list li {display:flex;align-items:center;gap:13px;padding:12px 0;border-bottom:1px solid var(--ci-border);}
-.ci-schedule-list li:last-child {border-bottom:0;}
-.ci-schedule-list time {color:var(--ci-blue-text);font-size:12px;font-weight:650;}
-.ci-schedule-list li>i {width:4px;min-height:34px;border-radius:4px;background:#93b6f6;flex-shrink:0;}
-.ci-schedule-list li>div {flex:1;min-width:0;}
-.ci-schedule-list strong {display:block;font-size:12px;line-height:1.5;color:var(--ci-text);}
-.ci-schedule-list small {display:block;font-size:12px;line-height:1.6;color:var(--ci-muted);margin-top:3px;}
-.ci-schedule-list .ci-text-button {font-size:12px!important;}
-.ci-quick-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
-.ci-quick-grid :is(a,button) {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 8px;min-height:68px;border:1px solid var(--ci-border);background:var(--ci-surface-2);color:var(--ci-blue-text);border-radius:10px;text-decoration:none;font-size:12px;}
-.ci-quick-grid svg {font-size:19px;}
-.ci-quick-grid :is(a,button):hover {background:var(--ci-soft-blue);}
-.ci-role-bottom {display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:16px;margin-top:16px;align-items:start;}
-.ci-app-shell .ci-role-bottom>.premium-panel {margin:0;}
-.ci-person-cell {display:flex;align-items:center;gap:10px;}
-.ci-person-cell>span {width:33px;height:33px;border-radius:10px;background:var(--ci-soft-blue);color:var(--ci-blue-text);display:grid;place-items:center;font-size:12px;flex-shrink:0;}
-.ci-person-cell strong {display:block;font-size:12px;font-weight:600;}
-.ci-person-cell small,.ci-table-sub {display:block;font-size:12px;color:var(--ci-muted);line-height:1.6;margin-top:3px;}
-.ci-admin-analytics {display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px;margin-bottom:16px;}
-.ci-app-shell .ci-admin-analytics>.premium-panel {margin:0;}
-.ci-admin-analytics .premium-operations-grid {grid-template-columns:1fr;gap:10px;}
-.ci-admin-analytics .premium-help {padding:10px 12px;}
-.ci-admin-analytics .premium-help :is(h3,p) {font-size:12px!important;line-height:1.65;}
-.ci-admin-analytics .premium-help p {margin:5px 0;}
-.ci-admin-analytics .premium-panel-heading {align-items:start;}
-.ci-admin-analytics .premium-panel-heading .premium-text-link {font-size:12px!important;}
-.ci-admin-analytics .ci-donut {height:175px;}
-.ci-admin-bottom {display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px;}
-.ci-doctor-directory {display:grid;}
-.ci-doctor-directory>button {display:flex;align-items:center;gap:12px;border:0;border-bottom:1px solid var(--ci-border);background:transparent;color:var(--ci-text);padding:12px 0;text-align:left;}
-.ci-doctor-directory>button:last-child {border-bottom:0;}
-.ci-doctor-directory>button>span {width:35px;height:35px;flex-shrink:0;display:grid;place-items:center;border-radius:11px;background:var(--ci-lavender);color:var(--ci-blue-text);font-size:13px;}
-.ci-doctor-directory>button>div {flex:1;min-width:0;}
-.ci-doctor-directory strong {display:block;font-size:12px;font-weight:600;}.ci-doctor-directory small {display:block;font-size:12px;color:var(--ci-muted);margin-top:4px;}
-.ci-status {display:inline-flex;padding:4px 8px;border:1px solid var(--ci-border);border-radius:6px;background:var(--ci-surface-2);color:var(--ci-muted);font-size:12px;line-height:1.6;}
-.ci-status-assigned {background:var(--ci-mint);color:var(--ci-teal-text);border-color:transparent;}.ci-status-awaiting_hospital,.ci-status-awaiting_doctor {background:var(--ci-soft-blue);color:var(--ci-blue-text);border-color:transparent;}
-.ci-app-shell .premium-operations-grid {gap:16px;}.ci-role-bottom .premium-help {padding:12px;}.ci-role-bottom .premium-help p {font-size:12px;}
-@media(max-width:1250px) {.ci-clinician-top {grid-template-columns:minmax(0,7fr) minmax(220px,4fr);}.ci-doctor-assist {display:none;}.ci-doctor-workgrid {grid-template-columns:minmax(0,7fr) minmax(230px,5fr);}.ci-doctor-workgrid>.ci-card:last-child {grid-column:1/-1;min-height:0;}.ci-doctor-workgrid .ci-donut-layout {grid-template-columns:minmax(160px,.6fr) 1fr;}.ci-doctor-workgrid .ci-donut {height:160px;}.ci-doctor-workgrid .ci-chart-legend {grid-template-columns:1fr;}.ci-summary-kpis {gap:12px;}.ci-summary-kpi {padding:15px 14px;}.ci-admin-analytics {grid-template-columns:minmax(0,1fr);}.ci-admin-analytics .premium-operations-grid {grid-template-columns:1.1fr 1fr;}}
-@media(max-width:700px) {.ci-summary-kpis {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}.ci-summary-kpi {padding:13px;gap:3px 8px;min-height:105px;}.ci-summary-kpi .ci-kpi-name {font-size:12px;}.ci-summary-kpi>strong {font-size:25px;}.ci-summary-kpi>.ci-kpi-symbol {width:29px;height:32px;}.ci-summary-kpi>small {font-size:12px;}.ci-clinician-top {grid-template-columns:1fr;gap:14px;}.ci-doctor-welcome {padding:20px 135px 20px 20px;min-height:185px;}.ci-doctor-welcome h2 {font-size:20px!important;}.ci-doctor-welcome>img {width:140px;height:200px;}.ci-clinician-top>.ci-month-card {display:none;}.ci-doctor-workgrid,.ci-role-bottom,.ci-admin-bottom {grid-template-columns:1fr;}.ci-doctor-workgrid>.ci-card:last-child {grid-column:auto;}.ci-admin-analytics .premium-operations-grid {grid-template-columns:1fr;}.ci-app-shell .ci-topbar .doctor-profile {display:none;}}
-.ci-note {font-size:12px!important;line-height:1.7;color:var(--ci-muted);margin:8px 0 0;}
-.ci-text-button {display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--ci-blue-text);font-size:12px!important;font-weight:600;min-height:32px;cursor:pointer;}
-.ci-button {display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:9px;background:#2563eb;color:#fff;padding:10px 14px;min-height:40px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none;}
-.ci-button.secondary {background:var(--ci-surface);border-color:var(--ci-border);color:var(--ci-blue-text);}
-.ci-button.danger {background:#b52f4d;color:#fff;}
-.ci-empty {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:120px;padding:16px;text-align:center;color:var(--ci-muted);}
-.ci-empty>span {display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--ci-soft-blue);color:var(--ci-blue);font-size:20px;}
-.ci-empty strong {font-size:13px;font-weight:600;}
-.ci-empty p {font-size:12px;line-height:1.7;margin:0;max-width:290px;}
-.ci-ai-emblem {width:80px;height:80px;display:block;}
-.ci-donut-layout {display:grid;grid-template-columns:minmax(140px,.8fr) minmax(0,1fr);align-items:center;gap:15px;}
-.ci-donut {position:relative;width:100%;height:190px;}
-.ci-donut-label {position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;}
-.ci-donut-label strong {font-size:28px;line-height:1.3;color:var(--ci-text);}
-.ci-donut-label small {font-size:12px;color:var(--ci-muted);}
-.ci-chart-legend {list-style:none;padding:0;margin:0;display:grid;gap:11px;}
-.ci-chart-legend li {display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:12px;line-height:1.5;color:var(--ci-muted);}
-.ci-chart-legend i {width:7px;height:7px;border-radius:50%;}
-.ci-chart-legend strong {color:var(--ci-text);font-weight:600;}
-.ci-bar-chart {height:230px;min-width:0;}
-.ci-dashboard-greeting {display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 18px;}
-.ci-dashboard-greeting h2 {font-size:23px!important;margin:4px 0;line-height:1.4;}
-.ci-dashboard-greeting p {color:var(--ci-muted);font-size:12px;line-height:1.7;margin:0;}
-.ci-patient-overview {display:block!important;width:100%;max-width:none!important;}
-.ci-patient-grid {display:grid;grid-template-columns:minmax(200px,2.8fr) minmax(360px,6.2fr) minmax(210px,3fr);gap:16px;align-items:start;}
-.ci-anatomy-card {height:auto;min-height:535px;position:relative;overflow:hidden;}
-.ci-anatomy-visual {height:360px;position:relative;margin:0 -10px;background:radial-gradient(ellipse at 50% 45%,var(--ci-soft-blue),transparent 72%);}
-.ci-anatomy-visual>img {position:relative;display:block;width:100%;height:350px;object-fit:contain;filter:drop-shadow(0 10px 12px #22459b15);}
-.ci-anatomy-halo {position:absolute;width:170px;height:270px;left:50%;top:28px;transform:translateX(-50%);border-radius:50%;border:1px dashed #a8c8eb60;}
-.ci-anatomy-point {position:absolute;display:flex;align-items:center;gap:5px;border:1px solid var(--ci-border);padding:5px 7px;border-radius:8px;color:var(--ci-blue-text);background:var(--ci-surface);font-size:12px!important;box-shadow:var(--ci-shadow);}
-.ci-anatomy-point.heart {top:43%;right:0;}.ci-anatomy-point.pressure {top:28%;left:0;}.ci-anatomy-point.glucose {top:64%;left:0;}
-.ci-anatomy-point i {width:6px;height:6px;flex-shrink:0;border-radius:50%;background:var(--ci-blue);box-shadow:0 0 0 3px var(--ci-soft-blue);}
-.ci-anatomy-point[aria-pressed="true"] {border-color:var(--ci-blue);}
-.ci-anatomy-reading {display:flex;gap:9px;align-items:center;border-radius:10px;background:var(--ci-soft-blue);padding:10px;font-size:12px;color:var(--ci-muted);}
-.ci-anatomy-reading>svg {color:var(--ci-blue);font-size:21px;flex-shrink:0;}
-.ci-anatomy-reading strong {display:block;font-size:12px;color:var(--ci-text);margin-top:3px;}
-.ci-anatomy-card>.ci-note {font-size:12px!important;line-height:1.6;}
-.ci-patient-center {min-width:0;display:grid;gap:15px;}
-.ci-health-kpis {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
-.ci-health-kpi {position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:10px;text-align:left;align-content:center;min-height:98px;padding:12px 14px;border:1px solid var(--ci-border);border-radius:13px;background:var(--ci-surface);color:var(--ci-text);box-shadow:var(--ci-shadow);}
-.ci-health-kpi[aria-pressed="true"] {border-color:#8bb5f5;box-shadow:0 0 0 1px #2563eb08;}
-.ci-kpi-symbol {grid-column:1;grid-row:1 / span 2;display:grid;place-items:center;width:32px;height:32px;align-self:center;background:var(--ci-soft-blue);color:var(--ci-blue);border-radius:10px;font-size:15px;}
-.ci-tone-purple .ci-kpi-symbol {background:var(--ci-lavender);color:var(--ci-purple);}
-.ci-tone-rose .ci-kpi-symbol {background:#dd6d8515;color:#c65072;}.ci-tone-teal .ci-kpi-symbol {background:var(--ci-mint);color:var(--ci-teal-text);}
-.ci-kpi-name {grid-column:2;font-size:12px;color:var(--ci-muted);}
-.ci-health-kpi strong {grid-column:2;font-size:25px;line-height:1.4;letter-spacing:-.035em;font-weight:650;}
-.ci-health-kpi strong small {font-size:12px;color:var(--ci-muted);font-weight:400;letter-spacing:0;margin-left:4px;}
-.ci-health-kpi strong>small:only-child {font-size:16px;margin:0;}
-.ci-health-kpi time {grid-column:1 / -1;font-size:12px;line-height:1.5;color:var(--ci-muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.ci-primary-chart {padding:16px;min-width:0;}
-.ci-primary-chart .ci-card-heading {margin-bottom:10px;}
-.ci-dimension {display:flex;gap:3px;border:1px solid var(--ci-border);padding:3px;border-radius:7px;}
-.ci-dimension button {font-size:12px;border:0;background:transparent;color:var(--ci-muted);padding:4px 7px;border-radius:4px;}
-.ci-dimension button[aria-pressed="true"] {background:var(--ci-soft-blue);color:var(--ci-blue-text);}
-.ci-chart-tabs {display:flex;gap:3px;flex-wrap:wrap;border-bottom:1px solid var(--ci-border);margin-bottom:10px;}
-.ci-chart-tabs button {border:0;border-bottom:2px solid transparent;background:none;color:var(--ci-muted);padding:8px 7px;font-size:12px;}
-.ci-chart-tabs button[aria-pressed="true"] {border-color:var(--ci-blue);color:var(--ci-blue-text);font-weight:600;}
-.ci-chart-summary {display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px;}
-.ci-chart-summary>strong {font-size:22px;font-weight:600;line-height:1.3;}
-.ci-chart-summary>strong small {font-size:12px;color:var(--ci-muted);margin-left:4px;font-weight:400;}
-.ci-chart-filters {display:flex;gap:7px;flex-wrap:wrap;}
-.ci-chart-filters label {display:grid;gap:3px;font-size:12px;color:var(--ci-muted);}
-.ci-chart-filters select {min-height:28px!important;padding:4px 6px;font-size:12px!important;border-radius:6px!important;}
-.ci-primary-chart .measurement-plot {height:205px!important;min-height:0!important;}
-.ci-primary-chart .measurement-legend {margin:0;font-size:12px;}
-.ci-primary-chart .measurement-caption {font-size:12px;margin:6px 0 0;}
-.ci-chart-footer {display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--ci-border);margin-top:8px;padding-top:3px;color:var(--ci-muted);font-size:12px;}
-.ci-chart-footer .ci-text-button {font-size:12px!important;}
-.ci-chart-state {height:205px;display:grid;place-items:center;font-size:13px;color:var(--ci-muted);}
-.ci-patient-rail {display:grid;gap:14px;min-width:0;}
-.ci-next-appointment {padding:16px;}
-.ci-next-appointment .ci-card-heading h2 {font-size:14px!important;}
-.ci-next-appointment .ci-card-heading {margin-bottom:12px;}
-.ci-next-appointment h3 {font-size:13px!important;margin:10px 0 3px;}
-.ci-next-appointment p {font-size:12px;color:var(--ci-muted);line-height:1.6;margin:5px 0;}
-.ci-appointment-date {display:flex;align-items:center;gap:11px;}
-.ci-appointment-date>strong {display:grid;place-items:center;min-width:48px;height:52px;border-radius:10px;background:var(--ci-soft-blue);color:var(--ci-blue-text);font-size:26px;font-weight:650;}
-.ci-appointment-date>span {font-size:12px;color:var(--ci-muted);line-height:1.7;text-transform:capitalize;}
-.ci-appointment-date b {display:block;font-size:14px;color:var(--ci-text);font-weight:600;}
-.ci-next-appointment .appointment-countdown {font-size:12px;}
-.ci-next-appointment .ci-empty {min-height:90px;padding:8px 0;}
-.ci-ai-card {position:relative;padding:18px;border:1px solid #cbd5f0;border-radius:15px;background:linear-gradient(135deg,var(--ci-soft-blue),var(--ci-lavender));overflow:hidden;}
-.ci-ai-card>.ci-ai-emblem {position:absolute;right:2px;top:7px;width:75px;height:75px;opacity:.9;}
-.ci-ai-card .ci-eyebrow {max-width:120px;font-size:12px;}
-.ci-ai-card h2 {font-size:17px!important;line-height:1.5;margin:10px 0 8px;max-width:170px;}
-.ci-ai-card p {font-size:12px;line-height:1.7;color:var(--ci-muted);margin:0 0 12px;}
-.ci-ai-card>button {display:flex;align-items:center;justify-content:space-between;width:100%;background:#3159ca;color:#fff;border:0;padding:10px 12px;border-radius:8px;font-size:12px;}
-.ci-care-quick {padding:14px 16px;}
-.ci-care-quick .ci-card-heading {margin-bottom:0;}.ci-care-quick h2 {font-size:13px!important;}
-.ci-care-quick .ci-note {font-size:12px!important;}.ci-care-quick .ci-text-button {font-size:12px!important;}
-.ci-patient-secondary {display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin:16px 0;}
-.ci-table-scroll {overflow:auto;}
-.ci-insight-row {display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--ci-border);}
-.ci-insight-row:last-child {border-bottom:0;}
-.ci-insight-row>span {font-size:12px;color:var(--ci-blue);}
-.ci-insight-row h3 {font-size:13px!important;margin:0 0 5px;}.ci-insight-row p {font-size:12px;color:var(--ci-muted);line-height:1.7;margin:0;}
-.ci-app-shell .premium-panel {padding:18px;margin:16px 0;border-radius:15px;border-color:var(--ci-border);box-shadow:var(--ci-shadow);}
-.ci-app-shell .premium-panel-heading {margin-bottom:12px;}
-.ci-app-shell .premium-panel-heading h2 {font-size:16px;}
-.ci-app-shell .premium-panel-heading p {font-size:12px;}
-.ci-app-shell .premium-routing-timeline {padding:8px 0;margin:0;}
-.ci-app-shell .premium-care-details {margin-top:10px;gap:12px;}
-.ci-app-shell .premium-care-details>div {padding:10px 12px;}
-.ci-app-shell .premium-care-details small,.ci-app-shell .premium-care-details p {font-size:12px;}
-.ci-app-shell .premium-care-details strong {font-size:12px;}
-@media(max-width:1200px) {.ci-patient-grid {grid-template-columns:minmax(190px,3fr) minmax(340px,7fr);}.ci-patient-rail {grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));}.ci-anatomy-card {height:535px;}}
-@media(max-width:640px) {.ci-dashboard-greeting {align-items:flex-start;flex-wrap:wrap;gap:12px;}.ci-dashboard-greeting h2 {font-size:21px!important;}.ci-dashboard-greeting p {font-size:12px;}.ci-patient-grid {grid-template-columns:1fr;gap:14px;}.ci-patient-center {grid-row:1;}.ci-health-kpis {gap:10px;}.ci-health-kpi {padding:12px;min-height:98px;grid-template-columns:27px minmax(0,1fr);column-gap:7px;}.ci-kpi-symbol {width:27px;height:30px;}.ci-health-kpi strong {font-size:23px;}.ci-anatomy-card {height:auto;}.ci-anatomy-visual {height:300px;max-width:300px;margin:auto;}.ci-anatomy-visual>img {height:290px;}.ci-anatomy-card>.ci-note {font-size:12px!important;}.ci-patient-rail {grid-column:auto;grid-template-columns:1fr;}.ci-patient-secondary {grid-template-columns:1fr;}.ci-chart-summary {flex-wrap:wrap;}.ci-chart-tabs button {padding-inline:5px;font-size:12px;}.ci-primary-chart .measurement-plot {height:230px!important;}.ci-ai-card>.ci-ai-emblem {width:100px;height:100px;right:15px;top:12px;}.ci-ai-card h2 {max-width:230px;font-size:20px!important;}}
-.ci-month-card .ci-card-heading h2 {font-size:13px!important;text-transform:capitalize;}
-.ci-month-controls {display:flex;gap:3px;}
-.ci-month-controls button {border:0;background:var(--ci-surface-2);color:var(--ci-muted);border-radius:6px;min-width:25px;height:25px;display:grid;place-items:center;}
-.ci-month-days {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;}
-.ci-month-days>small {text-align:center;font-size:12px;color:var(--ci-muted);padding:2px 0 6px;}
-.ci-month-days>button {position:relative;min-width:0;border:0;background:transparent;color:var(--ci-text);font-size:12px;height:27px;border-radius:7px;}
-.ci-month-days button[data-today="true"] {background:#2563eb;color:#fff;}
-.ci-month-days button[aria-pressed="true"] {outline:2px solid var(--ci-blue);outline-offset:-2px;}
-.ci-month-days button>i {position:absolute;bottom:2px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:var(--ci-teal);}
-.ci-confirm-backdrop {position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:#06172c99;z-index:1500;backdrop-filter:blur(4px);}
-.ci-confirm {width:min(500px,100%);padding:24px;background:var(--ci-surface);border:1px solid var(--ci-border);border-radius:18px;box-shadow:0 30px 100px #0003;color:var(--ci-text);}
-.ci-confirm header,.ci-confirm footer {display:flex;align-items:center;justify-content:space-between;gap:12px;}
-.ci-confirm h2 {font-size:20px;margin:0;}
-.ci-confirm header>button {border:0;background:var(--ci-surface-2);color:var(--ci-muted);height:36px;width:36px;border-radius:9px;}
-.ci-confirm p {font-size:14px;line-height:1.8;color:var(--ci-muted);margin:16px 0 24px;}
-.ci-confirm footer {justify-content:flex-end;}
-/* Auth: photographic brand panel, same forms/consent/validation as before. */
-body:has(.ci-auth) {background:radial-gradient(ellipse at 15% 10%,#a6e0df,transparent 65%),linear-gradient(130deg,#d4eeee,#e9f2fa);}
-.ci-auth.doctis-auth-page {display:grid;grid-template-columns:46% 54%;width:min(1160px,92%);min-height:690px;margin:5vh auto;border-radius:24px;background:var(--ci-surface);overflow:hidden;box-shadow:0 25px 80px #13576e18;border:1px solid #ffffff85;}
-.ci-auth .ci-auth-brand {position:relative;padding:28px 32px 20px;min-height:690px;display:flex;flex-direction:column;justify-content:flex-start;background:linear-gradient(145deg,#b5e8e0,#91d8d7 65%,#c3e1eb);color:#133e53;overflow:hidden;}
-.ci-auth-brand::before {content:"";position:absolute;width:420px;height:420px;left:-250px;top:150px;border:1px solid #fff7;border-radius:45% 55% 60% 40%;pointer-events:none;}
-.ci-auth-brand::after {content:"";position:absolute;width:320px;height:320px;right:-170px;bottom:-140px;border:40px solid #ffffff25;border-radius:50%;pointer-events:none;}
-.ci-auth-logo {display:flex;align-items:center;gap:10px;position:relative;z-index:2;text-decoration:none;color:#163e54;font-size:23px;font-weight:800;letter-spacing:.04em;}
-.ci-auth-logo>span {display:grid;place-items:center;background:#fff9;color:#087e83;border:1px solid #fff;border-radius:13px;width:43px;height:43px;font-size:25px;}
-.ci-auth-logo small {display:block;font-size:12px;letter-spacing:.15em;margin-top:3px;color:#2d5b6c;font-weight:650;}
-.ci-auth-copy {position:relative;z-index:2;margin-top:30px;}
-.ci-auth-copy .ci-eyebrow {color:#24566a;font-size:12px;}
-.ci-auth-copy h2 {font-size:30px;color:#173e53;line-height:1.4;letter-spacing:-.04em;margin:10px 0;}
-.ci-auth-copy h2 em {font-style:normal;color:#086e73;}
-.ci-auth-copy>p {font-size:12px;line-height:1.8;max-width:310px;color:#345d6f;}
-.ci-auth-photo {position:relative;flex:1;min-height:330px;margin:12px -12px 0;}
-.ci-auth-photo>img {position:absolute;bottom:-20px;left:50%;transform:translateX(-46%);height:390px;width:300px;max-width:100%;object-fit:contain;object-position:bottom;z-index:1;}
-.ci-photo-orbit {position:absolute;width:300px;height:300px;border-radius:50%;border:1px solid #ffffffa8;background:#ffffff20;left:50%;top:15px;transform:translateX(-50%);}
-.ci-photo-label {position:absolute;z-index:2;bottom:18px;left:0;display:flex;align-items:center;gap:9px;padding:12px 14px;border-radius:12px;border:1px solid #fff;background:#ffffffdf;box-shadow:0 5px 20px #13557510;}
-.ci-photo-label>svg {color:#0f766e;font-size:25px;}
-.ci-photo-label span {font-size:12px;color:#325c6d;}
-.ci-photo-label strong {display:block;font-size:12px;color:#183d55;margin-top:4px;}
-.ci-auth-brand>footer {position:relative;z-index:2;font-size:12px;color:#345d6f;margin-top:15px;}
-.ci-auth .doctis-auth-form-panel {position:relative;min-height:0;display:flex;align-items:center;justify-content:center;padding:80px 48px 36px;background:var(--ci-surface);}
-.ci-auth .auth-form-card {max-width:410px;padding:0;border:0;box-shadow:none;background:transparent;width:100%;}
-.ci-auth .auth-header {text-align:left;margin-bottom:26px;}
-.ci-auth .auth-header h1 {font-size:28px;font-weight:700;color:var(--ci-text);margin:10px 0;}
-.ci-auth .auth-header p {font-size:13px;color:var(--ci-muted);line-height:1.8;}
-.ci-auth .premium-auth-theme {position:absolute;right:26px;top:22px;}
-.ci-auth .doc-field {margin-bottom:17px;}
-.ci-auth .doc-label {font-size:12px;font-weight:600;color:var(--ci-text);margin-bottom:7px;}
-.ci-auth .doc-input {min-height:46px;border-radius:9px;font-size:13px;padding-right:42px;}
-.ci-auth .doc-input-icon {color:var(--ci-muted);}
-.ci-auth .auth-submit-btn {width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;background:#087d83;color:#fff;font-size:14px;font-weight:650;box-shadow:0 6px 15px #087d8318;}
-.ci-auth .auth-submit-btn:hover {background:#08676e;}
-.ci-auth .auth-link {color:var(--ci-blue-text);background:transparent;border:0;font-size:12px;}
-.ci-auth .auth-footer-links {text-align:center;margin-top:22px;}
-.ci-auth .premium-auth-privacy {font-size:12px;color:var(--ci-muted);text-align:center;margin-top:25px;}
-.ci-auth-register.doctis-auth-page {grid-template-columns:38% 62%;align-items:start;}
-.ci-auth-register .ci-auth-brand {position:sticky;top:0;height:760px;}
-.ci-auth-register .doctis-auth-form-panel {padding:70px 30px 30px;}
-.ci-auth-register .auth-form-card {max-width:560px;}
-.ci-auth .routing-consent {background:var(--ci-surface-2);border-color:var(--ci-border);border-radius:12px;padding:14px;margin-bottom:20px;}
-.ci-auth :is(.routing-consent p,.routing-consent label,.coord-check) {font-size:12px;line-height:1.7;color:var(--ci-text);}
-.ci-auth .doc-alert {font-size:13px;line-height:1.7;border-radius:10px;}
-/* Digital medical record, no decorative tilted photo or oversized masthead. */
-.ci-app-shell .studio-profile-page {max-width:1150px;margin:auto;}
-.ci-app-shell .studio-profile-card {display:grid;grid-template-columns:100px minmax(0,1fr);padding:22px;gap:0 18px;}
-.ci-app-shell .studio-profile-card>.profile-page-header {grid-column:2;grid-row:1;padding:0;border:0;background:none;min-height:100px;align-items:center;}
-.ci-app-shell .profile-page-header h2 {font-size:24px;line-height:1.4;margin:6px 0;}
-.ci-app-shell .profile-page-header p {font-size:12px;line-height:1.7;color:var(--ci-muted);margin:4px 0 10px;}
-.ci-app-shell .profile-photo-section {grid-column:1;grid-row:1;margin:0;padding:0;align-self:center;display:block;background:transparent;border:0;}
-.ci-app-shell .patient-photo-box {width:84px;height:100px;min-height:0;border-radius:13px;transform:none!important;box-shadow:none;aspect-ratio:auto;border:1px solid var(--ci-border);background:var(--ci-surface-2);}
-.ci-app-shell .photo-placeholder {gap:4px;}
-.ci-app-shell .photo-placeholder>svg {font-size:24px;color:var(--ci-blue);}
-.ci-app-shell .photo-placeholder strong {font-size:12px;}
-.ci-app-shell .photo-placeholder :is(span,small),.ci-app-shell .photo-note {display:none;}
-.ci-app-shell .studio-profile-card>:not(.profile-photo-section):not(.profile-page-header) {grid-column:1/-1;}
-.ci-app-shell .profile-section-nav {display:flex;flex-wrap:wrap;gap:4px;border-block:1px solid var(--ci-border);padding:8px 0;margin:18px 0;background:transparent;box-shadow:none;border-radius:0;}
-.ci-app-shell .profile-section-nav button {border:0;background:transparent;color:var(--ci-muted);font-size:12px;padding:11px 13px;border-radius:8px;min-height:40px;}
-.ci-app-shell .profile-section-nav button[aria-pressed="true"] {background:var(--ci-soft-blue);color:var(--ci-blue-text);}
-.ci-app-shell .profile-section-nav button>span {display:none;}
-.ci-app-shell .studio-profile-section {margin:0;border:0;padding:4px 0 14px;background:none;box-shadow:none;}
-.ci-app-shell .studio-profile-section[hidden] {display:none!important;}
-.ci-app-shell .studio-profile-section h3 {font-size:17px;margin-bottom:16px;}
-.ci-app-shell .studio-profile-grid {gap:16px 20px;}
-.ci-app-shell .studio-profile-field label {font-size:12px;color:var(--ci-muted);}
-.ci-app-shell .studio-profile-field input {font-size:14px;min-height:43px;}
-/* Existing business workspaces now use the same form, table and chart language. */
-.ci-app-shell :is(.ai-workspace,.conversation-workspace,.studio-doctor-messages) {--care-heading-font:var(--ci-font);--conversation-paper:var(--ci-surface);--conversation-line:var(--ci-border);--conversation-ink:var(--ci-text);}
-.ci-app-shell .ai-workspace {border:1px solid var(--ci-border);border-radius:15px;background:var(--ci-surface);min-height:560px;overflow:hidden;}
-.ci-app-shell :is(.aiw-history,.aiw-main,.aiw-composer,.aiw-chat-heading,.conversation-sidebar,.conversation-main,.message-chat-panel,.messenger-container,.messenger-sidebar,.messenger-chat) {background:var(--ci-surface);border-color:var(--ci-border);color:var(--ci-text);}
-.ci-app-shell :is(.aiw-history-heading,.aiw-new-button,.aiw-conversation.is-active,.aiw-suggestion) {background:var(--ci-lavender);border-color:var(--ci-border);color:var(--ci-blue-text);}
-.ci-app-shell :is(.aiw-hero,.aiw-welcome,.aiw-empty) {background:linear-gradient(135deg,var(--ci-soft-blue),var(--ci-lavender));border-radius:14px;}
-.ci-app-shell :is(.aiw-hero h2,.aiw-welcome h2,.aiw-empty h2) {font-size:24px!important;}
-.ci-app-shell :is(.aiw-bubble,.aiw-message.assistant,.message-bubble.received) {background:var(--ci-surface-2);color:var(--ci-text);border-color:var(--ci-border);}
-.ci-app-shell :is(.aiw-message.user,.aiw-bubble.user,.message-bubble.sent) {background:var(--ci-soft-blue);color:var(--ci-text);}
-.ci-app-shell :is(.aiw-muted,.aiw-message-time,.conversation-muted,.message-date,.chat-time) {color:var(--ci-muted);}
-.ci-app-shell :is(.model-prediction,.model-prediction-card) {background:var(--ci-surface);border-color:var(--ci-border);border-radius:15px;box-shadow:none;}
-.ci-app-shell :is(.health-entry-intro,.measurement-intro,.analysis-header) {margin-bottom:18px;}
-.ci-app-shell :is(.studio-health-form,.measurement-studio,.health-analytics,.saved-care-plan,.care-week-gallery) h2 {font-size:22px;}
-.ci-app-shell :is(.studio-health-field,.health-entry-step,.saved-care-day,.appointment-row,.prescription-card,.coord-summary-card) {border-color:var(--ci-border);background:var(--ci-surface);border-radius:12px;color:var(--ci-text);}
-.ci-app-shell .measurement-tooltip {background:var(--ci-surface);color:var(--ci-text);border:1px solid var(--ci-border);box-shadow:var(--ci-shadow);}
-.ci-app-shell .measurement-caption,.ci-app-shell .measurement-legend {font-size:12px;color:var(--ci-muted);}
-.ci-app-shell :is(.notification-inbox,.notification-popover,.notification-dropdown) {background:var(--ci-surface);border-color:var(--ci-border);color:var(--ci-text);border-radius:14px;}
-.ci-app-shell :is(.care-team-grid,.admin-dashboard-grid,.dashboard-split) {gap:18px;}
-.ci-app-shell :is(.admin-main,.doctor-main,.studio-main-shell) :is(.care-scene.small,.compact.care-scene) {display:none;}
-:root[data-doctis-theme="dark"] .ci-auth .ci-auth-brand {background:linear-gradient(145deg,#164653,#203b59);}
-:root[data-doctis-theme="dark"] .ci-auth-brand :is(.ci-auth-logo,.ci-auth-logo small,.ci-auth-copy h2,.ci-auth-copy .ci-eyebrow,.ci-auth-copy p,footer) {color:#d5edf3;}
-:root[data-doctis-theme="dark"] .ci-auth-copy h2 em {color:#76e2d4;}
-:root[data-doctis-theme="dark"] .ci-app-shell :is(.studio-logout,.admin-logout,.doctor-logout) {color:#fda4af;}
-:root[data-doctis-theme="dark"] .ci-app-shell :is(.doctor-sidebar,.admin-sidebar,.studio-sidebar) {background:#111a2b;}
-@media(min-width:901px) {
-  .ci-app-shell[data-sidebar-collapsed="true"] :is(.studio-sidebar,.doctor-sidebar,.admin-sidebar) {width:72px!important;min-width:72px!important;padding-inline:10px;}
-  .ci-app-shell[data-sidebar-collapsed="true"] :is(.studio-main-shell,.doctor-main,.admin-main) {margin-left:72px!important;width:calc(100% - 72px)!important;}
-  .ci-app-shell[data-sidebar-collapsed="true"] :is(.studio-brand,.doctor-logo,.admin-brand) {margin-inline:0;justify-content:center;}
-}
-@media(max-width:1150px) {.ci-app-shell .ci-topbar>a,.ci-app-shell .ci-topbar .doctor-profile>div:last-child,.ci-app-shell .ci-topbar .admin-topbar-user>div:last-child {display:none;}.ci-app-shell .ci-topbar h1 {font-size:21px!important;}}
-@media(max-width:900px) {
-  .ci-app-shell :is(.studio-sidebar,.doctor-sidebar,.admin-sidebar) {transform:translateX(-100%);width:240px!important;min-width:240px!important;box-shadow:10px 0 60px #071c3620;}
-  .ci-app-shell.role-menu-open :is(.doctor-sidebar,.admin-sidebar),.ci-app-shell .studio-sidebar.is-open {transform:none;}
-  .ci-app-shell :is(.studio-main-shell,.doctor-main,.admin-main) {margin-left:0!important;width:100%!important;}
-  .ci-app-shell .ci-topbar:is(.studio-topbar,.role-topbar,.admin-topbar) {padding:10px 18px;height:66px;min-height:66px;}
-  .ci-app-shell .role-menu-toggle {display:inline-grid;place-items:center;min-width:34px;height:36px;margin:0;}
-  .ci-app-shell .ci-topbar>.role-menu-toggle {order:-1;}
-  .ci-app-shell .ci-topbar>div:not(.role-header-tools):not(.studio-topbar-actions) {flex:1;}
-  .ci-app-shell :is(.studio-content,.role-workspace-content) {padding:18px;}
-  .ci-app-shell .ci-topbar .doctor-profile,.ci-app-shell .ci-topbar .admin-topbar-user {display:none;}
-  .ci-auth.doctis-auth-page {width:96%;grid-template-columns:42% 58%;}
-  .ci-auth .ci-auth-brand {padding:24px;}
-  .ci-auth-copy h2 {font-size:26px;}
-  .ci-auth .doctis-auth-form-panel {padding:78px 28px 30px;}
-}
-@media(max-width:640px) {
-  .ci-app-shell .ci-topbar:is(.studio-topbar,.role-topbar,.admin-topbar) {height:auto;min-height:64px;gap:10px;padding:10px 14px;}
-  .ci-app-shell .ci-topbar h1 {font-size:18px!important;line-height:1.35;}
-  .ci-app-shell .ci-topbar .studio-breadcrumb {font-size:12px;}
-  .ci-app-shell :is(.studio-content,.role-workspace-content) {padding:14px;}
-  .ci-app-shell .studio-experience-controls .studio-control-simple {display:none;}
-  .ci-app-shell :is(.role-header-tools,.studio-topbar-actions) {gap:5px;}
-  .ci-app-shell .studio-experience-controls {gap:4px;}
-  .ci-app-shell .ci-topbar .studio-topbar-user {display:none;}
-  .ci-card {padding:16px;}
-  .ci-donut-layout {grid-template-columns:140px minmax(0,1fr);gap:10px;}
-  .ci-auth.doctis-auth-page {width:100%;margin:0;border-radius:0;grid-template-columns:1fr;min-height:100dvh;border:0;}
-  .ci-auth .ci-auth-brand {min-height:250px;height:auto;padding:24px;position:relative;}
-  .ci-auth-copy {margin-top:22px;max-width:62%;}
-  .ci-auth-copy h2 {font-size:22px;margin:8px 0;}
-  .ci-auth-copy>p {font-size:12px;}
-  .ci-auth-photo {position:absolute;right:-10px;bottom:0;min-height:0;height:220px;width:42%;margin:0;}
-  .ci-auth-photo>img {height:230px;width:180px;bottom:0;transform:translateX(-50%);}
-  .ci-photo-orbit {width:190px;height:190px;top:25px;}
-  .ci-photo-label,.ci-auth-brand>footer {display:none;}
-  .ci-auth .doctis-auth-form-panel {padding:78px 24px 30px;}
-  .ci-auth .auth-header h1 {font-size:26px;}
-  .ci-auth-register .doctis-auth-form-panel {padding-inline:20px;}
-  .ci-app-shell .studio-profile-card {padding:16px;grid-template-columns:72px minmax(0,1fr);gap:0 12px;}
-  .ci-app-shell .patient-photo-box {width:68px;height:86px;}
-  .ci-app-shell .profile-page-header h2 {font-size:20px;}
-  .ci-app-shell .profile-page-header p {display:none;}
-  .ci-app-shell .profile-section-nav {flex-wrap:nowrap;overflow-x:auto;}
-  .ci-app-shell .profile-section-nav button {flex-shrink:0;}
-  .ci-app-shell .studio-profile-grid {grid-template-columns:1fr;}
-}
-@media(prefers-reduced-motion:no-preference) {.ci-card {animation:ci-reveal .22s ease-out both;}.ci-button,.ci-app-shell .ci-text-button {transition:background-color .18s,box-shadow .18s,transform .18s;}.ci-button:hover {transform:translateY(-2px);}.ci-button:active {transform:translateY(0);}@keyframes ci-reveal {from {opacity:0;transform:translateY(5px)}to {opacity:1;transform:none}}}
-@media(prefers-reduced-motion:reduce) {:is(.ci-app-shell,.ci-auth) *, :is(.ci-app-shell,.ci-auth) *::before,:is(.ci-app-shell,.ci-auth) *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
+/* ==========================================================================
+   DOCTIS CLINICAL INTELLIGENCE 5.0 — UNIFIED DESIGN SYSTEM & COMPACT SHELL
+   40% Clinical Enterprise · 30% Modern Healthcare · 20% Bento · 10% Glass
+   ========================================================================== */
 
-/* Operations workspace: a dense queue with a persistent detail inspector. */
-.ci-role-routing.premium-routing {display:block;min-height:100dvh;background:var(--ci-bg);color:var(--ci-text);}
-.ci-role-routing .premium-routing-side {position:fixed;inset:0 auto 0 0;width:224px;padding:24px 16px;background:var(--ci-surface);border-right:1px solid var(--ci-border);overflow-y:auto;}
-.ci-role-routing .premium-routing-main {margin-left:224px;min-width:0;}
-.ci-role-routing .premium-routing-brand {font-family:var(--ci-font);font-size:24px;}
-.ci-role-routing .premium-routing-brand small {font-size:12px;letter-spacing:1.3px;}
-.ci-role-routing .premium-routing-side nav {gap:6px;}
-.ci-role-routing .premium-routing-side nav :is(a,button) {font-size:12px;padding:12px 10px;border-radius:9px;color:var(--ci-muted);}
-.ci-role-routing .premium-routing-side nav [aria-current="page"] {background:var(--ci-soft-blue);color:var(--ci-blue-text);}
-.ci-role-routing .premium-routing-top {height:68px;padding:12px 24px;background:var(--ci-surface);border-bottom:1px solid var(--ci-border);font-size:12px;}
-.ci-role-routing .routing-workspace {max-width:1800px;padding:22px 24px;margin:auto;}
-.ci-role-routing .routing-workspace>header {margin-bottom:10px;padding-bottom:0;}
-.ci-role-routing .routing-workspace h1 {font-size:26px;margin:4px 0;}
-.ci-role-routing .routing-workspace>header p {font-size:12px;margin:0;color:var(--ci-muted);}
-.ci-role-routing .premium-note {font-size:12px;}
-.ci-role-routing .premium-help {margin-top:22px;padding:16px;background:var(--ci-soft-blue);border:0;}
-.ci-role-routing .premium-help h3 {font-size:13px;}
-.ci-role-routing .premium-help p {font-size:12px;}
-.ci-role-routing .coord-tabs {margin:14px 0;gap:8px;}
-.ci-role-routing .coord-tabs button {padding:11px 16px;font-size:12px;}
-.ci-role-routing .coord-panel {padding:18px;border-radius:14px;background:var(--ci-surface);border:1px solid var(--ci-border);box-shadow:none;min-width:0;}
-.ci-role-routing .coord-panel h2 {font-size:18px;margin:0 0 14px;}
-.ci-role-routing .coord-panel :is(p,label) {font-size:12px;}
-.ci-role-routing .ci-routing-master-detail {grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr);gap:18px;align-items:start;}
-.ci-role-routing .ci-routing-master-detail>.coord-panel:first-child {padding:18px 0;}
-.ci-role-routing .ci-routing-master-detail>.coord-panel:first-child>:not(.ci-routing-table) {margin-inline:18px;}
-.ci-role-routing .ci-routing-master-detail>.coord-panel:first-child>label {display:inline-flex;vertical-align:top;flex-direction:column;width:calc(50% - 28px);margin-right:0;}
-.ci-role-routing .ci-routing-filters {display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 18px 10px;}
-.ci-role-routing .ci-routing-filters label {display:flex;flex-direction:column;gap:6px;margin:0;min-width:0;}
-.ci-role-routing .premium-stat-grid {gap:16px;}
-.ci-role-routing .premium-stat {padding:16px 18px;min-height:115px;border-radius:14px;gap:6px 10px;}
-.ci-role-routing .premium-stat strong {font-size:28px;}
-.ci-role-routing .premium-stat small {font-size:12px;}
-.ci-role-routing .ci-routing-master-detail>.coord-panel:nth-child(2) {position:sticky;top:82px;}
-.ci-routing-table {max-height:490px;overflow:auto;margin-top:10px;}
-.ci-routing-table table {min-width:530px;}
-.ci-routing-table :is(td,th) {padding:12px;font-size:12px;}
-.ci-routing-table tbody tr[data-selected="true"] {background:var(--ci-soft-blue);}
-.ci-routing-table th {position:sticky;top:0;background:var(--ci-surface-2);z-index:1;}
-.ci-role-routing .routing-actions {gap:8px;}
-.ci-role-routing .routing-actions button {font-size:12px;min-height:38px;padding:9px 12px;}
-.ci-routing-support {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr);gap:18px;margin-top:18px;}
-.ci-role-routing .routing-audit {border-left:2px solid var(--ci-border);padding-left:20px;max-height:380px;overflow:auto;}
-.ci-role-routing .routing-audit li {padding:10px;font-size:12px;border-bottom:1px solid var(--ci-border);}
-.ci-app-shell {--care-soft:var(--ci-surface-2);--care-accent-soft:var(--ci-soft-blue);--care-link:var(--ci-blue-text);}
-.ci-app-shell .ci-topbar.conversation-page-heading {height:68px;min-height:68px;padding:10px 24px;margin:0;background:var(--ci-surface);border-bottom:1px solid var(--ci-border);}
-.ci-doctor-welcome {height:190px;min-height:190px;align-self:start;padding-top:18px;padding-bottom:16px;}
-.ci-doctor-welcome h2 {font-size:21px!important;margin:6px 0;}
-.ci-doctor-welcome h2 {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
-.ci-doctor-welcome p {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5;}
-.ci-doctor-welcome>.ci-button,.ci-doctor-welcome>div>.ci-button {position:absolute;bottom:16px;left:24px;}
-.ci-clinician-top>.ci-month-card {height:auto;min-height:190px;padding:10px 14px;}
-.ci-clinician-top .ci-month-card .ci-card-heading {margin-bottom:4px;}
-.ci-clinician-top .ci-month-days {gap:1px;}
-.ci-clinician-top .ci-month-days>button {height:20px;line-height:20px;padding:0;}
-.ci-clinician-top .ci-month-days>small {font-size:12px;padding:0 0 3px;}
-.ci-clinician-top .ci-month-card .ci-note {line-height:1.4;margin-top:4px;}
-.ci-doctor-assist {padding:12px 18px;}
-.ci-doctor-assist>.ci-ai-emblem {width:64px;height:64px;margin:-4px auto;}
-.ci-app-shell .photo-placeholder :is(strong,span,small) {display:none;}
-.ci-app-shell .photo-placeholder {background:var(--ci-soft-blue);border:0;color:var(--ci-blue-text);border-radius:14px;}
-.ci-app-shell .photo-placeholder>svg {font-size:30px;color:var(--ci-blue-text);}
-.ci-app-shell .patient-photo-box {border-radius:16px;overflow:hidden;border-color:var(--ci-border);box-shadow:none;}
-.ci-app-shell .aiw-welcome-art {background:none;box-shadow:none;border:0;width:auto;height:auto;display:flex;align-items:center;gap:12px;}
-.ci-app-shell .aiw-welcome-art .ci-ai-emblem {width:100px;height:100px;}
-.ci-app-shell .aiw-welcome-art b {position:static;font-size:13px;color:var(--ci-text);background:none;border:0;padding:0;letter-spacing:.08em;}
-.ci-app-shell .aiw-welcome h3 {font-size:26px;margin:10px 0;}
-.ci-app-shell .ci-summary-kpi>small,.ci-app-shell .ci-person-cell small,.ci-app-shell .ci-table-sub,.ci-app-shell .ci-doctor-directory small {font-size:12px;}
-.ci-app-shell .ci-status,.ci-app-shell .ci-chart-legend li {font-size:12px;}
-.ci-app-shell .ci-admin-analytics .premium-help :is(h3,p) {font-size:12px!important;}
-.patient-welcome-page,.workspace-loading {font-family:var(--ci-font);background:var(--ci-bg);color:var(--ci-text);}
-.patient-welcome-page :is(h2,small,p),.workspace-loading :is(h1,p) {font-family:var(--ci-font);color:var(--ci-text);}
-.patient-welcome-page .studio-intro-skip {background:#2563eb;color:white;border-color:transparent;}
-@media(max-width:1200px) {.ci-role-routing .ci-routing-master-detail,.ci-routing-support {grid-template-columns:minmax(0,1fr);}.ci-role-routing .ci-routing-master-detail>.coord-panel:nth-child(2) {position:static;}.ci-routing-table {max-height:380px;}}
-@media(max-width:900px) {
-  .ci-role-routing .premium-routing-side {width:240px;transform:translateX(-100%);z-index:90;}
-  .ci-role-routing[data-menu-open="true"] .premium-routing-side {transform:none;}
-  .ci-role-routing .premium-routing-main {margin-left:0;}
-  .ci-role-routing .premium-routing-menu {display:inline-flex;}
-  .ci-role-routing .routing-workspace {padding:18px;}
-  .ci-role-routing .premium-routing-top {padding:12px 18px;}
+:root {
+  /* Light Mode Palette (Section 6) */
+  --ci-bg: #f1f5f9;
+  --ci-sidebar-bg: #ffffff;
+  --ci-surface: #ffffff;
+  --ci-surface-2: #f8fafc;
+  --ci-elevated: #ffffff;
+  --ci-heading: #0f172a;
+  --ci-text: #334155;
+  --ci-muted: #64748b;
+  --ci-border: #e2e8f0;
+  --ci-border-strong: #cbd5e1;
+
+  /* Brand & Semantic Accents */
+  --ci-primary: #2563eb;
+  --ci-primary-hover: #1d4ed8;
+  --ci-blue: #2563eb;
+  --ci-blue-text: #1d4ed8;
+  --ci-action: #2563eb;
+  --ci-action-hover: #1d4ed8;
+  --ci-teal: #0d9488;
+  --ci-teal-text: #0f766e;
+  --ci-purple: #7c3aed;
+  --ci-purple-text: #6d28d9;
+
+  /* Tints & Semantic States */
+  --ci-soft-blue: #eff6ff;
+  --ci-mint: #ecfdf5;
+  --ci-lavender: #f5f3ff;
+  --ci-success-bg: #dcfce7;
+  --ci-success-text: #15803d;
+  --ci-warning-bg: #fef3c7;
+  --ci-warning-text: #b45309;
+  --ci-danger-bg: #fee2e2;
+  --ci-danger-text: #dc2626;
+  --ci-pending-bg: #f1f5f9;
+  --ci-pending-text: #475569;
+  --ci-chart-grid: #e2e8f0;
+
+  /* Compact Geometry & Motion */
+  --ci-sidebar: 220px;
+  --ci-sidebar-collapsed: 64px;
+  --ci-topbar-h: 58px;
+  --ci-radius: 14px;
+  --ci-radius-sm: 10px;
+  --ci-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03);
+  --ci-shadow-hover: 0 4px 16px rgba(15, 23, 42, 0.07);
+  --ci-shadow-modal: 0 20px 60px rgba(15, 23, 42, 0.22);
+  --ci-font: "Be Vietnam Pro", "Inter", "Segoe UI", sans-serif;
+  --ci-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --ci-normal: 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-@media(max-width:640px) {
-  .ci-role-routing .routing-workspace {padding:14px;}
-  .ci-role-routing .premium-routing-top {padding:10px 14px;gap:8px;}
-  .ci-role-routing .premium-routing-top>span {font-size:12px;}
-  .ci-role-routing .ci-routing-master-detail>.coord-panel:first-child>label {width:calc(100% - 36px);}
-  .ci-role-routing .ci-routing-filters {grid-template-columns:1fr;}
-  .ci-role-routing .coord-tabs {overflow-x:auto;flex-wrap:nowrap;}
-  .ci-role-routing .coord-tabs button {flex-shrink:0;}
+
+:root[data-doctis-theme="dark"],
+.ci-app-shell[data-studio-theme="dark"],
+.patient-welcome-page[data-studio-theme="dark"] {
+  /* Dark Mode Palette (Section 6) */
+  --ci-bg: #0b1120;
+  --ci-sidebar-bg: #111827;
+  --ci-surface: #162032;
+  --ci-surface-2: #1e293b;
+  --ci-elevated: #1e293b;
+  --ci-heading: #f1f5f9;
+  --ci-text: #cbd5e1;
+  --ci-muted: #94a3b8;
+  --ci-border: #334155;
+  --ci-border-strong: #475569;
+
+  --ci-primary: #60a5fa;
+  --ci-primary-hover: #3b82f6;
+  --ci-blue: #60a5fa;
+  --ci-blue-text: #93c5fd;
+  --ci-action: #2563eb;
+  --ci-action-hover: #3b82f6;
+  --ci-teal: #2dd4bf;
+  --ci-teal-text: #5eead4;
+  --ci-purple: #a78bfa;
+  --ci-purple-text: #c4b5fd;
+
+  --ci-soft-blue: rgba(59, 130, 246, 0.16);
+  --ci-mint: rgba(45, 212, 191, 0.14);
+  --ci-lavender: rgba(167, 139, 250, 0.16);
+  --ci-success-bg: rgba(34, 197, 94, 0.16);
+  --ci-success-text: #86efac;
+  --ci-warning-bg: rgba(245, 158, 11, 0.16);
+  --ci-warning-text: #fcd34d;
+  --ci-danger-bg: rgba(239, 68, 68, 0.16);
+  --ci-danger-text: #fca5a5;
+  --ci-pending-bg: rgba(148, 163, 184, 0.14);
+  --ci-pending-text: #cbd5e1;
+  --ci-chart-grid: #1e293b;
+  --ci-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
+  --ci-shadow-hover: 0 6px 20px rgba(0, 0, 0, 0.34);
+  --ci-shadow-modal: 0 24px 70px rgba(0, 0, 0, 0.55);
+}
+
+/* ==========================================================================
+   1. LEGACY TOKEN BRIDGE & TYPOGRAPHY NORMALIZATION
+   ========================================================================== */
+
+.ci-app-shell,
+.ci-app-shell.ci-v5:is(.dashboard-layout.health-studio-layout.doctis-v5, .role-studio, .premium-routing)[data-studio-theme],
+.ci-auth {
+  font-family: var(--ci-font);
+  color: var(--ci-text);
+  background-color: var(--ci-bg);
+  --care-navy: var(--ci-sidebar-bg);
+  --care-ink: var(--ci-heading);
+  --care-muted: var(--ci-muted);
+  --care-paper: var(--ci-surface);
+  --care-canvas: var(--ci-bg);
+  --care-soft: var(--ci-surface-2);
+  --care-accent-soft: var(--ci-soft-blue);
+  --care-line: var(--ci-border);
+  --care-teal: var(--ci-blue);
+  --care-aqua: var(--ci-teal);
+  --care-button: var(--ci-action);
+  --care-on-primary: #ffffff;
+  --care-link: var(--ci-blue-text);
+  --care-sidebar: var(--ci-sidebar-bg);
+  --care-sidebar-ink: var(--ci-text);
+  --care-danger: var(--ci-danger-text);
+  --care-warning: var(--ci-warning-text);
+  --care-heading-font: var(--ci-font);
+  --care-radius: var(--ci-radius);
+  --care-shadow: var(--ci-shadow);
+
+  --studio-navy: var(--ci-sidebar-bg);
+  --studio-ink: var(--ci-heading);
+  --studio-muted: var(--ci-muted);
+  --studio-teal: var(--ci-blue);
+  --studio-aqua: var(--ci-teal);
+  --studio-bg: var(--ci-bg);
+  --studio-paper: var(--ci-surface);
+  --studio-line: var(--ci-border);
+  --studio-shadow: var(--ci-shadow);
+
+  --doc-primary: var(--ci-action);
+  --doc-primary-hover: var(--ci-action-hover);
+  --doc-primary-light: var(--ci-soft-blue);
+  --doc-heading: var(--ci-heading);
+  --doc-title: var(--ci-heading);
+  --doc-ink: var(--ci-heading);
+  --doc-text: var(--ci-text);
+  --doc-subtext: var(--ci-muted);
+  --doc-muted: var(--ci-muted);
+  --doc-bg: var(--ci-bg);
+  --doc-card: var(--ci-surface);
+  --doc-border: var(--ci-border);
+  --doc-line: var(--ci-border);
+  --doc-blue: var(--ci-blue);
+
+  --overview-ink: var(--ci-heading);
+  --overview-muted: var(--ci-muted);
+  --overview-line: var(--ci-border);
+  --rx-ink: var(--ci-heading);
+  --rx-muted: var(--ci-muted);
+  --rx-primary: var(--ci-blue);
+  --rx-bg: var(--ci-bg);
+  --rx-paper: var(--ci-surface);
+  --rx-line: var(--ci-border);
+  --hc-ink: var(--ci-heading);
+  --hc-title: var(--ci-heading);
+  --hc-body: var(--ci-text);
+  --hc-muted: var(--ci-muted);
+  --hc-border: var(--ci-border);
+  --hc-field: var(--ci-surface-2);
+  --hc-focus: var(--ci-blue);
+
+  --premium-bg: var(--ci-bg);
+  --premium-surface: var(--ci-surface);
+  --premium-secondary: var(--ci-surface-2);
+  --premium-ink: var(--ci-heading);
+  --premium-muted: var(--ci-muted);
+  --premium-border: var(--ci-border);
+  --premium-primary: var(--ci-blue);
+  --premium-link: var(--ci-blue-text);
+  --premium-tint: var(--ci-soft-blue);
+  --premium-radius: var(--ci-radius);
+  --premium-shadow: var(--ci-shadow);
+}
+
+:is(.ci-app-shell, .ci-auth, .patient-welcome-page, .workspace-loading) :is(h1, h2, h3, h4, h5, h6, em, b, a, p, span, strong, small, label, input, button, select, textarea, table, th, td) {
+  font-family: var(--ci-font) !important;
+}
+
+.dashboard-layout.health-studio-layout[data-studio-theme] :is(.studio-topbar h1, .overview-intro h2, .overview-intro h2 > span, .overview-panel-heading h2, .overview-care-plan h3, .profile-page-header h2, .health-entry-intro .studio-form-title, .health-entry-intro .studio-form-title em) {
+  font-family: var(--ci-font) !important;
+  font-style: normal;
+}
+
+:is(.ci-app-shell, .ci-auth) :is(h1, h2, h3, h4) {
+  color: var(--ci-heading);
+  font-style: normal;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+.ci-tabular,
+.ci-summary-kpi strong,
+.ci-health-kpi strong,
+.premium-stat strong,
+.ci-app-shell table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.ci-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:is(.ci-app-shell, .ci-auth, .patient-welcome-page) :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--ci-primary);
+  outline-offset: 2px;
+}
+
+.ci-skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 2000;
+  background: var(--ci-action);
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: var(--ci-radius-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+.ci-skip-link:focus {
+  top: 12px;
+}
+
+/* ==========================================================================
+   2. GLOBAL CONTROLS, INPUTS, BUTTONS, TABLES & MODALS
+   ========================================================================== */
+
+.ci-app-shell :is(button, a, input, textarea, select) {
+  font-size: 13.5px;
+}
+
+.ci-app-shell button {
+  cursor: pointer;
+}
+.ci-app-shell button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.ci-app-shell :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select),
+.ci-auth :is(input, select, textarea) {
+  border: 1px solid var(--ci-border) !important;
+  border-radius: var(--ci-radius-sm);
+  background-color: var(--ci-surface-2) !important;
+  color: var(--ci-heading) !important;
+  -webkit-text-fill-color: var(--ci-heading);
+  box-shadow: none;
+  min-height: 38px;
+  padding: 7px 11px;
+  font: inherit;
+  transition: border-color var(--ci-fast), background-color var(--ci-fast), box-shadow var(--ci-fast);
+}
+
+.ci-app-shell :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select):focus,
+.ci-auth :is(input, select, textarea):focus {
+  background-color: var(--ci-surface) !important;
+  border-color: var(--ci-primary) !important;
+  box-shadow: 0 0 0 3px var(--ci-soft-blue);
+}
+
+:root[data-doctis-theme="dark"] .ci-app-shell :is(input, select, textarea) {
+  color-scheme: dark;
+}
+
+.ci-app-shell input::placeholder,
+.ci-app-shell textarea::placeholder,
+.ci-auth input::placeholder {
+  color: var(--ci-muted);
+  -webkit-text-fill-color: var(--ci-muted);
+  opacity: 0.85;
+}
+
+.ci-app-shell textarea {
+  padding: 9px 11px;
+  resize: vertical;
+}
+
+.ci-button,
+.ci-app-shell :is(.doc-btn-primary, .coord-primary, .studio-save-action, .profile-save-btn, .save-btn, .view-btn, .care-persistence-button, .action-primary, .role-action.primary, .create-appointment-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 37px;
+  padding: 7px 14px;
+  border: 1px solid var(--ci-action);
+  border-radius: var(--ci-radius-sm);
+  background: var(--ci-action) !important;
+  color: #ffffff !important;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color var(--ci-fast), border-color var(--ci-fast), transform var(--ci-fast);
+}
+
+.ci-button:hover:not(:disabled),
+.ci-app-shell :is(.doc-btn-primary, .coord-primary, .studio-save-action, .profile-save-btn, .save-btn, .view-btn, .care-persistence-button, .action-primary, .role-action.primary, .create-appointment-btn):hover:not(:disabled) {
+  background: var(--ci-action-hover) !important;
+  border-color: var(--ci-action-hover);
+}
+
+.ci-button.secondary,
+.ci-app-shell :is(.coord-secondary, .soft-btn, .panel-link, .workspace-action, .doctor-edit-mini, .profile-address-discard) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 7px 12px;
+  background: var(--ci-surface-2) !important;
+  color: var(--ci-heading) !important;
+  border: 1px solid var(--ci-border) !important;
+  border-radius: var(--ci-radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none !important;
+  box-shadow: none;
+}
+
+.ci-button.secondary:hover:not(:disabled),
+.ci-app-shell :is(.coord-secondary, .soft-btn, .panel-link, .workspace-action, .doctor-edit-mini, .profile-address-discard):hover:not(:disabled) {
+  background: var(--ci-soft-blue) !important;
+  color: var(--ci-blue-text) !important;
+  border-color: var(--ci-border-strong) !important;
+}
+
+.ci-button.danger,
+.ci-app-shell :is(.coord-danger, .action-danger, .role-action.danger) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 7px 12px;
+  background: var(--ci-danger-bg) !important;
+  color: var(--ci-danger-text) !important;
+  border: 1px solid color-mix(in srgb, var(--ci-danger-text) 28%, transparent) !important;
+  border-radius: var(--ci-radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+}
+.ci-button.danger {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border-color: #dc2626 !important;
+}
+
+.ci-text-button,
+.ci-app-shell .premium-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--ci-blue-text);
+  font-size: 12.5px !important;
+  font-weight: 600;
+  min-height: 28px;
+  padding: 2px 0;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+.ci-text-button:hover,
+.ci-app-shell .premium-text-link:hover {
+  text-decoration: underline !important;
+}
+
+.ci-app-shell table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--ci-surface);
+  font-size: 13px;
+}
+
+.ci-app-shell table :is(th, td) {
+  padding: 9px 12px;
+  height: 44px;
+  border-bottom: 1px solid var(--ci-border);
+  color: var(--ci-text);
+  text-align: left;
+  line-height: 1.45;
+  vertical-align: middle;
+}
+
+.ci-app-shell table th {
+  height: 38px;
+  padding: 8px 12px;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--ci-muted);
+  background: var(--ci-surface-2);
+  white-space: nowrap;
+}
+
+.ci-app-shell table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ci-app-shell table tbody tr:hover {
+  background: color-mix(in srgb, var(--ci-soft-blue) 45%, transparent);
+}
+
+.ci-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ci-eyebrow,
+.ci-app-shell .premium-eyebrow,
+.ci-app-shell .patient-function-kicker {
+  display: block;
+  color: var(--ci-blue-text);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.ci-card,
+.ci-app-shell :is(.admin-panel, .patient-table, .coord-panel, .studio-profile-card, .health-analytics, .measurement-panel, .prescription-panel, .appointment-month, .appointment-agenda, .care-team-panel, .workspace-intro, .patient-profile-card, .insight-panel, .premium-panel) {
+  background: var(--ci-surface);
+  border: 1px solid var(--ci-border);
+  border-radius: var(--ci-radius);
+  box-shadow: var(--ci-shadow);
+  color: var(--ci-text);
+  min-width: 0;
+}
+
+.ci-card {
+  padding: 14px 16px;
+}
+
+.ci-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 10px;
+}
+
+.ci-card-heading h2 {
+  font-size: 15.5px !important;
+  font-weight: 650;
+  color: var(--ci-heading);
+  margin: 0;
+  line-height: 1.35;
+}
+
+.ci-card-heading .ci-eyebrow {
+  margin-bottom: 2px;
+}
+
+.ci-note {
+  font-size: 12px !important;
+  line-height: 1.55;
+  color: var(--ci-muted);
+  margin: 6px 0 0;
+}
+
+.ci-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 96px;
+  padding: 14px;
+  text-align: center;
+  color: var(--ci-muted);
+}
+
+.ci-empty > span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--ci-soft-blue);
+  color: var(--ci-blue);
+  font-size: 17px;
+}
+
+.ci-empty strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ci-heading);
+}
+
+.ci-empty p {
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 0;
+  max-width: 300px;
+}
+
+.ci-empty-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: var(--ci-radius-sm);
+  background: var(--ci-surface-2);
+  border: 1px solid var(--ci-border);
+}
+
+.ci-empty-inline > span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--ci-soft-blue);
+  color: var(--ci-blue);
+  font-size: 15px;
+}
+
+.ci-empty-inline strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ci-heading);
+}
+
+.ci-empty-inline p {
+  margin: 2px 0 0 !important;
+  font-size: 12px;
+  color: var(--ci-muted);
+  line-height: 1.45 !important;
+}
+
+/* Status Badges */
+.ci-status,
+.ci-app-shell .status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid var(--ci-border);
+  border-radius: 6px;
+  background: var(--ci-pending-bg);
+  color: var(--ci-pending-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.ci-status-assigned,
+.ci-app-shell .status-pill.assigned {
+  background: var(--ci-mint);
+  color: var(--ci-teal-text);
+  border-color: color-mix(in srgb, var(--ci-teal) 25%, transparent);
+}
+
+.ci-status-awaiting_hospital,
+.ci-status-awaiting_doctor,
+.ci-status-queued {
+  background: var(--ci-soft-blue);
+  color: var(--ci-blue-text);
+  border-color: color-mix(in srgb, var(--ci-blue) 25%, transparent);
+}
+
+.ci-status-waiting_capacity,
+.ci-status-change_requested,
+.ci-app-shell .status-pill.waiting {
+  background: var(--ci-warning-bg);
+  color: var(--ci-warning-text);
+  border-color: color-mix(in srgb, var(--ci-warning-text) 25%, transparent);
+}
+
+.ci-status-urgent_review,
+.ci-status-exception,
+.ci-status-declined {
+  background: var(--ci-danger-bg);
+  color: var(--ci-danger-text);
+  border-color: color-mix(in srgb, var(--ci-danger-text) 25%, transparent);
+}
+
+.ci-app-shell :is(.modal, .modal-content, .drawer, .doctor-drawer, .admin-modal, .doctor-editor-modal, .cancel-appointment-dialog, .appointment-cancel-dialog, .notification-panel, .aiw-dialog, .chat-image-viewer, .admin-patient-modal, .admin-doctor-editor, .admin-reason-dialog) {
+  background: var(--ci-surface);
+  color: var(--ci-text);
+  border: 1px solid var(--ci-border);
+  border-radius: 16px;
+  box-shadow: var(--ci-shadow-modal);
+}
+
+/* ==========================================================================
+   3. COMPACT APPSHELL, SIDEBAR (ALL ROLES) & TOPBAR
+   ========================================================================== */
+
+.ci-app-shell:is(.dashboard-layout, .doctor-layout, .admin-page),
+.ci-app-shell.premium-routing {
+  display: block !important;
+  min-height: 100dvh;
+  background: var(--ci-bg) !important;
+  color: var(--ci-text) !important;
+}
+
+.ci-app-shell.doctor-layout::after,
+.ci-app-shell .doctor-sidebar::before,
+.ci-app-shell .admin-brand-mark::after {
+  display: none !important;
+}
+
+/* Unified Sidebar across Patient, Doctor, Admin & Routing */
+.ci-app-shell :is(.studio-sidebar, .doctor-sidebar, .admin-sidebar, .premium-routing-side) {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--ci-sidebar) !important;
+  min-width: var(--ci-sidebar) !important;
+  height: 100dvh;
+  padding: 14px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  background: var(--ci-sidebar-bg) !important;
+  border-right: 1px solid var(--ci-border) !important;
+  box-shadow: none !important;
+  color: var(--ci-text) !important;
+  z-index: 40;
+}
+
+/* Brand Header inside Sidebar */
+.ci-app-shell :is(.studio-brand, .doctor-logo, .admin-brand, .premium-routing-brand) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 2px 6px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--ci-border);
+  background: transparent;
+  color: var(--ci-heading);
+  text-decoration: none;
+  text-align: left;
+  transform: none !important;
+}
+
+.ci-app-shell :is(.studio-brand strong, .doctor-logo h2, .admin-brand strong) {
+  display: block;
+  color: var(--ci-heading) !important;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.ci-app-shell .premium-routing-brand {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.ci-app-shell :is(.studio-brand small, .doctor-logo span, .admin-brand span, .premium-routing-brand small) {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ci-muted) !important;
+  text-transform: uppercase;
+}
+
+.ci-app-shell :is(.studio-brand-mark, .admin-brand-mark, .doctor-logo > svg, .premium-routing-brand > svg) {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  padding: 8px;
+  background: var(--ci-soft-blue) !important;
+  color: var(--ci-blue) !important;
+  border-radius: 10px;
+  font-size: 18px;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* Sidebar Captions & Scrollable Nav Region (Prevents clipping!) */
+.ci-app-shell :is(.studio-sidebar-caption, .admin-sidebar-label),
+.ci-app-shell .premium-routing-side > .premium-eyebrow {
+  flex-shrink: 0;
+  margin: 0 6px 6px;
+  padding: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ci-muted);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.ci-app-shell :is(.studio-nav, .admin-menu),
+.ci-app-shell .doctor-sidebar > div:first-child,
+.ci-app-shell .premium-routing-side nav {
+  flex: 1 1 auto;
+  align-content: start;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  padding-right: 2px;
+}
+
+.ci-app-shell .studio-nav-group {
+  margin-bottom: 8px;
+}
+
+.ci-app-shell .studio-nav-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 24px;
+  padding: 3px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ci-muted);
+}
+
+/* Sidebar Navigation Items — Crisp Hover & Active States (Fixes Admin color bug!) */
+.ci-app-shell :is(.studio-nav-item, .doctor-menu, .admin-menu-item),
+.ci-app-shell .premium-routing-side nav :is(a, button) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 10px;
+  margin: 2px 0;
+  border: 1px solid transparent !important;
+  border-radius: 9px;
+  background: transparent !important;
+  color: var(--ci-text) !important;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: background-color var(--ci-fast), color var(--ci-fast), border-color var(--ci-fast);
+}
+
+.ci-app-shell .admin-menu-item {
+  min-height: 46px;
+  padding: 7px 10px;
+}
+
+.ci-app-shell :is(.studio-nav-item, .doctor-menu, .admin-menu-item):hover:not(.is-active):not(.active),
+.ci-app-shell .premium-routing-side nav :is(a, button):hover:not([aria-current="page"]) {
+  background: var(--ci-surface-2) !important;
+  color: var(--ci-heading) !important;
+  border-color: var(--ci-border) !important;
+  transform: none !important;
+}
+
+.ci-app-shell :is(.studio-nav-item.is-active, .doctor-menu.active, .admin-menu-item.is-active),
+.ci-app-shell .premium-routing-side nav [aria-current="page"] {
+  background: var(--ci-soft-blue) !important;
+  color: var(--ci-blue-text) !important;
+  border-color: color-mix(in srgb, var(--ci-blue) 22%, transparent) !important;
+  font-weight: 650;
+  box-shadow: none !important;
+}
+
+.ci-app-shell :is(.studio-nav-icon, .admin-menu-icon, .doctor-menu > svg),
+.ci-app-shell .premium-routing-side nav :is(a, button) > svg {
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px !important;
+  display: grid;
+  place-items: center;
+  color: var(--ci-muted) !important;
+  background: transparent !important;
+  border-radius: 0;
+  font-size: 16px;
+  transform: none !important;
+}
+
+.ci-app-shell :is(.studio-nav-item, .doctor-menu, .admin-menu-item):hover :is(.studio-nav-icon, .admin-menu-icon, .doctor-menu > svg),
+.ci-app-shell .premium-routing-side nav :is(a, button):hover > svg {
+  color: var(--ci-heading) !important;
+  transform: none !important;
+}
+
+.ci-app-shell :is(.studio-nav-item.is-active, .doctor-menu.active, .admin-menu-item.is-active) :is(.studio-nav-icon, .admin-menu-icon, .doctor-menu > svg),
+.ci-app-shell .premium-routing-side nav [aria-current="page"] > svg {
+  color: var(--ci-blue) !important;
+  background: transparent !important;
+}
+
+/* Admin 2-line copy & badge inside sidebar */
+.ci-app-shell .admin-menu-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.ci-app-shell .admin-menu-copy strong {
+  display: block;
+  color: inherit !important;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ci-app-shell .admin-menu-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.ci-app-shell .admin-menu-copy small,
+.ci-app-shell .admin-menu-item.is-active .admin-menu-copy small {
+  display: block;
+  margin: 0;
+  color: var(--ci-muted) !important;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ci-app-shell .admin-menu-item.is-active .admin-menu-copy small {
+  color: var(--ci-blue-text) !important;
+  opacity: 0.85;
+}
+
+.ci-app-shell :is(.admin-menu-badge, .menu-badge) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  margin-left: auto;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff !important;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ci-app-shell :is(.studio-nav-indicator, .role-nav-light) {
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 4px;
+  background: var(--ci-blue) !important;
+  box-shadow: none !important;
+}
+
+/* Sidebar Footer & Logout */
+.ci-app-shell :is(.studio-sidebar-bottom, .admin-sidebar-footer, .premium-routing-side footer) {
+  flex-shrink: 0;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--ci-border);
+  display: grid;
+  gap: 6px;
+}
+
+.ci-app-shell :is(.admin-security-card, .studio-user-card, .premium-routing-user) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--ci-surface-2) !important;
+  border: 1px solid var(--ci-border) !important;
+  color: var(--ci-text) !important;
+  box-shadow: none !important;
+}
+
+.ci-app-shell .premium-routing-user {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.ci-app-shell :is(.admin-security-card strong, .studio-user-copy strong, .premium-routing-user strong) {
+  display: block;
+  color: var(--ci-heading) !important;
+  font-size: 12.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ci-app-shell :is(.admin-security-card span, .studio-user-copy small, .premium-routing-user span) {
+  display: block;
+  color: var(--ci-muted) !important;
+  font-size: 11px;
+}
+
+.ci-app-shell :is(.studio-logout, .admin-logout, .doctor-menu.logout, .ci-routing-logout) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  width: 100%;
+  min-height: 34px !important;
+  padding: 6px 10px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 8px;
+  background: transparent !important;
+  color: var(--ci-danger-text) !important;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ci-app-shell :is(.studio-logout, .admin-logout, .doctor-menu.logout, .ci-routing-logout):hover {
+  background: var(--ci-danger-bg) !important;
+}
+
+.ci-app-shell .doctor-menu.logout > svg {
+  color: var(--ci-danger-text) !important;
+}
+
+/* Main Workspace Shell & Sticky Compact Topbar (58px) */
+.ci-app-shell :is(.studio-main-shell, .doctor-main, .admin-main, .premium-routing-main) {
+  margin-left: var(--ci-sidebar) !important;
+  width: calc(100% - var(--ci-sidebar)) !important;
+  min-width: 0;
+  min-height: 100dvh;
+  padding: 0 !important;
+  background: var(--ci-bg) !important;
+}
+
+.ci-app-shell .ci-topbar:is(.studio-topbar, .admin-topbar, .role-topbar, .conversation-page-heading, .premium-routing-top) {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--ci-topbar-h);
+  min-height: var(--ci-topbar-h);
+  padding: 8px 20px;
+  margin: 0 !important;
+  background: var(--ci-surface) !important;
+  border: 0;
+  border-bottom: 1px solid var(--ci-border) !important;
+  box-shadow: none !important;
+}
+
+.ci-app-shell .ci-topbar h1 {
+  font-size: 19px !important;
+  font-weight: 700 !important;
+  color: var(--ci-heading) !important;
+  line-height: 1.25;
+  margin: 1px 0 0 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ci-app-shell .ci-topbar :is(.studio-topbar-title > div > p, .admin-topbar p, .role-topbar > div > p, .conversation-page-heading > div > p, .eyebrow, .admin-eyebrow, .conversation-page-kicker, .studio-today, .role-heart-slot, .patient-header-heart) {
+  display: none !important;
+}
+
+.ci-app-shell .ci-topbar .studio-breadcrumb,
+.ci-routing-breadcrumb {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ci-muted);
+  text-transform: uppercase;
+}
+
+.ci-app-shell .ci-topbar > a {
+  order: 2;
+  min-height: 32px !important;
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+.ci-app-shell :is(.studio-topbar-actions, .role-header-tools, .ci-routing-top-tools) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ci-app-shell :is(.studio-control-simple, .studio-control-sidebar) span {
+  display: none;
+}
+
+.ci-app-shell .studio-experience-controls button,
+.ci-app-shell .ci-collapse-btn {
+  display: inline-grid;
+  place-items: center;
+  min-height: 34px;
+  min-width: 34px;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--ci-border);
+  background: var(--ci-surface-2);
+  color: var(--ci-muted);
+}
+
+.ci-app-shell .studio-experience-controls button:hover,
+.ci-app-shell .ci-collapse-btn:hover {
+  color: var(--ci-heading);
+  background: var(--ci-soft-blue);
+  border-color: var(--ci-border-strong);
+  transform: none;
+}
+
+.ci-app-shell .studio-experience-controls button[aria-pressed="true"],
+.ci-app-shell .ci-collapse-btn[aria-pressed="true"] {
+  color: var(--ci-blue-text);
+  background: var(--ci-soft-blue);
+  border-color: color-mix(in srgb, var(--ci-blue) 35%, transparent);
+}
+
+.ci-app-shell :is(.doctor-profile, .admin-topbar-user, .conversation-account) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 0 8px;
+  border: 0;
+  border-left: 1px solid var(--ci-border);
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none;
+  min-width: 0;
+}
+
+.ci-app-shell :is(.doctor-profile h4, .admin-topbar-user strong, .conversation-account h4) {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ci-heading);
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ci-app-shell :is(.doctor-profile span, .admin-topbar-user span, .conversation-account span) {
+  display: block;
+  font-size: 11px;
+  color: var(--ci-muted);
+}
+
+.ci-app-shell :is(.doctor-avatar, .admin-avatar, .studio-user-avatar) {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 9px;
+  background: var(--ci-soft-blue) !important;
+  color: var(--ci-blue-text) !important;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+/* Main Content Area — Explicit width:100% prevents flex column shrink-wrap! */
+.ci-app-shell :is(.studio-content, .role-workspace-content),
+.ci-role-routing .routing-workspace {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1680px;
+  margin-inline: auto;
+  padding: 14px 20px 20px;
+  min-width: 0;
+  background: transparent;
+}
+
+.ci-app-shell .studio-content > *,
+.ci-app-shell .role-workspace-content > * {
+  min-width: 0;
+}
+
+/* Desktop Collapsed Sidebar (64px) — Works identically across ALL 4 roles! */
+@media (min-width: 901px) {
+  .ci-app-shell[data-sidebar-collapsed="true"] :is(.studio-sidebar, .doctor-sidebar, .admin-sidebar, .premium-routing-side) {
+    width: var(--ci-sidebar-collapsed) !important;
+    min-width: var(--ci-sidebar-collapsed) !important;
+    padding-inline: 8px;
+  }
+
+  .ci-app-shell[data-sidebar-collapsed="true"] :is(.studio-main-shell, .doctor-main, .admin-main, .premium-routing-main) {
+    margin-left: var(--ci-sidebar-collapsed) !important;
+    width: calc(100% - var(--ci-sidebar-collapsed)) !important;
+  }
+
+  .ci-app-shell[data-sidebar-collapsed="true"] :is(.studio-brand, .doctor-logo, .admin-brand, .premium-routing-brand) {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .ci-app-shell[data-sidebar-collapsed="true"] :is(.studio-sidebar-caption, .studio-nav-heading, .admin-sidebar-label, .admin-security-card, .studio-user-card > svg, .premium-routing-side > .premium-eyebrow, .premium-routing-side > .premium-help, .premium-routing-user) {
+    display: none !important;
+  }
+
+  .ci-app-shell[data-sidebar-collapsed="true"] :is(.studio-brand > span:last-child, .studio-nav-item > span:last-of-type, .studio-user-copy, .studio-logout > span, .doctor-logo > div, .doctor-menu .role-menu-label, .admin-brand > div:last-child, .admin-menu-copy, .premium-routing-brand > span, .premium-routing-side nav :is(a, button) > span, .ci-routing-logout > span) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .ci-app-shell[data-sidebar-collapsed="true"] :is(.studio-nav-item, .doctor-menu, .admin-menu-item, .studio-user-card, .studio-logout, .admin-logout, .ci-routing-logout),
+  .ci-app-shell[data-sidebar-collapsed="true"] .premium-routing-side nav :is(a, button) {
+    justify-content: center;
+    padding-inline: 0 !important;
+    min-height: 40px;
+  }
+
+  .ci-app-shell[data-sidebar-collapsed="true"] .menu-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 10px;
+  }
+}
+
+/* ==========================================================================
+   4. CLINICAL CINEMATIC WELCOME SCREEN (SECTION 7 — HIGH CONTRAST LIGHT/DARK)
+   ========================================================================== */
+
+.patient-welcome-page.ci-welcome-v5 {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 100dvh;
+  padding: 24px 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.12), transparent 48%),
+    radial-gradient(circle at 80% 78%, rgba(13, 148, 136, 0.12), transparent 50%),
+    linear-gradient(145deg, #e2e8f0 0%, #f1f5f9 52%, #e6f4f1 100%);
+  color: #0f172a;
+  color-scheme: light;
+}
+
+.patient-welcome-page.ci-welcome-v5[data-studio-theme="dark"],
+:root[data-doctis-theme="dark"] .patient-welcome-page.ci-welcome-v5 {
+  background:
+    radial-gradient(circle at 22% 18%, rgba(37, 99, 235, 0.24), transparent 50%),
+    radial-gradient(circle at 78% 80%, rgba(13, 148, 136, 0.2), transparent 52%),
+    linear-gradient(155deg, #070d19 0%, #0b1120 55%, #0f1c2e 100%);
+  color: #f1f5f9;
+  color-scheme: dark;
+}
+
+.ci-welcome-grid-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, rgba(37, 99, 235, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%);
+  pointer-events: none;
+}
+
+.patient-welcome-page.ci-welcome-v5 .ci-welcome-glow {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: min(68vw, 540px);
+  height: min(68vw, 540px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.16), rgba(13, 148, 136, 0.08) 45%, transparent 70%);
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.patient-welcome-page.ci-welcome-v5 .ci-welcome-card {
+  position: relative;
+  z-index: 2;
+  grid-row: auto;
+  width: min(520px, 100%);
+  padding: 28px 32px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.1), 0 2px 8px rgba(15, 23, 42, 0.04);
+  backdrop-filter: blur(14px);
+  text-align: center;
+  opacity: 1 !important;
+}
+
+.patient-welcome-page.ci-welcome-v5[data-studio-theme="dark"] .ci-welcome-card,
+:root[data-doctis-theme="dark"] .patient-welcome-page.ci-welcome-v5 .ci-welcome-card {
+  background: rgba(22, 32, 50, 0.92);
+  border-color: #334155;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+}
+
+.ci-welcome-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--ci-border);
+}
+
+.patient-welcome-page.ci-welcome-v5 .studio-intro-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #0f172a !important;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-align: left;
+}
+
+.patient-welcome-page.ci-welcome-v5[data-studio-theme="dark"] .studio-intro-brand,
+:root[data-doctis-theme="dark"] .patient-welcome-page.ci-welcome-v5 .studio-intro-brand {
+  color: #f1f5f9 !important;
+}
+
+.patient-welcome-page.ci-welcome-v5 .studio-intro-brand small {
+  display: block;
+  margin-top: 1px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #475569 !important;
+}
+
+.patient-welcome-page.ci-welcome-v5[data-studio-theme="dark"] .studio-intro-brand small,
+:root[data-doctis-theme="dark"] .patient-welcome-page.ci-welcome-v5 .studio-intro-brand small {
+  color: #94a3b8 !important;
+}
+
+.ci-welcome-logo-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #2563eb, #0d9488);
+  color: #ffffff !important;
+  font-size: 18px;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+}
+.ci-welcome-logo-mark svg {
+  color: #ffffff !important;
+}
+
+.ci-welcome-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8 !important;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.patient-welcome-page.ci-welcome-v5[data-studio-theme="dark"] .ci-welcome-badge,
+:root[data-doctis-theme="dark"] .patient-welcome-page.ci-welcome-v5 .ci-welcome-badge {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(96, 165, 250, 0.35);
+  color: #93c5fd !important;
+}
+
+.ci-welcome-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 156px;
+  height: 156px;
+  margin: 18px auto 8px;
+}
+
+.ci-welcome-orbit {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.ci-welcome-orbit-outer {
+  inset: 0;
+  border: 1px dashed rgba(37, 99, 235, 0.32);
+}
+
+.ci-welcome-orbit-inner {
+  inset: 16px;
+  border: 1px solid rgba(13, 148, 136, 0.26);
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.08), transparent 72%);
+}
+
+.patient-welcome-page.ci-welcome-v5 .studio-intro-heart {
+  position: relative;
+  z-index: 1;
+  width: 124px;
+  height: 124px;
+  margin: 0;
+}
+
+.ci-welcome-ecg {
+  display: block;
+  width: min(300px, 86%);
+  height: 30px;
+  margin: 2px auto 8px;
+}
+
+.ci-welcome-ecg-track {
+  stroke: rgba(37, 99, 235, 0.18);
+}
+
+.ci-welcome-ecg-pulse {
+  stroke: #0d9488;
+  stroke-dasharray: 420;
+  stroke-dashoffset: 0;
+}
+
+.patient-welcome-page.ci-welcome-v5[data-studio-theme="dark"] .ci-welcome-ecg-track {
+  stroke: rgba(96, 165, 250, 0.2);
+}
+.patient-welcome-page.ci-welcome-v5[data-studio-theme="dark"] .ci-welcome-ecg-pulse {
+  stroke: #2dd4bf;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .patient-welcome-page.ci-welcome-v5:not([data-studio-simple="true"]) .ci-welcome-ecg-pulse {
+    animation: ci-ecg-sweep 2.4s ease-out 1 both;
+  }
+}
+
+@keyframes ci-ecg-sweep {
+  from { stroke-dashoffset: 420; }
+  to { stroke-dashoffset: 0; }
+}
+
+.patient-welcome-page.ci-welcome-v5 .ci-welcome-kicker {
+  margin: 4px 0 6px !important;
+  color: #1d4ed8 !important;
+  font-size: 11.5px !important;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.patient-welcome-page.ci-welcome-v5[data-studio-theme="dark"] .ci-welcome-kicker,
+:root[data-doctis-theme="dark"] .patient-welcome-page.ci-welcome-v5 .ci-welcome-kicker {
+  color: #60a5fa !important;
+}
+
+.patient-welcome-page.ci-welcome-v5 .ci-welcome-card h2 {
+  margin: 0 !important;
+  color: #0f172a !important;
+  font-size: clamp(24px, 3vw, 32px) !important;
+  font-weight: 750 !important;
+  line-height: 1.28 !important;
+  letter-spacing: -0.025em;
+}
+
+.patient-welcome-page.ci-welcome-v5 .ci-welcome-card h2 span {
+  display: inline;
+  color: #2563eb !important;
+}
+
+.patient-welcome-page.ci-welcome-v5[data-studio-theme="dark"] .ci-welcome-card h2,
+:root[data-doctis-theme="dark"] .patient-welcome-page.ci-welcome-v5 .ci-welcome-card h2 {
+  color: #f1f5f9 !important;
+}
+
+.patient-welcome-page.ci-welcome-v5[data-studio-theme="dark"] .ci-welcome-card h2 span,
+:root[data-doctis-theme="dark"] .patient-welcome-page.ci-welcome-v5 .ci-welcome-card h2 span {
+  color: #60a5fa !important;
+}
+
+.patient-welcome-page.ci-welcome-v5 .ci-welcome-subtitle {
+  display: block;
+  max-width: 410px;
+  margin: 10px auto 0 !important;
+  color: #475569 !important;
+  font-size: 13.5px !important;
+  line-height: 1.6 !important;
+}
+
+.patient-welcome-page.ci-welcome-v5[data-studio-theme="dark"] .ci-welcome-subtitle,
+:root[data-doctis-theme="dark"] .patient-welcome-page.ci-welcome-v5 .ci-welcome-subtitle {
+  color: #cbd5e1 !important;
+}
+
+.ci-welcome-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.patient-welcome-page.ci-welcome-v5 .ci-welcome-continue {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 168px;
+  min-height: 42px;
+  margin: 0;
+  padding: 10px 22px;
+  border-radius: 11px;
+  border: 1px solid #1d4ed8;
+  background: #2563eb !important;
+  color: #ffffff !important;
+  font-size: 14px;
+  font-weight: 650;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+  cursor: pointer;
+  transition: background-color var(--ci-fast), transform var(--ci-fast);
+}
+
+.patient-welcome-page.ci-welcome-v5 .ci-welcome-continue:hover {
+  background: #1d4ed8 !important;
+}
+
+/* ==========================================================================
+   5. PATIENT DASHBOARD — COMPACT 12-COLUMN BENTO (3 / 6 / 3)
+   ========================================================================== */
+
+.ci-patient-overview {
+  display: block !important;
+  width: 100%;
+  max-width: none !important;
+}
+
+.ci-dashboard-greeting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 12px;
+}
+
+.ci-greeting-main {
+  min-width: 0;
+}
+
+.ci-greeting-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.ci-dashboard-greeting h2 {
+  font-size: 20px !important;
+  font-weight: 700;
+  color: var(--ci-heading);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.ci-dashboard-greeting p {
+  color: var(--ci-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+  margin: 2px 0 0;
+}
+
+.ci-updated-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--ci-surface);
+  border: 1px solid var(--ci-border);
+  color: var(--ci-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+/* 12-Column Grid: 3 / 6 / 3 */
+.ci-patient-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.ci-anatomy-card {
+  grid-column: span 3;
+  height: auto;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  padding: 14px;
+}
+
+.ci-patient-center {
+  grid-column: span 6;
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.ci-patient-rail {
+  grid-column: span 3;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Anatomy Visual (Target 230–270px on desktop) */
+.ci-anatomy-visual {
+  height: 244px;
+  position: relative;
+  margin: 0 -4px 8px;
+  background: radial-gradient(ellipse at 50% 48%, var(--ci-soft-blue), transparent 72%);
+  border-radius: 10px;
+}
+
+.ci-anatomy-visual > img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 238px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(37, 99, 235, 0.1));
+}
+
+.ci-anatomy-halo {
+  position: absolute;
+  width: 142px;
+  height: 205px;
+  left: 50%;
+  top: 18px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--ci-blue) 30%, transparent);
+  pointer-events: none;
+}
+
+.ci-anatomy-point {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--ci-border);
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--ci-heading);
+  background: var(--ci-surface);
+  font-size: 11.5px !important;
+  font-weight: 600;
+  box-shadow: var(--ci-shadow);
+  z-index: 2;
+}
+
+.ci-anatomy-point.pressure { top: 20%; left: 2px; }
+.ci-anatomy-point.heart { top: 43%; right: 2px; }
+.ci-anatomy-point.glucose { top: 68%; left: 2px; }
+
+.ci-anatomy-point i {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--ci-blue);
+  box-shadow: 0 0 0 2px var(--ci-soft-blue);
+}
+
+.ci-anatomy-point[aria-pressed="true"] {
+  border-color: var(--ci-primary);
+  background: var(--ci-soft-blue);
+  color: var(--ci-blue-text);
+}
+
+.ci-anatomy-reading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-radius: 10px;
+  background: var(--ci-soft-blue);
+  border: 1px solid color-mix(in srgb, var(--ci-blue) 20%, transparent);
+  padding: 8px 10px;
+  font-size: 11.5px;
+  color: var(--ci-muted);
+}
+
+.ci-anatomy-reading > svg {
+  color: var(--ci-blue);
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.ci-anatomy-reading span {
+  display: block;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.ci-anatomy-reading strong {
+  display: block;
+  font-size: 13px;
+  color: var(--ci-heading);
+  margin-top: 1px;
+}
+
+.ci-anatomy-reading.ci-reading-warning {
+  background: var(--ci-warning-bg);
+  border-color: color-mix(in srgb, var(--ci-warning-text) 25%, transparent);
+}
+.ci-anatomy-reading.ci-reading-warning > svg { color: var(--ci-warning-text); }
+
+.ci-anatomy-reading.ci-reading-danger {
+  background: var(--ci-danger-bg);
+  border-color: color-mix(in srgb, var(--ci-danger-text) 25%, transparent);
+}
+.ci-anatomy-reading.ci-reading-danger > svg { color: var(--ci-danger-text); }
+
+/* Vital Signs 2x2 Compact StatCards (84–94px) */
+.ci-health-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ci-health-kpi {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  column-gap: 10px;
+  row-gap: 1px;
+  text-align: left;
+  align-content: center;
+  min-height: 86px;
+  padding: 10px 12px;
+  border: 1px solid var(--ci-border);
+  border-radius: 12px;
+  background: var(--ci-surface);
+  color: var(--ci-text);
+  box-shadow: var(--ci-shadow);
+  transition: border-color var(--ci-fast), box-shadow var(--ci-fast);
+}
+
+.ci-health-kpi:hover {
+  border-color: var(--ci-border-strong);
+  box-shadow: var(--ci-shadow-hover);
+}
+
+.ci-health-kpi[aria-pressed="true"] {
+  border-color: var(--ci-primary);
+  box-shadow: 0 0 0 2px var(--ci-soft-blue);
+}
+
+.ci-kpi-symbol {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  align-self: center;
+  background: var(--ci-soft-blue);
+  color: var(--ci-blue);
+  border-radius: 9px;
+  font-size: 15px;
+}
+
+.ci-tone-purple .ci-kpi-symbol { background: var(--ci-lavender); color: var(--ci-purple); }
+.ci-tone-rose .ci-kpi-symbol { background: var(--ci-danger-bg); color: var(--ci-danger-text); }
+.ci-tone-teal .ci-kpi-symbol { background: var(--ci-mint); color: var(--ci-teal-text); }
+
+.ci-kpi-name {
+  grid-column: 2;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ci-muted);
+  line-height: 1.25;
+}
+
+.ci-health-kpi strong {
+  grid-column: 2;
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  color: var(--ci-heading);
+}
+
+.ci-health-kpi strong small {
+  font-size: 12px;
+  color: var(--ci-muted);
+  font-weight: 500;
+  letter-spacing: 0;
+  margin-left: 4px;
+}
+
+.ci-health-kpi strong > small.ci-kpi-empty,
+.ci-health-kpi strong > small:only-child {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ci-muted);
+  margin: 0;
+}
+
+.ci-kpi-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 3px;
+}
+
+.ci-health-kpi time {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--ci-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ci-sparkline {
+  flex-shrink: 0;
+  color: var(--ci-blue);
+}
+.ci-sparkline-purple { color: var(--ci-purple); }
+.ci-sparkline-rose { color: var(--ci-danger-text); }
+.ci-sparkline-teal { color: var(--ci-teal); }
+
+/* Primary Health Chart — Above the Fold (Plot ~210px) */
+.ci-primary-chart {
+  padding: 13px 15px;
+  min-width: 0;
+}
+
+.ci-primary-chart .ci-card-heading {
+  margin-bottom: 8px;
+}
+
+.ci-chart-head-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ci-chart-current {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ci-heading);
+}
+
+.ci-chart-current small {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ci-muted);
+  margin-left: 3px;
+}
+
+.ci-dimension {
+  display: inline-flex;
+  gap: 2px;
+  border: 1px solid var(--ci-border);
+  background: var(--ci-surface-2);
+  padding: 2px;
+  border-radius: 7px;
+}
+
+.ci-dimension button {
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 0;
+  background: transparent;
+  color: var(--ci-muted);
+  padding: 3px 8px;
+  border-radius: 5px;
+}
+
+.ci-dimension button[aria-pressed="true"] {
+  background: var(--ci-surface);
+  color: var(--ci-blue-text);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.ci-chart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--ci-border);
+}
+
+.ci-chart-tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.ci-chart-tabs button {
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ci-muted);
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ci-chart-tabs button:hover {
+  background: var(--ci-surface-2);
+  color: var(--ci-heading);
+}
+
+.ci-chart-tabs button[aria-pressed="true"] {
+  background: var(--ci-soft-blue);
+  border-color: color-mix(in srgb, var(--ci-blue) 22%, transparent);
+  color: var(--ci-blue-text);
+  font-weight: 650;
+}
+
+.ci-chart-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ci-app-shell .ci-chart-filters select {
+  width: auto !important;
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 3px 26px 3px 8px !important;
+  font-size: 12px !important;
+  border-radius: 7px !important;
+}
+
+.ci-primary-chart .measurement-plot {
+  height: 212px !important;
+  min-height: 0 !important;
+}
+
+.ci-primary-chart .measurement-legend {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+}
+
+.ci-primary-chart .measurement-caption {
+  font-size: 11.5px;
+  margin: 4px 0 0;
+  line-height: 1.4;
+}
+
+.ci-chart-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--ci-border);
+  margin-top: 6px;
+  padding-top: 6px;
+  color: var(--ci-muted);
+  font-size: 12px;
+}
+
+.ci-chart-state {
+  height: 212px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--ci-muted);
+}
+
+/* Right Column Cards: Appointments, DOCTIS AI, Care Plan */
+.ci-next-appointment {
+  padding: 13px 15px;
+}
+
+.ci-next-appointment .ci-card-heading {
+  margin-bottom: 8px;
+}
+
+.ci-appointment-compact {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.ci-appointment-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--ci-soft-blue);
+  color: var(--ci-blue-text);
+  text-align: center;
+}
+
+.ci-appointment-date > strong {
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.1;
+}
+
+.ci-appointment-date > span {
+  font-size: 10.5px;
+  color: var(--ci-muted);
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+.ci-appointment-date b {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ci-heading);
+  font-weight: 650;
+}
+
+.ci-appointment-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.ci-appointment-meta h3 {
+  font-size: 13.5px !important;
+  margin: 0 0 2px;
+  color: var(--ci-heading);
+}
+
+.ci-appointment-meta p {
+  font-size: 12px;
+  color: var(--ci-muted);
+  line-height: 1.45;
+  margin: 0 0 4px;
+}
+
+.ci-next-appointment .appointment-countdown {
+  font-size: 11.5px;
+}
+
+/* Compact AI Accent Card */
+.ci-ai-card {
+  position: relative;
+  padding: 13px 15px;
+  border: 1px solid color-mix(in srgb, var(--ci-purple) 26%, var(--ci-border));
+  border-radius: var(--ci-radius);
+  background: linear-gradient(135deg, var(--ci-surface), var(--ci-lavender));
+  box-shadow: var(--ci-shadow);
+  overflow: hidden;
+}
+
+.ci-ai-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.ci-ai-eyebrow {
+  color: var(--ci-purple-text) !important;
+}
+
+.ci-ai-card .ci-ai-emblem,
+.ci-doctor-assist .ci-ai-emblem {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.ci-ai-card h2 {
+  font-size: 15px !important;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ci-heading);
+  margin: 0 0 4px;
+}
+
+.ci-ai-card p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ci-muted);
+  margin: 0 0 10px;
+}
+
+.ci-ai-card > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 36px;
+  background: var(--ci-action);
+  color: #ffffff;
+  border: 0;
+  padding: 7px 12px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background-color var(--ci-fast);
+}
+
+.ci-ai-card > button:hover {
+  background: var(--ci-action-hover);
+}
+
+.ci-care-quick {
+  padding: 13px 15px;
+}
+
+.ci-care-quick .ci-card-heading {
+  margin-bottom: 2px;
+}
+
+.ci-care-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 8px;
+}
+
+/* Below-the-fold Secondary Panels */
+.ci-app-shell .premium-panel {
+  padding: 14px 16px;
+  margin: 12px 0;
+}
+
+.ci-app-shell .premium-panel-heading {
+  margin-bottom: 10px;
+}
+
+.ci-app-shell .premium-panel-heading h2 {
+  font-size: 15.5px;
+  color: var(--ci-heading);
+}
+
+.ci-patient-secondary {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.ci-insight-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ci-border);
+}
+
+.ci-insight-row:last-child {
+  border-bottom: 0;
+}
+
+.ci-insight-row > span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  border-radius: 7px;
+  background: var(--ci-mint);
+  color: var(--ci-teal-text);
+  font-size: 13px;
+}
+
+.ci-insight-row h3 {
+  font-size: 13.5px !important;
+  margin: 0 0 3px;
+  color: var(--ci-heading);
+}
+
+.ci-insight-row p {
+  font-size: 12.5px;
+  color: var(--ci-muted);
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* ==========================================================================
+   6. DOCTIS AI — MODERN CONVERSATIONAL WORKSPACE (SECTION 10)
+   ========================================================================== */
+
+.ci-app-shell .ai-workspace {
+  --aiw-paper: var(--ci-surface);
+  --aiw-soft: var(--ci-surface-2);
+  --aiw-line: var(--ci-border);
+  --aiw-ink: var(--ci-heading);
+  --aiw-muted: var(--ci-muted);
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  width: 100%;
+  max-width: none;
+  height: calc(100dvh - var(--ci-topbar-h) - 30px);
+  min-height: 500px;
+  border: 1px solid var(--ci-border);
+  border-radius: var(--ci-radius);
+  background: var(--ci-surface);
+  box-shadow: var(--ci-shadow);
+  overflow: hidden;
+}
+
+.ci-app-shell .ai-workspace[data-history-collapsed="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ci-app-shell .ai-workspace[data-history-collapsed="true"] .aiw-history {
+  display: none;
+}
+
+.ci-app-shell .aiw-history {
+  padding: 12px 10px;
+  background: var(--ci-surface-2);
+  border-right: 1px solid var(--ci-border);
+}
+
+.ci-app-shell .aiw-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px 10px;
+  background: transparent !important;
+  border: 0;
+}
+
+.ci-app-shell .aiw-history-heading > span {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ci-heading);
+}
+
+.aiw-history-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ci-app-shell .ai-workspace .aiw-new-button {
+  margin: 0 2px 10px;
+  min-height: 36px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: var(--ci-action) !important;
+  border-color: var(--ci-action) !important;
+  color: #ffffff !important;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.ci-app-shell .ai-workspace .aiw-new-button:hover:not(:disabled) {
+  background: var(--ci-action-hover) !important;
+  transform: none;
+}
+
+.ci-app-shell .aiw-conversation-row {
+  border-radius: 9px;
+  margin: 2px 0;
+}
+
+.ci-app-shell .aiw-conversation-row:hover,
+.ci-app-shell .aiw-conversation-row:focus-within {
+  background: var(--ci-surface);
+}
+
+.ci-app-shell .aiw-conversation-row.is-selected {
+  background: var(--ci-soft-blue);
+  border-color: color-mix(in srgb, var(--ci-blue) 25%, transparent);
+  box-shadow: none;
+}
+
+.ci-app-shell .aiw-conversation-row.is-selected::before {
+  top: 10px;
+  bottom: 10px;
+  background: var(--ci-blue);
+}
+
+.ci-app-shell .ai-workspace .aiw-conversation-open {
+  min-height: 48px;
+  padding: 8px 10px 4px;
+}
+
+.ci-app-shell .aiw-chat-header {
+  min-height: 50px;
+  padding: 8px 16px;
+  background: var(--ci-surface);
+  border-bottom: 1px solid var(--ci-border);
+}
+
+.ci-app-shell .aiw-brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--ci-lavender);
+  border-color: color-mix(in srgb, var(--ci-purple) 25%, transparent);
+  color: var(--ci-purple);
+  font-size: 17px;
+  box-shadow: none;
+}
+
+.ci-app-shell .aiw-eyebrow {
+  color: var(--ci-purple-text);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.ci-app-shell .aiw-chat-header h2 {
+  margin: 1px 0 0;
+  font-size: 14.5px;
+  color: var(--ci-heading);
+}
+
+.ci-app-shell .aiw-message-pane {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px 20px;
+  background: var(--ci-bg);
+}
+
+.ci-app-shell .aiw-message-stream {
+  width: 100%;
+  max-width: 820px;
+  min-height: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Compact DOCTIS AI Welcome State (No giant lavender box!) */
+.ci-app-shell .aiw-welcome {
+  width: min(640px, 100%);
+  min-height: 0;
+  margin: auto;
+  padding: 20px 16px;
+  background: transparent !important;
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+}
+
+.ci-app-shell .aiw-welcome-art {
+  display: inline-flex;
+  align-items: center;
+  width: auto !important;
+  height: auto !important;
+  gap: 8px;
+  padding: 5px 14px 5px 6px;
+  margin-bottom: 10px;
+  border-radius: 999px;
+  background: var(--ci-surface);
+  border: 1px solid var(--ci-border);
+  box-shadow: var(--ci-shadow);
+}
+
+.ci-app-shell .aiw-welcome-art .ci-ai-emblem {
+  width: 34px;
+  height: 34px;
+}
+
+.ci-app-shell .aiw-welcome-art b {
+  position: static;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ci-purple-text);
+  letter-spacing: 0.06em;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.ci-app-shell .aiw-welcome h3 {
+  font-size: 21px !important;
+  font-weight: 700;
+  color: var(--ci-heading);
+  margin: 4px 0 6px;
+}
+
+.ci-app-shell .aiw-welcome > p {
+  max-width: 480px;
+  margin: 0 auto;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ci-muted);
+}
+
+.ci-app-shell .aiw-prompts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 640px;
+  margin-top: 16px;
+}
+
+.ci-app-shell .ai-workspace .aiw-prompts button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ci-border);
+  background: var(--ci-surface);
+  color: var(--ci-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  box-shadow: var(--ci-shadow);
+}
+
+.ci-app-shell .ai-workspace .aiw-prompts button > svg:first-child {
+  flex-shrink: 0;
+  color: var(--ci-purple);
+  font-size: 14px;
+  transform: none;
+}
+
+.ci-app-shell .ai-workspace .aiw-prompts button > span {
+  color: var(--ci-heading);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.ci-app-shell .ai-workspace .aiw-prompts button:hover {
+  border-color: var(--ci-primary);
+  background: var(--ci-soft-blue);
+  transform: translateY(-1px);
+}
+
+/* AI Messages */
+.ci-app-shell .ai-workspace .aiw-message {
+  margin: 0 0 14px;
+}
+
+.ci-app-shell .ai-workspace .aiw-message-bubble {
+  max-width: min(760px, 92%);
+  padding: 11px 15px;
+  border-radius: 6px 14px 14px 14px;
+  border: 1px solid var(--ci-border);
+  background: var(--ci-surface);
+  color: var(--ci-text);
+  font-size: 13.5px;
+  line-height: 1.65;
+  box-shadow: var(--ci-shadow);
+}
+
+.ci-app-shell .ai-workspace .aiw-message.is-user .aiw-message-bubble {
+  max-width: min(620px, 85%);
+  border-radius: 14px 6px 14px 14px;
+  background: var(--ci-action);
+  border-color: var(--ci-action);
+  color: #ffffff;
+}
+
+/* Compact AI Composer (64–74px initial height) */
+.ci-app-shell .aiw-composer-area {
+  padding: 10px 20px 8px;
+  background: var(--ci-surface);
+  border-top: 1px solid var(--ci-border);
+}
+
+.ci-app-shell .aiw-composer-inner {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.ci-app-shell .ai-workspace .aiw-composer {
+  padding: 7px 10px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--ci-border-strong);
+  background: var(--ci-surface-2);
+  box-shadow: none;
+}
+
+.ci-app-shell .ai-workspace .aiw-composer:focus-within {
+  background: var(--ci-surface);
+  border-color: var(--ci-primary);
+  box-shadow: 0 0 0 3px var(--ci-soft-blue);
+}
+
+.ci-app-shell .ai-workspace .aiw-composer textarea,
+.dashboard-layout.health-studio-layout.doctis-v5 .ai-workspace .aiw-composer textarea,
+.dashboard-layout.health-studio-layout.doctis-v5 .ai-workspace .aiw-composer textarea:focus {
+  min-height: 36px !important;
+  max-height: 136px;
+  padding: 4px 4px 6px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--ci-heading) !important;
+  -webkit-text-fill-color: var(--ci-heading) !important;
+  box-shadow: none !important;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.ci-app-shell .ai-workspace .aiw-composer-toolbar .aiw-icon-button {
+  width: 32px;
+  min-height: 32px;
+  padding: 6px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.ci-app-shell .aiw-attachment-limit,
+.ci-app-shell .aiw-input-count {
+  font-size: 11px;
+  color: var(--ci-muted);
+}
+
+.ci-app-shell .ai-workspace .aiw-send-button {
+  min-width: 68px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--ci-action) !important;
+  color: #ffffff !important;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.ci-app-shell .ai-workspace .aiw-send-button:hover:not(:disabled) {
+  background: var(--ci-action-hover) !important;
+  transform: none;
+}
+
+.ci-app-shell .aiw-disclaimer {
+  margin: 6px auto 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ci-muted);
+}
+
+/* ==========================================================================
+   7. DOCTOR–PATIENT CLINICAL MESSAGING CENTER (SECTION 13 — FULL WORKSPACE)
+   ========================================================================== */
+
+.ci-app-shell.doctor-layout .doctor-main.studio-doctor-messages {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ci-app-shell .studio-content.is-conversation,
+.ci-app-shell .role-workspace-content.is-role-conversation {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100% !important;
+  max-width: 1680px;
+  min-height: 0;
+  padding: 12px 20px 14px;
+  overflow: hidden;
+}
+
+.ci-app-shell .conversation-workspace {
+  width: 100% !important;
+  max-width: none !important;
+  height: calc(100dvh - var(--ci-topbar-h) - 28px);
+  min-height: 480px;
+  margin: 0 !important;
+}
+
+.ci-app-shell .role-workspace-content.is-role-conversation .conversation-workspace {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+}
+
+.ci-app-shell .conversation-frame {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 1px solid var(--ci-border);
+  border-radius: var(--ci-radius);
+  background: var(--ci-surface);
+  box-shadow: var(--ci-shadow);
+  overflow: hidden;
+}
+
+.ci-app-shell .conversation-rail {
+  background: var(--ci-surface-2);
+  border-right: 1px solid var(--ci-border);
+}
+
+.ci-app-shell .conversation-rail-heading {
+  padding: 12px 14px 10px;
+}
+
+.ci-app-shell .conversation-rail-heading h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ci-heading);
+}
+
+.ci-app-shell .conversation-rail-heading :is(p, span:not(.conversation-count)) {
+  font-size: 12px;
+  margin-top: 2px;
+  color: var(--ci-muted);
+}
+
+.ci-app-shell .conversation-count {
+  min-width: 26px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--ci-soft-blue);
+  color: var(--ci-blue-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Fix search input double border / overflow */
+.ci-app-shell .conversation-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 10px 10px;
+  padding: 0 10px;
+  min-height: 36px;
+  border: 1px solid var(--ci-border);
+  border-radius: 9px;
+  background: var(--ci-surface);
+}
+
+.ci-app-shell .conversation-search:focus-within {
+  border-color: var(--ci-primary);
+  box-shadow: 0 0 0 3px var(--ci-soft-blue);
+}
+
+.ci-app-shell .conversation-workspace .conversation-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 34px !important;
+  height: 34px;
+  padding: 4px 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 13px;
+  color: var(--ci-heading) !important;
+}
+
+.ci-app-shell .conversation-contacts {
+  padding: 0 8px 10px;
+}
+
+.ci-app-shell .conversation-contact {
+  min-height: 58px;
+  padding: 8px 10px;
+  margin: 2px 0;
+  border-radius: 10px;
+}
+
+.ci-app-shell .conversation-contact:hover {
+  background: var(--ci-surface);
+}
+
+.ci-app-shell .conversation-contact.selected {
+  background: var(--ci-soft-blue);
+  border-color: color-mix(in srgb, var(--ci-blue) 24%, transparent);
+}
+
+.ci-app-shell .conversation-selection {
+  inset: 10px auto 10px 0;
+  background: var(--ci-blue);
+}
+
+.ci-app-shell .conversation-avatar {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--ci-soft-blue);
+  color: var(--ci-blue-text);
+  font-size: 14px;
+  box-shadow: none;
+}
+
+.ci-app-shell .conversation-heading {
+  min-height: 56px;
+  padding: 10px 16px;
+  background: var(--ci-surface);
+  border-bottom: 1px solid var(--ci-border);
+}
+
+.ci-app-shell .conversation-heading h3 {
+  font-size: 15px;
+  color: var(--ci-heading);
+}
+
+.ci-app-shell .conversation-heading :is(p, span) {
+  font-size: 12px;
+  margin-top: 1px;
+}
+
+.ci-app-shell .conversation-timeline {
+  padding: 16px 20px;
+  background: var(--ci-bg);
+}
+
+.ci-app-shell .conversation-bubble {
+  max-width: min(72%, 620px);
+  padding: 10px 14px 8px;
+  border-radius: 14px 14px 14px 4px;
+  border: 1px solid var(--ci-border);
+  background: var(--ci-surface);
+  color: var(--ci-text);
+  box-shadow: var(--ci-shadow);
+}
+
+.ci-app-shell :is(.conversation-message.patient, .conversation-message.mine) .conversation-bubble {
+  border-radius: 14px 14px 4px 14px;
+  background: var(--ci-action);
+  border-color: var(--ci-action);
+  color: #ffffff;
+}
+
+.ci-app-shell :is(.conversation-message.patient, .conversation-message.mine) .conversation-bubble :is(.conversation-time, small, p, .conversation-text) {
+  color: #ffffff;
+}
+
+.ci-app-shell :is(.conversation-message.patient, .conversation-message.mine) .conversation-bubble :is(.conversation-time, small) {
+  opacity: 0.86;
+}
+
+.ci-app-shell .conversation-text,
+.ci-app-shell .conversation-bubble p {
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.ci-app-shell .conversation-composer {
+  background: var(--ci-surface);
+  border-top: 1px solid var(--ci-border);
+}
+
+.ci-app-shell .conversation-input {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--ci-surface);
+}
+
+.ci-app-shell .conversation-workspace .conversation-input textarea {
+  min-height: 38px !important;
+  max-height: 112px;
+  padding: 8px 12px !important;
+  border-radius: 10px;
+  border: 1px solid var(--ci-border-strong) !important;
+  background: var(--ci-surface-2) !important;
+  color: var(--ci-heading) !important;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.ci-app-shell .conversation-workspace .conversation-input textarea:focus {
+  background: var(--ci-surface) !important;
+  border-color: var(--ci-primary) !important;
+  box-shadow: 0 0 0 3px var(--ci-soft-blue) !important;
+}
+
+.ci-app-shell .conversation-input > button {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--ci-border);
+  background: var(--ci-surface-2);
+  color: var(--ci-muted);
+}
+
+.ci-app-shell .conversation-input > button:last-child {
+  background: var(--ci-action);
+  border-color: var(--ci-action);
+  color: #ffffff;
+}
+
+.ci-app-shell .conversation-input > button:hover:not(:disabled) {
+  transform: none;
+}
+
+/* ==========================================================================
+   8. ADMIN OPERATIONS CENTER & DOCTOR OVERVIEW (SECTIONS 11 & 14)
+   ========================================================================== */
+
+.ci-summary-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ci-summary-kpi {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 2px 10px;
+  align-content: center;
+  min-height: 86px;
+  padding: 12px 14px;
+  border-radius: var(--ci-radius);
+  background: var(--ci-surface);
+  border: 1px solid var(--ci-border);
+  box-shadow: var(--ci-shadow);
+}
+
+.ci-summary-kpi > .ci-kpi-symbol {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: center;
+  width: 34px;
+  height: 34px;
+}
+
+.ci-summary-kpi .ci-kpi-name {
+  grid-column: 2;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ci-muted);
+}
+
+.ci-summary-kpi > strong {
+  grid-column: 2;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 750;
+  color: var(--ci-heading);
+}
+
+.ci-summary-kpi > small {
+  grid-column: 1 / -1;
+  font-size: 11.5px;
+  color: var(--ci-muted);
+  line-height: 1.4;
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ci-tone-featured {
+  background: linear-gradient(125deg, #1d4ed8, #2563eb);
+  border-color: #1d4ed8;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.18);
+}
+
+.ci-tone-featured .ci-kpi-symbol {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.ci-tone-featured :is(.ci-kpi-name, strong, small) {
+  color: #ffffff;
+}
+.ci-tone-featured small {
+  opacity: 0.88;
+}
+
+/* Charts & Analytics Rows */
+.ci-admin-analytics {
+  display: grid;
+  grid-template-columns: minmax(0, 6.5fr) minmax(0, 5.5fr);
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ci-app-shell .ci-admin-analytics > .premium-panel {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ci-admin-analytics .premium-operations-grid {
+  grid-template-columns: minmax(0, 1.15fr) minmax(175px, 0.85fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.ci-admin-analytics .premium-help {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--ci-surface-2);
+  border: 1px solid var(--ci-border);
+}
+
+.ci-admin-analytics .premium-help h3 {
+  font-size: 12.5px !important;
+  margin: 0 0 4px;
+  color: var(--ci-heading);
+}
+
+.ci-admin-analytics .premium-help p {
+  font-size: 11.5px !important;
+  line-height: 1.5;
+  margin: 4px 0 0;
+}
+
+.ci-bar-chart {
+  height: 186px;
+  min-width: 0;
+}
+
+.ci-bar-chart.is-horizontal {
+  height: 192px;
+}
+
+.ci-donut-layout {
+  display: grid;
+  grid-template-columns: 142px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.ci-donut {
+  position: relative;
+  width: 100%;
+  height: 148px;
+}
+
+.ci-donut-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ci-donut-label strong {
+  font-size: 24px;
+  font-weight: 750;
+  line-height: 1.15;
+  color: var(--ci-heading);
+}
+
+.ci-donut-label small {
+  font-size: 11px;
+  color: var(--ci-muted);
+}
+
+.ci-chart-legend {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.ci-chart-legend li {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ci-text);
+}
+
+.ci-chart-legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.ci-chart-legend strong {
+  color: var(--ci-heading);
+  font-weight: 650;
+}
+
+.ci-admin-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 6.5fr) minmax(0, 5.5fr);
+  gap: 12px;
+}
+
+.ci-doctor-directory {
+  display: grid;
+}
+
+.ci-doctor-directory > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-bottom: 1px solid var(--ci-border);
+  background: transparent;
+  color: var(--ci-text);
+  padding: 8px 4px;
+  min-height: 44px;
+  border-radius: 6px;
+  text-align: left;
+}
+
+.ci-doctor-directory > button:hover {
+  background: var(--ci-surface-2);
+}
+
+.ci-doctor-directory > button:last-child {
+  border-bottom: 0;
+}
+
+.ci-doctor-directory > button > span {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--ci-soft-blue);
+  color: var(--ci-blue-text);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.ci-doctor-directory > button > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.ci-doctor-directory strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ci-heading);
+}
+
+.ci-doctor-directory small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ci-muted);
+  margin-top: 1px;
+}
+
+/* Doctor Overview Compact Top & Workgrid */
+.ci-clinician-top {
+  display: grid;
+  grid-template-columns: minmax(0, 5.8fr) minmax(180px, 2.7fr) minmax(215px, 3.5fr);
+  gap: 12px;
+  margin-bottom: 12px;
+  align-items: stretch;
+}
+
+.ci-doctor-welcome {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 158px;
+  padding: 14px 140px 14px 18px;
+  border: 1px solid var(--ci-border);
+  border-radius: var(--ci-radius);
+  background: linear-gradient(115deg, var(--ci-soft-blue), var(--ci-surface));
+  box-shadow: var(--ci-shadow);
+  overflow: hidden;
+}
+
+.ci-doctor-welcome h2 {
+  font-size: 19px !important;
+  line-height: 1.3;
+  margin: 4px 0;
+  color: var(--ci-heading);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.ci-doctor-welcome p {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ci-muted);
+  margin: 0 0 10px;
+}
+
+.ci-welcome-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ci-doctor-welcome > img {
+  position: absolute;
+  bottom: -14px;
+  right: 2px;
+  height: 174px;
+  width: 138px;
+  object-fit: contain;
+  object-position: bottom;
+  pointer-events: none;
+}
+
+.ci-doctor-assist {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 15px;
+  border-radius: var(--ci-radius);
+  border: 1px solid color-mix(in srgb, var(--ci-purple) 24%, var(--ci-border));
+  background: linear-gradient(140deg, var(--ci-surface), var(--ci-lavender));
+  box-shadow: var(--ci-shadow);
+}
+
+.ci-doctor-assist h2 {
+  font-size: 14.5px !important;
+  margin: 4px 0;
+  color: var(--ci-heading);
+}
+
+.ci-doctor-assist p {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ci-muted);
+  margin: 0 0 8px;
+}
+
+.ci-clinician-top > .ci-month-card {
+  padding: 10px 13px;
+  min-height: 158px;
+}
+
+.ci-clinician-top .ci-month-card .ci-card-heading {
+  margin-bottom: 4px;
+}
+
+.ci-month-card .ci-card-heading h2 {
+  font-size: 13px !important;
+  text-transform: capitalize;
+}
+
+.ci-month-controls {
+  display: flex;
+  gap: 3px;
+}
+
+.ci-month-controls button {
+  border: 1px solid var(--ci-border);
+  background: var(--ci-surface-2);
+  color: var(--ci-muted);
+  border-radius: 6px;
+  min-width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+}
+
+.ci-month-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+}
+
+.ci-month-days > small {
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ci-muted);
+  padding: 1px 0 3px;
+}
+
+.ci-month-days > button {
+  position: relative;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ci-text);
+  font-size: 11.5px;
+  height: 20px;
+  line-height: 20px;
+  padding: 0;
+  border-radius: 5px;
+}
+
+.ci-month-days button[data-today="true"] {
+  background: var(--ci-action);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.ci-month-days button[aria-pressed="true"] {
+  outline: 2px solid var(--ci-primary);
+  outline-offset: -2px;
+}
+
+.ci-month-days button > i {
+  position: absolute;
+  bottom: 1px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ci-teal);
+}
+
+.ci-clinician-top .ci-month-card > .ci-text-button {
+  display: none;
+}
+
+.ci-doctor-workgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(200px, 3fr) minmax(230px, 4fr);
+  gap: 12px;
+}
+
+.ci-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ci-quick-grid :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  min-height: 44px;
+  border: 1px solid var(--ci-border);
+  background: var(--ci-surface-2);
+  color: var(--ci-heading);
+  border-radius: 9px;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ci-quick-grid :is(a, button) svg {
+  color: var(--ci-blue);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.ci-quick-grid :is(a, button):hover {
+  background: var(--ci-soft-blue);
+  color: var(--ci-blue-text);
+  border-color: color-mix(in srgb, var(--ci-blue) 28%, transparent);
+}
+
+.ci-role-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 6.2fr) minmax(0, 5.8fr);
+  gap: 12px;
+  margin-top: 12px;
+  align-items: start;
+}
+
+.ci-app-shell .ci-role-bottom > .premium-panel {
+  margin: 0;
+}
+
+.ci-person-cell {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.ci-person-cell > span {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--ci-soft-blue);
+  color: var(--ci-blue-text);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.ci-person-cell strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ci-heading);
+}
+
+.ci-person-cell small,
+.ci-table-sub {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ci-muted);
+  line-height: 1.35;
+  margin-top: 1px;
+}
+
+.ci-schedule-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ci-schedule-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ci-border);
+}
+.ci-schedule-list li:last-child { border-bottom: 0; }
+.ci-schedule-list time { color: var(--ci-blue-text); font-size: 12px; font-weight: 700; }
+.ci-schedule-list li > i { width: 3px; min-height: 28px; border-radius: 4px; background: var(--ci-blue); flex-shrink: 0; }
+.ci-schedule-list li > div { flex: 1; min-width: 0; }
+.ci-schedule-list strong { display: block; font-size: 12.5px; color: var(--ci-heading); }
+.ci-schedule-list small { display: block; font-size: 11.5px; color: var(--ci-muted); }
+
+/* ==========================================================================
+   9. PATIENT ROUTING CENTER — MASTER–DETAIL (34% QUEUE / 66% DETAIL)
+   ========================================================================== */
+
+.ci-routing-top-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ci-role-routing .premium-theme {
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--ci-surface-2);
+  border-color: var(--ci-border);
+}
+
+.ci-role-routing .premium-theme button {
+  min-height: 28px;
+  padding: 4px 9px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+
+.ci-role-routing .premium-help {
+  margin: 10px 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--ci-surface-2);
+  border: 1px solid var(--ci-border);
+}
+
+.ci-role-routing .premium-help h3 {
+  font-size: 12px;
+  margin: 0 0 4px;
+  color: var(--ci-heading);
+}
+
+.ci-role-routing .premium-help p {
+  font-size: 11.5px;
+  line-height: 1.45;
+  margin: 0;
+  color: var(--ci-muted);
+}
+
+/* Compact Routing Operations Header */
+.ci-routing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 12px !important;
+  padding-bottom: 0 !important;
+}
+
+.ci-routing-header h1 {
+  font-size: 21px !important;
+  font-weight: 700;
+  margin: 0 !important;
+  color: var(--ci-heading);
+}
+
+.ci-routing-header p {
+  font-size: 12.5px;
+  color: var(--ci-muted);
+  margin: 2px 0 0 !important;
+}
+
+.ci-routing-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ci-role-routing .coord-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 650;
+  background: var(--ci-mint);
+  color: var(--ci-teal-text);
+  border: 1px solid color-mix(in srgb, var(--ci-teal) 26%, transparent);
+}
+
+.ci-role-routing .coord-status.is-paused {
+  background: var(--ci-warning-bg);
+  color: var(--ci-warning-text);
+  border-color: color-mix(in srgb, var(--ci-warning-text) 26%, transparent);
+}
+
+.ci-role-routing .coord-status.is-off {
+  background: var(--ci-pending-bg);
+  color: var(--ci-pending-text);
+  border-color: var(--ci-border);
+}
+
+.ci-routing-loaded {
+  font-size: 11.5px;
+  color: var(--ci-muted);
+}
+
+/* Compact 4-Card KPI Strip on Routing */
+.ci-role-routing .premium-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.ci-role-routing .premium-stat {
+  padding: 11px 14px;
+  min-height: 78px;
+  border-radius: var(--ci-radius);
+  gap: 2px 10px;
+  background: var(--ci-surface);
+  border: 1px solid var(--ci-border);
+  box-shadow: var(--ci-shadow);
+}
+
+.ci-role-routing .premium-stat > span:not(.premium-stat-icon) {
+  font-size: 12px;
+  color: var(--ci-muted);
+}
+
+.ci-role-routing .premium-stat-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  font-size: 16px;
+}
+
+.ci-role-routing .premium-stat strong {
+  font-size: 24px;
+  font-weight: 750;
+  line-height: 1.2;
+  color: var(--ci-heading);
+}
+
+.ci-role-routing .premium-stat small {
+  font-size: 11px;
+  margin-top: 1px;
+}
+
+/* Segmented Tabs Subbar */
+.ci-routing-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 10px 0 12px;
+}
+
+.ci-role-routing .coord-tabs {
+  display: inline-flex;
+  margin: 0;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 10px;
+  background: var(--ci-surface);
+  border: 1px solid var(--ci-border);
+}
+
+.ci-role-routing .coord-tabs button {
+  min-height: 32px;
+  padding: 6px 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 7px;
+  color: var(--ci-muted);
+}
+
+.ci-role-routing .coord-tabs button[aria-selected="true"] {
+  background: var(--ci-soft-blue);
+  color: var(--ci-blue-text);
+}
+
+.ci-routing-worker-note {
+  margin: 0 !important;
+}
+
+/* Master–Detail Workspace: 34% Queue (Left) / 66% Detail (Right) */
+.ci-role-routing .ci-routing-master-detail {
+  display: grid;
+  grid-template-columns: minmax(300px, 34%) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.ci-role-routing .coord-panel {
+  padding: 14px 16px;
+  border-radius: var(--ci-radius);
+  background: var(--ci-surface);
+  border: 1px solid var(--ci-border);
+  box-shadow: var(--ci-shadow);
+  min-width: 0;
+}
+
+.ci-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ci-role-routing .coord-panel h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ci-heading);
+  margin: 0;
+}
+
+.ci-count-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ci-surface-2);
+  border: 1px solid var(--ci-border);
+  color: var(--ci-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.ci-role-routing .ci-routing-filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.ci-role-routing .ci-routing-filters label {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ci-muted);
+}
+
+.ci-role-routing .ci-routing-filters :is(select, input) {
+  min-height: 34px;
+  padding: 5px 9px;
+  font-size: 12.5px;
+}
+
+/* Compact Queue List (Bounded Scroll, Zero Horizontal Overflow!) */
+.ci-routing-table {
+  max-height: 500px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin: 0 -6px;
+  padding: 0 6px;
+  scrollbar-width: thin;
+}
+
+.ci-queue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.ci-queue-item {
+  margin: 0;
+}
+
+.ci-queue-row-btn {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--ci-border);
+  border-radius: 10px;
+  background: var(--ci-surface-2);
+  color: var(--ci-text);
+  text-align: left;
+  transition: background-color var(--ci-fast), border-color var(--ci-fast);
+}
+
+.ci-queue-row-btn:hover {
+  background: var(--ci-surface);
+  border-color: var(--ci-border-strong);
+}
+
+.ci-queue-item[data-selected="true"] .ci-queue-row-btn {
+  background: var(--ci-soft-blue);
+  border-color: var(--ci-primary);
+  box-shadow: inset 3px 0 0 var(--ci-action);
+}
+
+.ci-queue-avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--ci-surface);
+  border: 1px solid var(--ci-border);
+  color: var(--ci-blue-text);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.ci-queue-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ci-queue-title-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ci-queue-title-line strong {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ci-heading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ci-queue-title-line small {
+  font-size: 11px;
+  color: var(--ci-muted);
+  flex-shrink: 0;
+}
+
+.ci-queue-meta-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 11px;
+  color: var(--ci-muted);
+}
+
+.ci-queue-locality {
+  color: var(--ci-text);
+  font-weight: 500;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ci-queue-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.ci-queue-priority {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ci-warning-text);
+}
+
+.ci-queue-more {
+  margin-top: 10px;
+}
+
+.ci-queue-more button {
+  width: 100%;
+}
+
+/* Detail Inspector Panel (66% Right Column — Stable Height & Layout) */
+.ci-detail-panel {
+  position: sticky;
+  top: calc(var(--ci-topbar-h) + 12px);
+}
+
+.ci-detail-empty-wrap {
+  display: grid;
+  gap: 12px;
+  padding: 12px 0 4px;
+}
+
+.ci-detail-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ci-border);
+}
+
+.ci-detail-summary-strip > div {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--ci-surface-2);
+  border: 1px solid var(--ci-border);
+  text-align: center;
+}
+
+.ci-detail-summary-strip span {
+  display: block;
+  font-size: 11px;
+  color: var(--ci-muted);
+}
+
+.ci-detail-summary-strip strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ci-heading);
+}
+
+.ci-detail-inspector {
+  display: grid;
+  gap: 12px;
+}
+
+.ci-detail-head {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ci-border);
+}
+
+.ci-detail-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ci-detail-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 11px;
+  background: var(--ci-soft-blue);
+  color: var(--ci-blue-text);
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.ci-detail-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ci-detail-meta {
+  margin: 3px 0 0 !important;
+  font-size: 12px !important;
+  color: var(--ci-muted);
+}
+
+.ci-app-shell .premium-routing-timeline {
+  padding: 6px 10px;
+  margin: 0;
+  border-radius: 10px;
+  background: var(--ci-surface-2);
+  border: 1px solid var(--ci-border);
+}
+
+.ci-app-shell .premium-routing-timeline [data-state="done"] > span,
+.ci-app-shell .premium-routing-timeline [data-state="current"] > span {
+  background: var(--ci-action);
+  border-color: var(--ci-action);
+  color: #ffffff;
+}
+
+.ci-app-shell .premium-routing-timeline [data-state="current"] {
+  color: var(--ci-blue-text);
+}
+
+.ci-detail-callout {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--ci-soft-blue);
+  border: 1px solid color-mix(in srgb, var(--ci-blue) 22%, transparent);
+}
+
+.ci-detail-callout strong {
+  display: block;
+  font-size: 12px;
+  color: var(--ci-blue-text);
+  margin-bottom: 2px;
+}
+
+.ci-detail-callout p {
+  margin: 0 !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: var(--ci-heading) !important;
+}
+
+.ci-detail-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.ci-detail-form-grid > label:only-child {
+  grid-column: 1 / -1;
+}
+
+.ci-detail-form-grid label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ci-heading);
+}
+
+.ci-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.ci-routing-support {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.ci-role-routing .routing-audit {
+  border-left: 2px solid var(--ci-primary);
+  padding-left: 14px;
+  margin: 6px 0 0;
+  max-height: 260px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.ci-role-routing .routing-audit li {
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  background: var(--ci-surface-2);
+  border: 1px solid var(--ci-border);
+  font-size: 12px;
+}
+
+.ci-audit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ==========================================================================
+   10. CLINICAL DATA ENTRY, PROFILE & FUNCTIONAL PAGES (SECTION 9)
+   ========================================================================== */
+
+/* Health Data Entry */
+.ci-app-shell .studio-health-form.ci-health-entry {
+  width: min(100%, 1080px);
+  margin-inline: auto;
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.ci-app-shell .ci-health-entry .health-entry-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 2px 2px 4px;
+  margin: 0;
+}
+
+.ci-app-shell .ci-health-entry .studio-form-title {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  color: var(--ci-heading) !important;
+  margin: 2px 0 !important;
+  line-height: 1.3 !important;
+}
+
+.ci-app-shell .ci-health-entry .studio-form-subtitle {
+  font-size: 12.5px;
+  color: var(--ci-muted);
+  margin: 0;
+  line-height: 1.45;
+}
+
+.ci-app-shell .health-entry-progress.ci-entry-progress-pill {
+  position: static;
+  display: inline-flex !important;
+  align-items: baseline;
+  gap: 5px;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--ci-soft-blue);
+  border: 1px solid color-mix(in srgb, var(--ci-blue) 24%, transparent);
+  color: var(--ci-blue-text);
+}
+
+.ci-app-shell .health-entry-progress.ci-entry-progress-pill strong {
+  font: 700 13px var(--ci-font);
+  color: var(--ci-blue-text);
+}
+
+.ci-app-shell .health-entry-progress.ci-entry-progress-pill strong small {
+  font: 600 12px var(--ci-font);
+  color: var(--ci-blue-text);
+}
+
+.ci-app-shell .health-entry-progress.ci-entry-progress-pill > span {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--ci-blue-text);
+}
+
+.ci-app-shell .model-prediction {
+  padding: 13px 16px;
+  border-radius: var(--ci-radius);
+  border: 1px solid var(--ci-border);
+  border-left: 3px solid var(--ci-blue);
+  background: var(--ci-surface);
+  box-shadow: var(--ci-shadow);
+}
+
+.ci-app-shell .model-prediction .model-prediction-heading h3 {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ci-heading);
+}
+
+.ci-app-shell .model-prediction .model-prediction-result {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ci-blue-text);
+  margin: 4px 0;
+}
+
+.ci-app-shell .model-prediction .model-prediction-description,
+.ci-app-shell .model-prediction-warnings {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ci-text);
+}
+
+.ci-app-shell .health-entry-group {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: var(--ci-radius);
+  border: 1px solid var(--ci-border);
+  background: var(--ci-surface);
+  box-shadow: var(--ci-shadow);
+}
+
+.ci-app-shell .health-entry-group-heading {
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ci-border);
+}
+
+.ci-app-shell .health-entry-group-heading > span {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--ci-soft-blue);
+  color: var(--ci-blue-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ci-app-shell .health-entry-group-heading h3 {
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--ci-heading);
+}
+
+.ci-app-shell .health-entry-group-heading > svg {
+  color: var(--ci-blue);
+  font-size: 17px;
+}
+
+.ci-app-shell .health-entry-group .form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ci-app-shell .studio-health-field {
+  gap: 5px;
+}
+
+.ci-app-shell .studio-field-label {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: var(--ci-heading) !important;
+  transform: none !important;
+}
+
+.ci-app-shell .studio-field-control {
+  min-height: 40px;
+  border-radius: var(--ci-radius-sm);
+  border: 1px solid var(--ci-border);
+  background: var(--ci-surface-2);
+}
+
+.ci-app-shell .studio-field-control:focus-within {
+  background: var(--ci-surface);
+  border-color: var(--ci-primary);
+  box-shadow: 0 0 0 3px var(--ci-soft-blue);
+}
+
+.ci-app-shell .studio-field-icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 22px;
+  color: var(--ci-blue);
+  border-right: 1px solid var(--ci-border);
+  font-size: 14px;
+}
+
+.ci-app-shell .studio-field-control .studio-input {
+  min-height: 38px !important;
+  height: 38px;
+  padding: 6px 10px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 13.5px;
+  color: var(--ci-heading) !important;
+}
+
+.ci-app-shell .studio-bmi-result {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: var(--ci-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--ci-blue) 22%, var(--ci-border));
+  background: var(--ci-soft-blue);
+  color: var(--ci-blue-text);
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.ci-app-shell .ci-health-entry > .studio-health-field {
+  padding: 13px 16px;
+  border-radius: var(--ci-radius);
+  border: 1px solid var(--ci-border);
+  background: var(--ci-surface);
+  box-shadow: var(--ci-shadow);
+}
+
+.ci-app-shell .health-save-area {
+  margin-top: 2px !important;
+  padding: 12px 16px !important;
+  border-radius: var(--ci-radius) !important;
+  border: 1px solid var(--ci-border);
+  background: var(--ci-surface);
+}
+
+/* Patient Profile — Compact Medical Record */
+.ci-app-shell .studio-profile-page {
+  width: min(100%, 1080px);
+  margin-inline: auto;
+}
+
+.ci-app-shell .studio-profile-card {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  padding: 16px 18px !important;
+  gap: 0 14px !important;
+  background: var(--ci-surface) !important;
+  border: 1px solid var(--ci-border) !important;
+  border-radius: var(--ci-radius) !important;
+  box-shadow: var(--ci-shadow) !important;
+}
+
+.ci-app-shell .studio-profile-card > .profile-page-header {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 0 !important;
+  min-height: 76px;
+  align-items: center;
+}
+
+.ci-app-shell .profile-page-header h2 {
+  font-size: 20px !important;
+  font-weight: 700;
+  margin: 2px 0 !important;
+  color: var(--ci-heading) !important;
+}
+
+.ci-app-shell .profile-page-header p {
+  font-size: 12.5px !important;
+  margin: 2px 0 8px !important;
+  color: var(--ci-muted) !important;
+}
+
+.ci-app-shell .profile-mode-switch {
+  margin-top: 4px;
+  padding: 2px;
+  background: var(--ci-surface-2);
+  border-color: var(--ci-border);
+}
+
+.ci-app-shell .profile-mode-switch button {
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ci-app-shell .profile-mode-switch button[aria-pressed="true"] {
+  background: var(--ci-soft-blue);
+  color: var(--ci-blue-text);
+}
+
+.ci-app-shell .profile-photo-section {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0 !important;
+  margin: 0;
+  align-self: center;
+}
+
+.ci-app-shell .patient-photo-box {
+  width: 72px !important;
+  height: 84px !important;
+  min-height: 0;
+  border-radius: 12px !important;
+  transform: none !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  border: 1px solid var(--ci-border) !important;
+  background: var(--ci-soft-blue) !important;
+  overflow: hidden;
+}
+
+.ci-app-shell .photo-placeholder {
+  background: transparent;
+  border: 0;
+  color: var(--ci-blue-text);
+}
+.ci-app-shell .photo-placeholder > svg { font-size: 22px; color: var(--ci-blue); }
+.ci-app-shell .photo-placeholder :is(strong, span, small),
+.ci-app-shell .photo-note,
+.ci-app-shell .profile-masthead-seal {
+  display: none !important;
+}
+
+.ci-app-shell .studio-profile-card > :not(.profile-photo-section):not(.profile-page-header) {
+  grid-column: 1 / -1;
+}
+
+.ci-app-shell .profile-section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border: 0;
+  border-block: 1px solid var(--ci-border);
+  border-radius: 0;
+  padding: 8px 0;
+  margin: 12px 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ci-app-shell .profile-section-nav button {
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ci-muted);
+  font-size: 12.5px;
+  font-weight: 550;
+}
+
+.ci-app-shell .profile-section-nav button[aria-pressed="true"] {
+  background: var(--ci-soft-blue);
+  color: var(--ci-blue-text);
+  font-weight: 650;
+}
+
+.ci-app-shell .profile-section-nav button > span {
+  display: none;
+}
+
+.ci-app-shell .studio-profile-section {
+  margin: 0 !important;
+  padding: 4px 0 12px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.ci-app-shell .studio-profile-section[hidden] {
+  display: none !important;
+}
+
+.ci-app-shell .studio-profile-section .profile-section-title {
+  font-size: 15.5px;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  border-color: var(--ci-border);
+  color: var(--ci-heading);
+}
+
+.ci-app-shell .profile-save-area {
+  padding: 12px 0 0 !important;
+  margin-top: 4px;
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid var(--ci-border) !important;
+  border-radius: 0 !important;
+}
+
+/* Functional Workspaces: Analytics, Care Plan, Admin Views & Confirm Dialog */
+.ci-app-shell :is(.workspace-intro, .patient-function-intro, .coordination-intro, .care-team-intro, .care-hero-v6) {
+  padding: 14px 18px !important;
+  min-height: 0;
+  border-radius: var(--ci-radius) !important;
+}
+
+.ci-app-shell :is(.workspace-intro h2, .patient-function-intro h2, .patient-function-title, .section-title, .care-hero-main h2, .measurement-page-intro h2) {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  color: var(--ci-heading) !important;
+}
+
+.ci-app-shell :is(.care-scene.compact, .workspace-intro > .care-scene, .care-scene.small, .compact.care-scene) {
+  display: none;
+}
+
+.ci-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(11, 17, 32, 0.62);
+  z-index: 1500;
+  backdrop-filter: blur(4px);
+}
+
+.ci-confirm {
+  width: min(460px, 100%);
+  padding: 20px;
+  background: var(--ci-surface);
+  border: 1px solid var(--ci-border);
+  border-radius: 16px;
+  box-shadow: var(--ci-shadow-modal);
+  color: var(--ci-text);
+}
+
+.ci-confirm header,
+.ci-confirm footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ci-confirm h2 {
+  font-size: 18px;
+  margin: 0;
+  color: var(--ci-heading);
+}
+
+.ci-confirm header > button {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ci-border);
+  background: var(--ci-surface-2);
+  color: var(--ci-muted);
+  height: 32px;
+  width: 32px;
+  border-radius: 8px;
+}
+
+.ci-confirm p {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ci-muted);
+  margin: 12px 0 16px;
+}
+
+.ci-confirm blockquote {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--ci-primary);
+  border-radius: 6px;
+  background: var(--ci-surface-2);
+  font-size: 13px;
+  color: var(--ci-heading);
+}
+
+.ci-confirm footer {
+  justify-content: flex-end;
+}
+
+/* ==========================================================================
+   11. AUTHENTICATION SCREENS (LOGIN, REGISTER, FORGOT)
+   ========================================================================== */
+
+body:has(.ci-auth) {
+  background:
+    radial-gradient(ellipse at 15% 10%, rgba(37, 99, 235, 0.12), transparent 60%),
+    radial-gradient(ellipse at 85% 85%, rgba(13, 148, 136, 0.12), transparent 55%),
+    var(--ci-bg);
+}
+
+:root[data-doctis-theme="dark"] body:has(.ci-auth) {
+  background: var(--ci-bg) !important;
+}
+
+.ci-auth.doctis-auth-page {
+  display: grid;
+  grid-template-columns: 45% 55%;
+  width: min(1120px, 92%);
+  min-height: 640px;
+  margin: 4vh auto;
+  border-radius: 20px;
+  background: var(--ci-surface);
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.12);
+  border: 1px solid var(--ci-border);
+}
+
+.ci-auth .ci-auth-brand {
+  position: relative;
+  padding: 26px 28px 18px;
+  min-height: 640px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  background: linear-gradient(145deg, #dbeafe, #ccfbf1 65%, #e0f2fe);
+  color: #0f172a;
+  overflow: hidden;
+}
+
+:root[data-doctis-theme="dark"] .ci-auth .ci-auth-brand {
+  background: linear-gradient(145deg, #0f2942, #11223b 65%, #13333e);
+  color: #f1f5f9;
+}
+
+.ci-auth-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  z-index: 2;
+  text-decoration: none;
+  color: inherit;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.ci-auth-logo > span {
+  display: grid;
+  place-items: center;
+  background: #2563eb;
+  color: #ffffff;
+  border-radius: 11px;
+  width: 38px;
+  height: 38px;
+  font-size: 20px;
+}
+
+.ci-auth-logo small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  margin-top: 2px;
+  opacity: 0.78;
+  font-weight: 700;
+}
+
+.ci-auth-copy {
+  position: relative;
+  z-index: 2;
+  margin-top: 24px;
+}
+
+.ci-auth-copy .ci-eyebrow {
+  color: #1d4ed8;
+}
+:root[data-doctis-theme="dark"] .ci-auth-copy .ci-eyebrow {
+  color: #60a5fa;
+}
+
+.ci-auth-copy h2 {
+  font-size: 28px;
+  color: inherit;
+  line-height: 1.32;
+  letter-spacing: -0.03em;
+  margin: 8px 0;
+}
+
+.ci-auth-copy h2 em {
+  font-style: normal;
+  color: #0d9488;
+}
+:root[data-doctis-theme="dark"] .ci-auth-copy h2 em {
+  color: #2dd4bf;
+}
+
+.ci-auth-copy > p {
+  font-size: 12.5px;
+  line-height: 1.65;
+  max-width: 310px;
+  opacity: 0.86;
+}
+
+.ci-auth-photo {
+  position: relative;
+  flex: 1;
+  min-height: 300px;
+  margin: 10px -10px 0;
+}
+
+.ci-auth-photo > img {
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-46%);
+  height: 360px;
+  width: 280px;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  z-index: 1;
+}
+
+.ci-photo-orbit {
+  position: absolute;
+  width: 270px;
+  height: 270px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.18);
+  left: 50%;
+  top: 16px;
+  transform: translateX(-50%);
+}
+
+.ci-photo-label {
+  position: absolute;
+  z-index: 2;
+  bottom: 14px;
+  left: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.9);
+  color: #0f172a;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+.ci-photo-label > svg { color: #0d9488; font-size: 20px; }
+.ci-photo-label span { font-size: 11.5px; color: #334155; }
+.ci-photo-label strong { display: block; font-size: 12px; color: #0f172a; margin-top: 2px; }
+.ci-auth-brand > footer { position: relative; z-index: 2; font-size: 11.5px; opacity: 0.78; margin-top: 12px; }
+
+.ci-auth .doctis-auth-form-panel {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 68px 40px 30px;
+  background: var(--ci-surface);
+}
+
+.ci-auth .auth-form-card {
+  max-width: 400px;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  width: 100%;
+}
+
+.ci-auth .auth-header {
+  text-align: left;
+  margin-bottom: 20px;
+}
+
+.ci-auth .auth-header h1 {
+  font-size: 25px;
+  font-weight: 750;
+  color: var(--ci-heading);
+  margin: 8px 0;
+}
+
+.ci-auth .auth-header p {
+  font-size: 13px;
+  color: var(--ci-muted);
+  line-height: 1.65;
+}
+
+.ci-auth .premium-auth-theme {
+  position: absolute;
+  right: 22px;
+  top: 18px;
+}
+
+.ci-auth .doc-field { margin-bottom: 14px; }
+.ci-auth .doc-label { font-size: 12.5px; font-weight: 600; color: var(--ci-heading); margin-bottom: 6px; }
+.ci-auth .doc-input { min-height: 42px; border-radius: 9px; font-size: 13.5px; padding-right: 40px; }
+
+.ci-auth .auth-submit-btn {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ci-action);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 650;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.22);
+}
+
+.ci-auth .auth-submit-btn:hover { background: var(--ci-action-hover); }
+.ci-auth .auth-link { color: var(--ci-blue-text); background: transparent; border: 0; font-size: 12.5px; }
+.ci-auth-register.doctis-auth-page { grid-template-columns: 38% 62%; align-items: start; }
+.ci-auth-register .ci-auth-brand { position: sticky; top: 0; height: 740px; }
+.ci-auth-register .doctis-auth-form-panel { padding: 64px 28px 28px; }
+.ci-auth-register .auth-form-card { max-width: 560px; }
+
+.workspace-loading {
+  font-family: var(--ci-font);
+  background: var(--ci-bg);
+  color: var(--ci-heading);
+}
+.workspace-loading p { color: var(--ci-muted); }
+.workspace-loading button { background: var(--ci-action); }
+
+/* ==========================================================================
+   12. RESPONSIVE BREAKPOINTS (1920, 1440, 1366, 1024, 768, 390)
+   ========================================================================== */
+
+/* Laptop 1366x768 & Narrow Desktop */
+@media (max-width: 1380px) and (min-width: 1181px) {
+  :root {
+    --ci-sidebar: 208px;
+  }
+  .ci-app-shell :is(.studio-content, .role-workspace-content),
+  .ci-role-routing .routing-workspace {
+    padding: 12px 16px 16px;
+  }
+  .ci-anatomy-visual {
+    height: 224px;
+  }
+  .ci-anatomy-visual > img {
+    height: 218px;
+  }
+  .ci-primary-chart .measurement-plot {
+    height: 196px !important;
+  }
+}
+
+/* Tablet Landscape (1024x768 - 1180px) */
+@media (max-width: 1180px) {
+  .ci-app-shell .ci-topbar > a,
+  .ci-app-shell .ci-topbar .doctor-profile > div:last-child,
+  .ci-app-shell .ci-topbar .admin-topbar-user > div:last-child {
+    display: none;
+  }
+
+  .ci-patient-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .ci-anatomy-card {
+    grid-column: span 4;
+  }
+  .ci-patient-center {
+    grid-column: span 8;
+  }
+  .ci-patient-rail {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ci-clinician-top {
+    grid-template-columns: minmax(0, 7fr) minmax(210px, 5fr);
+  }
+  .ci-doctor-assist {
+    display: none;
+  }
+  .ci-doctor-workgrid {
+    grid-template-columns: minmax(0, 6.5fr) minmax(220px, 5.5fr);
+  }
+  .ci-doctor-workgrid > .ci-card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .ci-admin-analytics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Avoid two large sidebars squeezing DOCTIS AI on 1024px */
+  .ci-app-shell .ai-workspace {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+  .ci-app-shell .conversation-frame {
+    grid-template-columns: 230px minmax(0, 1fr);
+  }
+  .ci-role-routing .ci-routing-master-detail {
+    grid-template-columns: minmax(260px, 38%) minmax(0, 1fr);
+  }
+  .ci-detail-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tablet Portrait & Mobile Drawer Navigation (<= 900px, covers 768x1024) */
+@media (max-width: 900px) {
+  .ci-app-shell :is(.studio-sidebar, .doctor-sidebar, .admin-sidebar, .premium-routing-side) {
+    transform: translateX(-100%);
+    width: 240px !important;
+    min-width: 240px !important;
+    box-shadow: 12px 0 48px rgba(15, 23, 42, 0.22) !important;
+    z-index: 90;
+    transition: transform var(--ci-normal);
+  }
+
+  .ci-app-shell.role-menu-open :is(.doctor-sidebar, .admin-sidebar),
+  .ci-app-shell .studio-sidebar.is-open,
+  .ci-role-routing[data-menu-open="true"] .premium-routing-side {
+    transform: none;
+  }
+
+  .ci-app-shell :is(.studio-main-shell, .doctor-main, .admin-main, .premium-routing-main) {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+
+  .ci-app-shell .ci-topbar:is(.studio-topbar, .role-topbar, .admin-topbar, .conversation-page-heading, .premium-routing-top) {
+    padding: 8px 14px;
+    height: 56px;
+    min-height: 56px;
+  }
+
+  .ci-app-shell .role-menu-toggle,
+  .ci-role-routing .premium-routing-menu {
+    display: inline-grid;
+    place-items: center;
+    min-width: 34px;
+    height: 34px;
+    margin: 0;
+    border-radius: 8px;
+    border: 1px solid var(--ci-border);
+    background: var(--ci-surface-2);
+    color: var(--ci-heading);
+  }
+
+  .ci-app-shell .ci-collapse-btn {
+    display: none;
+  }
+
+  .ci-app-shell .ci-topbar > .role-menu-toggle {
+    order: -1;
+  }
+
+  .ci-app-shell .ci-topbar > div:not(.role-header-tools):not(.studio-topbar-actions):not(.ci-routing-top-tools) {
+    flex: 1;
+  }
+
+  .ci-app-shell .ci-topbar :is(.doctor-profile, .admin-topbar-user, .conversation-account) {
+    display: none;
+  }
+
+  .ci-app-shell :is(.studio-content, .role-workspace-content),
+  .ci-role-routing .routing-workspace {
+    padding: 14px;
+  }
+
+  .ci-summary-kpis,
+  .ci-role-routing .premium-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ci-role-routing .ci-routing-master-detail,
+  .ci-routing-support,
+  .ci-role-bottom,
+  .ci-admin-bottom,
+  .ci-patient-secondary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ci-detail-panel {
+    position: static;
+  }
+
+  .ci-app-shell .ai-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    height: calc(100dvh - 84px);
+  }
+
+  .ci-auth.doctis-auth-page {
+    width: 96%;
+    grid-template-columns: 42% 58%;
+  }
+}
+
+/* Mobile (<= 760px, covers 390x844) */
+@media (max-width: 760px) {
+  .ci-app-shell .conversation-frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .ci-app-shell .ci-topbar h1 {
+    font-size: 16.5px !important;
+  }
+
+  .ci-app-shell :is(.studio-content, .role-workspace-content),
+  .ci-role-routing .routing-workspace {
+    padding: 12px;
+  }
+
+  .ci-app-shell .studio-experience-controls .studio-control-simple,
+  .ci-app-shell .ci-topbar .studio-topbar-user {
+    display: none;
+  }
+
+  .ci-dashboard-greeting {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .ci-patient-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .ci-anatomy-card,
+  .ci-patient-center,
+  .ci-patient-rail {
+    grid-column: 1 / -1;
+  }
+  .ci-patient-center {
+    grid-row: 1;
+  }
+  .ci-patient-rail {
+    grid-template-columns: 1fr;
+  }
+
+  .ci-clinician-top,
+  .ci-doctor-workgrid,
+  .ci-admin-analytics .premium-operations-grid,
+  .ci-app-shell .health-entry-group .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ci-clinician-top > .ci-month-card {
+    display: none;
+  }
+
+  .ci-donut-layout {
+    grid-template-columns: 124px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .ci-detail-summary-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .ci-role-routing .coord-tabs {
+    display: flex;
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+  .ci-role-routing .coord-tabs button {
+    flex-shrink: 0;
+  }
+
+  .patient-welcome-page.ci-welcome-v5 .ci-welcome-card {
+    padding: 22px 18px;
+  }
+
+  .ci-auth.doctis-auth-page {
+    width: 100%;
+    margin: 0;
+    border-radius: 0;
+    grid-template-columns: 1fr;
+    min-height: 100dvh;
+    border: 0;
+  }
+  .ci-auth .ci-auth-brand {
+    min-height: 220px;
+    height: auto;
+    padding: 20px;
+    position: relative;
+  }
+  .ci-auth-copy { margin-top: 16px; max-width: 62%; }
+  .ci-auth-copy h2 { font-size: 21px; }
+  .ci-auth-photo { position: absolute; right: -8px; bottom: 0; min-height: 0; height: 200px; width: 42%; margin: 0; }
+  .ci-auth-photo > img { height: 210px; width: 165px; bottom: 0; transform: translateX(-50%); }
+  .ci-photo-orbit { width: 170px; height: 170px; top: 20px; }
+  .ci-photo-label, .ci-auth-brand > footer { display: none; }
+  .ci-auth .doctis-auth-form-panel { padding: 66px 20px 26px; }
+
+  .ci-app-shell .studio-profile-card {
+    padding: 14px !important;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 0 12px !important;
+  }
+  .ci-app-shell .patient-photo-box {
+    width: 60px !important;
+    height: 72px !important;
+  }
+  .ci-app-shell .profile-section-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .ci-app-shell .profile-section-nav button {
+    flex-shrink: 0;
+  }
+}
+
+/* ==========================================================================
+   13. MOTION & ACCESSIBILITY GUARDRAILS (SECTION 15 & 16)
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  .ci-card {
+    animation: ci-card-arrive 180ms ease-out both;
+  }
+  @keyframes ci-card-arrive {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.ci-app-shell, .ci-auth, .patient-welcome-page) *,
+  :is(.ci-app-shell, .ci-auth, .patient-welcome-page) *::before,
+  :is(.ci-app-shell, .ci-auth, .patient-welcome-page) *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { MonthCard } from "./ClinicalShell";
-import { ClinicalCapacityChart, ClinicalDonut } from "./ClinicalCharts";
+import { ClinicalSparkline, MonthCard } from "./ClinicalShell";
+import { ClinicalBars, ClinicalCapacityChart, ClinicalDonut } from "./ClinicalCharts";
 
 test("calendar counts saved appointments only and changes the displayed month",()=>{
   const date=new Date(), nextMonth=new Date(date.getFullYear(),date.getMonth()+1,12,10);
@@ -25,4 +25,14 @@ test("capacity chart retains reservations and limits without inventing missing c
   rerender(<ClinicalCapacityChart counters={[{doctorId:"unknown",shiftKey:"unknown",capacityUnits:4}]}/>);
   expect(screen.queryByRole("img")).toBeNull();
   expect(screen.getByText("Chưa có số liệu công suất theo ca")).toBeTruthy();
+});
+test("sparkline only renders when at least two real numeric readings exist",()=>{
+  const {container,rerender}=render(<ClinicalSparkline values={[105]}/>);
+  expect(container.querySelector("svg")).toBeNull();
+  rerender(<ClinicalSparkline values={[98,105,101]}/>);
+  expect(container.querySelector("svg.ci-sparkline path")).not.toBeNull();
+});
+test("bar chart switches to horizontal layout when doctor names are long",()=>{
+  const {container}=render(<ClinicalBars rows={[{name:"doctor-family-a",value:3},{name:"doctor-hoanmy-a",value:2}]}/>);
+  expect(container.querySelector(".ci-bar-chart.is-horizontal")).not.toBeNull();
 });

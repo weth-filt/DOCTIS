@@ -736,7 +736,7 @@ export default function DoctorDashboard() {
         )
       );
     } catch (err) {
-      alert(err.response?.data?.msg || "Không thể tải cuộc trò chuyện.");
+      if (isChatActive(patientId)) alert(err.response?.data?.msg || "Không thể tải cuộc trò chuyện.");
     } finally {
       if (isChatActive(patientId)) setMessageLoading(false);
     }
@@ -1203,12 +1203,17 @@ export default function DoctorDashboard() {
               </div>
 
               <div className="conversation-search">
-                <FaSearch />
+                <FaSearch aria-hidden="true" />
                 <input
                   value={messageSearch}
                   onChange={(e) => setMessageSearch(e.target.value)}
                   placeholder="Tìm bệnh nhân..."
                 />
+                {messageSearch && (
+                  <button type="button" aria-label="Xóa tìm kiếm" onClick={() => setMessageSearch("")}>
+                    <FaTimes aria-hidden="true" />
+                  </button>
+                )}
               </div>
 
               <div className="conversation-contacts">
@@ -1338,81 +1343,85 @@ export default function DoctorDashboard() {
                     )}
                   </div>
 
-                  {messageAttachment && (
-                    <div className="message-attachment-preview">
-                      <div className="attachment-preview-icon">
-                        {messageAttachment.type.startsWith("image/") ? (
-                          <FaImage />
-                        ) : (
-                          <FaFileAlt />
+                  <ConversationNotice viewport={messageViewport} />
+                  <div className="conversation-composer">
+                    {messageAttachment && (
+                      <div className="message-attachment-preview">
+                        <div className="attachment-preview-icon">
+                          {messageAttachment.type.startsWith("image/") ? (
+                            <FaImage />
+                          ) : (
+                            <FaFileAlt />
+                          )}
+                        </div>
+
+                        <div className="attachment-preview-info">
+                          <strong>{messageAttachment.name}</strong>
+                          <span>{formatFileSize(messageAttachment.size)}</span>
+                        </div>
+
+                        {messageAttachment.type.startsWith("image/") && (
+                          <img
+                            src={messageAttachment.dataUrl}
+                            alt={messageAttachment.name}
+                          />
                         )}
-                      </div>
 
-                      <div className="attachment-preview-info">
-                        <strong>{messageAttachment.name}</strong>
-                        <span>{formatFileSize(messageAttachment.size)}</span>
+                        <button
+                          type="button"
+                          onClick={removeMessageAttachment}
+                          title="Bỏ tệp đính kèm"
+                        >
+                          <FaTimes />
+                        </button>
                       </div>
+                    )}
 
-                      {messageAttachment.type.startsWith("image/") && (
-                        <img
-                          src={messageAttachment.dataUrl}
-                          alt={messageAttachment.name}
-                        />
-                      )}
+                    <div className="conversation-input">
+                      <button
+                        type="button"
+                        className="conversation-attach"
+                        onClick={() => messageAttachmentInputRef.current?.click()}
+                        title="Gửi ảnh hoặc tệp"
+                        aria-label="Gửi ảnh hoặc tệp"
+                      >
+                        <FaPaperclip />
+                      </button>
+
+                      <input
+                        ref={messageAttachmentInputRef}
+                        type="file"
+                        hidden
+                        accept="image/*,.pdf,.txt,.doc,.docx,.xls,.xlsx"
+                        onChange={handleMessageAttachmentChange}
+                      />
+
+                      <textarea
+                        rows={1}
+                        value={messageText}
+                        onChange={(e) => setMessageText(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && !e.shiftKey) {
+                            e.preventDefault();
+                            sendMessage();
+                          }
+                        }}
+                        placeholder={`Nhắn tin cho ${getPatientName(selectedChat)}...`}
+                      />
 
                       <button
                         type="button"
-                        onClick={removeMessageAttachment}
-                        title="Bỏ tệp đính kèm"
+                        className="conversation-send"
+                        disabled={
+                          sendingMessage ||
+                          (!messageText.trim() && !messageAttachment)
+                        }
+                        onClick={sendMessage}
+                        title="Gửi"
                       >
-                        <FaTimes />
+                        <FaPaperPlane />
                       </button>
                     </div>
-                  )}
-
-                  <ConversationNotice viewport={messageViewport} />
-                  <div className="conversation-input">
-                    <button
-                      type="button"
-                      className="conversation-attach"
-                      onClick={() => messageAttachmentInputRef.current?.click()}
-                      title="Gửi ảnh hoặc tệp"
-                      aria-label="Gửi ảnh hoặc tệp"
-                    >
-                      <FaPaperclip />
-                    </button>
-
-                    <input
-                      ref={messageAttachmentInputRef}
-                      type="file"
-                      hidden
-                      accept="image/*,.pdf,.txt,.doc,.docx,.xls,.xlsx"
-                      onChange={handleMessageAttachmentChange}
-                    />
-
-                    <textarea
-                      value={messageText}
-                      onChange={(e) => setMessageText(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && !e.shiftKey) {
-                          e.preventDefault();
-                          sendMessage();
-                        }
-                      }}
-                      placeholder={`Nhắn tin cho ${getPatientName(selectedChat)}...`}
-                    />
-
-                    <button
-                      className="conversation-send"
-                      disabled={
-                        sendingMessage ||
-                        (!messageText.trim() && !messageAttachment)
-                      }
-                      onClick={sendMessage}
-                      title="Gửi"
-                    >
-                      <FaPaperPlane />
-                    </button>
                   </div>
                 </>
               )}

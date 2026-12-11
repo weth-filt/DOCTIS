@@ -2498,12 +2498,20 @@ export default function Dashboard() {
 
         {menu === "health" && (
           <motion.div
-            className="studio-health-form"
+            className="studio-health-form ci-health-entry"
             initial={false}
             data-save-state={healthSaveFeedback?.type || "idle"}
           >
+            <div className="health-entry-intro">
+              <div>
+                <span className="patient-function-kicker">GHI NHẬN LÂM SÀNG</span>
+                <h2 className="studio-form-title">Ghi nhận chỉ số sức khỏe</h2>
+                <p className="studio-form-subtitle">Nhập đúng đơn vị từ thiết bị đo. Dữ liệu chỉ được ghi vào lịch sử khi lưu thành công.</p>
+              </div>
+              <div className="health-entry-progress ci-entry-progress-pill"><strong className="ci-tabular">{enteredCount}<small>/5</small></strong><span>chỉ số đã nhập</span></div>
+            </div>
+
             <ModelPrediction health={latest} />
-            <div className="health-entry-intro"><div><span className="patient-function-kicker">Ghi nhận / Sức khỏe mỗi ngày</span><h2 className="studio-form-title">Lắng nghe cơ thể,<br/><em>từng chỉ số nhỏ.</em></h2><p className="studio-form-subtitle">Nhập kết quả bạn vừa đo. Dữ liệu chỉ được ghi nhận khi lưu thành công.</p></div><div className="health-entry-progress"><svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="38"/><motion.circle cx="45" cy="45" r="38" initial={false} animate={{strokeDashoffset:238.76*(1-enteredCount/5)}} transition={{duration:reducedMotion ? 0 : .25}}/></svg><strong>{enteredCount}<small>/5</small></strong><span>trường đã nhập</span></div></div>
 
             <section className="health-entry-group"><div className="health-entry-group-heading"><span>01</span><div><h3>Thể trạng</h3><p>Chiều cao và cân nặng để tính BMI.</p></div><FaRulerVertical aria-hidden="true" /></div><div className="form-grid">
               <HealthInput

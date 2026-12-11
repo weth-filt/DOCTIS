@@ -1,6 +1,6 @@
 import { ClinicalAIEmblem } from "../clinical/ClinicalShell";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { FiActivity, FiAlertCircle, FiArrowUp, FiCamera, FiCheck, FiClock, FiDownload, FiEdit2, FiFileText, FiMenu, FiMessageSquare, FiPaperclip, FiPlus, FiRefreshCw, FiTrash2, FiX } from "react-icons/fi";
+import { FiActivity, FiAlertCircle, FiArrowUp, FiCamera, FiCheck, FiClock, FiDownload, FiEdit2, FiFileText, FiMenu, FiMessageSquare, FiPaperclip, FiPlus, FiRefreshCw, FiSidebar, FiTrash2, FiX } from "react-icons/fi";
 import API from "../../services/api";
 import { ConversationNotice } from "../ConversationViewport";
 import { useConversationMotion } from "../ConversationMotion";
@@ -97,6 +97,7 @@ export default function AIWorkspace({ active = true }) {
   const [composerError, setComposerError] = useState("");
   const [notice, setNotice] = useState("");
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyCollapsed, setHistoryCollapsed] = useState(false);
   const [renameTarget, setRenameTarget] = useState(null);
   const [renameTitle, setRenameTitle] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -195,7 +196,7 @@ export default function AIWorkspace({ active = true }) {
     const node = inputRef.current;
     if (!node || !active) return;
     node.style.height = "auto";
-    node.style.height = `${Math.min(node.scrollHeight || 48, 144)}px`;
+    node.style.height = `${Math.min(Math.max(node.scrollHeight || 38, 38), 136)}px`;
   }, [input, active]);
   useLayoutEffect(() => {
     const node = bodyRef.current;
@@ -412,10 +413,10 @@ export default function AIWorkspace({ active = true }) {
     {removable && <button type="button" className="aiw-attachment-remove" disabled={sending} onClick={() => removeAttachment(attachment.localId)} aria-label={`Bỏ tệp ${attachment.name}`}><FiX aria-hidden="true" /></button>}
   </div>;
 
-  return <section className="ai-workspace" hidden={!active} data-reduced-motion={reduced} aria-label="Trợ lý AI và lịch sử trò chuyện">
+  return <section className="ai-workspace" hidden={!active} data-reduced-motion={reduced} data-history-collapsed={Boolean(historyCollapsed && !mobile)} aria-label="Trợ lý AI và lịch sử trò chuyện">
     {historyOpen && mobile && <button type="button" className="aiw-history-backdrop" tabIndex={-1} aria-label="Đóng lịch sử trò chuyện" onClick={() => setHistoryOpen(false)} />}
-    <aside id={historyId} ref={historyRef} className={`aiw-history ${historyOpen ? "is-open" : ""}`} aria-label="Lịch sử trò chuyện" aria-hidden={mobile && !historyOpen ? true : undefined} inert={mobile && !historyOpen ? true : undefined} role={mobile && historyOpen ? "dialog" : undefined} aria-modal={mobile && historyOpen ? true : undefined}>
-      <div className="aiw-history-heading"><span><FiClock aria-hidden="true" /> Lịch sử trò chuyện</span><button className="aiw-icon-button aiw-history-close" type="button" onClick={() => setHistoryOpen(false)} aria-label="Đóng danh sách lịch sử"><FiX aria-hidden="true" /></button></div>
+    <aside id={historyId} ref={historyRef} className={`aiw-history ${historyOpen ? "is-open" : ""}`} aria-label="Lịch sử trò chuyện" aria-hidden={(mobile && !historyOpen) || (!mobile && historyCollapsed) ? true : undefined} inert={(mobile && !historyOpen) || (!mobile && historyCollapsed) ? true : undefined} role={mobile && historyOpen ? "dialog" : undefined} aria-modal={mobile && historyOpen ? true : undefined}>
+      <div className="aiw-history-heading"><span><FiClock aria-hidden="true" /> Lịch sử hội thoại</span><div className="aiw-history-head-actions">{!mobile && <button className="aiw-icon-button aiw-history-collapse" type="button" onClick={() => setHistoryCollapsed(true)} aria-label="Thu gọn thanh lịch sử" title="Thu gọn lịch sử"><FiSidebar aria-hidden="true" /></button>}<button className="aiw-icon-button aiw-history-close" type="button" onClick={() => setHistoryOpen(false)} aria-label="Đóng danh sách lịch sử"><FiX aria-hidden="true" /></button></div></div>
       <button type="button" className="aiw-new-button" onClick={startNew} disabled={sending || preparing}><FiPlus aria-hidden="true" /> Cuộc trò chuyện mới</button>
       <div className="aiw-history-list" aria-busy={listLoading}>
         {listLoading && !conversations.length && <p className="aiw-muted" role="status">Đang tải lịch sử…</p>}
@@ -431,30 +432,34 @@ export default function AIWorkspace({ active = true }) {
     </aside>
 
     <div className="aiw-chat">
-      <header className="aiw-chat-header"><button ref={historyToggleRef} type="button" className="aiw-icon-button aiw-history-toggle" aria-label="Mở lịch sử trò chuyện" aria-expanded={historyOpen} aria-controls={historyId} onClick={() => setHistoryOpen(true)}><FiMenu aria-hidden="true" /></button><span className="aiw-brand-icon" aria-hidden="true"><FiActivity /></span><div><span className="aiw-eyebrow">DOCTIS AI</span><h2>{currentConversation ? conversationTitle(currentConversation.title) : "Trò chuyện mới"}</h2></div><button className="aiw-icon-button aiw-header-new" type="button" aria-label="Bắt đầu cuộc trò chuyện mới" onClick={startNew} disabled={sending || preparing}><FiPlus aria-hidden="true" /></button></header>
+      <header className="aiw-chat-header"><button ref={historyToggleRef} type="button" className="aiw-icon-button aiw-history-toggle" aria-label="Mở lịch sử trò chuyện" aria-expanded={historyOpen} aria-controls={historyId} onClick={() => setHistoryOpen(true)}><FiMenu aria-hidden="true" /></button>{!mobile && historyCollapsed && <button type="button" className="aiw-icon-button aiw-history-expand" aria-label="Hiện thanh lịch sử" title="Hiện lịch sử hội thoại" onClick={() => setHistoryCollapsed(false)}><FiSidebar aria-hidden="true" /></button>}<span className="aiw-brand-icon" aria-hidden="true"><FiActivity /></span><div className="aiw-header-title"><span className="aiw-eyebrow">DOCTIS AI · TRỢ LÝ SỨC KHỎE</span><h2>{currentConversation ? conversationTitle(currentConversation.title) : "Trò chuyện mới"}</h2></div><button className="aiw-icon-button aiw-header-new" type="button" aria-label="Bắt đầu cuộc trò chuyện mới" title="Cuộc trò chuyện mới" onClick={startNew} disabled={sending || preparing}><FiPlus aria-hidden="true" /></button></header>
       {notice && <div className="aiw-notice" role="status">{notice}<button type="button" className="aiw-icon-button" onClick={() => setNotice("")} aria-label="Đóng thông báo"><FiX aria-hidden="true" /></button></div>}
       <div className="aiw-message-pane" ref={bodyRef} role="log" aria-label="Nội dung cuộc trò chuyện" aria-live={messageLoading ? "off" : "polite"} aria-busy={messageLoading} onScroll={event => { const node = event.currentTarget; nearEnd.current = node.scrollHeight - node.scrollTop - node.clientHeight < 96; if (nearEnd.current) setUnread(0); }}>
-        {messageLoading && <div className="aiw-loading-state" role="status"><span className="aiw-spinner" aria-hidden="true" />Đang mở cuộc trò chuyện…</div>}
-        {messageError && <div className="aiw-inline-error" role="alert"><p>{messageError}</p>{currentConversation && <button type="button" disabled={sending} onClick={() => openConversation(currentConversation)}><FiRefreshCw aria-hidden="true" /> Tải lại cuộc trò chuyện</button>}</div>}
-        {!messageLoading && !messageError && !visibleMessages.length && <div className="aiw-welcome"><div className="aiw-welcome-art" aria-hidden="true"><ClinicalAIEmblem/><b>DOCTIS AI</b></div><span className="aiw-eyebrow">Cùng bạn hiểu sức khỏe</span><h3>Chào bạn, mình là DOCTIS.</h3><p>Bạn muốn hỏi điều gì hôm nay? Có thể gửi ảnh kết quả xét nghiệm, đơn thuốc hoặc đặt câu hỏi để chuẩn bị cho buổi khám.</p><div className="aiw-prompts">{WELCOME_PROMPTS.map((prompt, index) => <button key={prompt} type="button" onClick={() => { setInput(prompt); inputRef.current?.focus(); }}><span>0{index + 1}</span>{prompt}<FiArrowUp aria-hidden="true" /></button>)}</div></div>}
-        {!messageLoading && hasOlder && <button className="aiw-older-button" type="button" onClick={loadOlder} disabled={olderLoading}>{olderLoading ? "Đang tải…" : "Tải tin nhắn cũ hơn"}</button>}
-        {!messageLoading && visibleMessages.map(item => <article className={`aiw-message conversation-message ${item.role === "user" ? "is-user" : "is-assistant"} ${item.status === "failed" ? "is-failed" : ""}`} key={item.id}>
-          <div className="aiw-message-label"><span>{item.role === "user" ? "Bạn" : "DOCTIS"}</span>{item.createdAt && <time dateTime={item.createdAt}>{aiDateLabel(item.createdAt, true)}</time>}{item.provider === "records" && <small>Từ hồ sơ đã lưu</small>}</div>
-          <div className="aiw-message-bubble">{item.content && (item.role === "assistant" && item.animate ? <AIResponse message={item} onReveal={followReply} /> : <span className="aiw-message-text">{item.content}</span>)}{item.attachments?.length > 0 && <div className="aiw-message-attachments">{item.attachments.map((attachment, index) => attachmentTile(attachment, conversationId(attachment) || attachment.localId || index))}</div>}</div>
-          {item.optimistic && <small className="aiw-message-state">Đang gửi…</small>}{item.status === "pending" && <small className="aiw-message-state">Đang chờ phản hồi. Bạn có thể tải lại cuộc trò chuyện để cập nhật.</small>}{item.status === "failed" && <small className="aiw-message-state is-error"><FiAlertCircle aria-hidden="true" />{item.errorMessage || "Tin nhắn chưa nhận được phản hồi AI."}</small>}
-        </article>)}
-        {sending && <div className="aiw-thinking" role="status"><span className="aiw-thinking-dots" aria-hidden="true"><i /><i /><i /></span> Đang gửi và chờ phản hồi…</div>}
+        <div className="aiw-message-stream">
+          {messageLoading && <div className="aiw-loading-state" role="status"><span className="aiw-spinner" aria-hidden="true" />Đang mở cuộc trò chuyện…</div>}
+          {messageError && <div className="aiw-inline-error" role="alert"><p>{messageError}</p>{currentConversation && <button type="button" disabled={sending} onClick={() => openConversation(currentConversation)}><FiRefreshCw aria-hidden="true" /> Tải lại cuộc trò chuyện</button>}</div>}
+          {!messageLoading && !messageError && !visibleMessages.length && <div className="aiw-welcome"><div className="aiw-welcome-art" aria-hidden="true"><ClinicalAIEmblem/><b>DOCTIS AI</b></div><h3>Chào bạn, mình là DOCTIS.</h3><p>Trao đổi thông tin tham khảo về chỉ số sức khỏe, chế độ sinh hoạt hoặc chuẩn bị câu hỏi trước buổi khám với bác sĩ.</p><div className="aiw-prompts">{WELCOME_PROMPTS.map(prompt => <button key={prompt} type="button" onClick={() => { setInput(prompt); inputRef.current?.focus(); }}><FiMessageSquare aria-hidden="true" /><span>{prompt}</span><FiArrowUp aria-hidden="true" /></button>)}</div></div>}
+          {!messageLoading && hasOlder && <button className="aiw-older-button" type="button" onClick={loadOlder} disabled={olderLoading}>{olderLoading ? "Đang tải…" : "Tải tin nhắn cũ hơn"}</button>}
+          {!messageLoading && visibleMessages.map(item => <article className={`aiw-message conversation-message ${item.role === "user" ? "is-user" : "is-assistant"} ${item.status === "failed" ? "is-failed" : ""}`} key={item.id}>
+            <div className="aiw-message-label"><span>{item.role === "user" ? "Bạn" : "DOCTIS AI"}</span>{item.createdAt && <time dateTime={item.createdAt}>{aiDateLabel(item.createdAt, true)}</time>}{item.provider === "records" && <small>Từ hồ sơ đã lưu</small>}</div>
+            <div className="aiw-message-bubble">{item.content && (item.role === "assistant" && item.animate ? <AIResponse message={item} onReveal={followReply} /> : <span className="aiw-message-text">{item.content}</span>)}{item.attachments?.length > 0 && <div className="aiw-message-attachments">{item.attachments.map((attachment, index) => attachmentTile(attachment, conversationId(attachment) || attachment.localId || index))}</div>}</div>
+            {item.optimistic && <small className="aiw-message-state">Đang gửi…</small>}{item.status === "pending" && <small className="aiw-message-state">Đang chờ phản hồi. Bạn có thể tải lại cuộc trò chuyện để cập nhật.</small>}{item.status === "failed" && <small className="aiw-message-state is-error"><FiAlertCircle aria-hidden="true" />{item.errorMessage || "Tin nhắn chưa nhận được phản hồi AI."}</small>}
+          </article>)}
+          {sending && <div className="aiw-thinking" role="status"><span className="aiw-thinking-dots" aria-hidden="true"><i /><i /><i /></span> Đang gửi và chờ phản hồi…</div>}
+        </div>
       </div>
       <ConversationNotice viewport={{ pending: unread, jumpToLatest }} />
       <div className="aiw-composer-area">
-        {composerError && <div className="aiw-composer-error" role="alert"><FiAlertCircle aria-hidden="true" /><span>{composerError}</span></div>}
-        <form className="aiw-composer" onSubmit={sendMessage}>
-          {attachments.length > 0 && <div className="aiw-draft-attachments" aria-label="Tệp đang đính kèm">{attachments.map(item => attachmentTile(item, item.localId, true))}</div>}
-          <label className="aiw-sr-only" htmlFor={`${historyId}-input`}>Nhập câu hỏi cho DOCTIS</label><textarea id={`${historyId}-input`} ref={inputRef} rows={2} maxLength={MAX_AI_MESSAGE_LENGTH} placeholder="Hỏi DOCTIS hoặc gửi kết quả khám của bạn…" value={input} disabled={sending || messageLoading} onChange={event => { setInput(event.target.value); setComposerError(""); }} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); sendMessage(); } }} />
-          <div className="aiw-composer-toolbar"><div><button className="aiw-icon-button" type="button" aria-label="Đính kèm ảnh hoặc tệp" title="Ảnh, PDF, TXT, CSV · tối đa 4 tệp, tổng 2 MB" disabled={preparing || sending || messageLoading} onClick={() => fileRef.current?.click()}><FiPaperclip aria-hidden="true" /></button><button className="aiw-icon-button" type="button" aria-label="Chụp ảnh để gửi DOCTIS" disabled={preparing || sending || messageLoading} onClick={() => cameraRef.current?.click()}><FiCamera aria-hidden="true" /></button><span className="aiw-attachment-limit">{preparing ? "Đang chuẩn bị tệp…" : "Tối đa 4 tệp · tổng 2 MB"}</span></div><span className="aiw-input-count">{input.length}/{MAX_AI_MESSAGE_LENGTH}</span><button className="aiw-send-button" type="submit" disabled={sending || preparing || messageLoading || (!input.trim() && !attachments.length)} aria-label={sending ? "Đang gửi câu hỏi" : "Gửi câu hỏi"}>{sending ? <span className="aiw-spinner" aria-hidden="true" /> : <FiArrowUp aria-hidden="true" />}<span>{sending ? "Đang gửi" : "Gửi"}</span></button></div>
-          <input ref={fileRef} className="aiw-sr-only" type="file" accept={AI_ATTACHMENT_ACCEPT} multiple tabIndex={-1} aria-label="Chọn ảnh hoặc tệp đính kèm" onChange={selectFiles} /><input ref={cameraRef} className="aiw-sr-only" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" tabIndex={-1} aria-label="Chọn ảnh từ máy ảnh" onChange={selectFiles} />
-        </form>
-        <p className="aiw-disclaimer">Thông tin AI chỉ để tham khảo, không thay thế chẩn đoán hoặc hướng dẫn điều trị của bác sĩ.</p>
+        <div className="aiw-composer-inner">
+          {composerError && <div className="aiw-composer-error" role="alert"><FiAlertCircle aria-hidden="true" /><span>{composerError}</span></div>}
+          <form className="aiw-composer" onSubmit={sendMessage}>
+            {attachments.length > 0 && <div className="aiw-draft-attachments" aria-label="Tệp đang đính kèm">{attachments.map(item => attachmentTile(item, item.localId, true))}</div>}
+            <label className="aiw-sr-only" htmlFor={`${historyId}-input`}>Nhập câu hỏi cho DOCTIS</label><textarea id={`${historyId}-input`} ref={inputRef} rows={1} maxLength={MAX_AI_MESSAGE_LENGTH} placeholder="Nhập câu hỏi sức khỏe cho DOCTIS AI…" value={input} disabled={sending || messageLoading} onChange={event => { setInput(event.target.value); setComposerError(""); }} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); sendMessage(); } }} />
+            <div className="aiw-composer-toolbar"><div><button className="aiw-icon-button" type="button" aria-label="Đính kèm ảnh hoặc tệp" title="Ảnh, PDF, TXT, CSV · tối đa 4 tệp, tổng 2 MB" disabled={preparing || sending || messageLoading} onClick={() => fileRef.current?.click()}><FiPaperclip aria-hidden="true" /></button><button className="aiw-icon-button" type="button" aria-label="Chụp ảnh để gửi DOCTIS" disabled={preparing || sending || messageLoading} onClick={() => cameraRef.current?.click()}><FiCamera aria-hidden="true" /></button><span className="aiw-attachment-limit">{preparing ? "Đang chuẩn bị tệp…" : "Tối đa 4 tệp · tổng 2 MB"}</span></div><span className="aiw-input-count ci-tabular">{input.length}/{MAX_AI_MESSAGE_LENGTH}</span><button className="aiw-send-button" type="submit" disabled={sending || preparing || messageLoading || (!input.trim() && !attachments.length)} aria-label={sending ? "Đang gửi câu hỏi" : "Gửi câu hỏi"}>{sending ? <span className="aiw-spinner" aria-hidden="true" /> : <FiArrowUp aria-hidden="true" />}<span>{sending ? "Đang gửi" : "Gửi"}</span></button></div>
+            <input ref={fileRef} className="aiw-sr-only" type="file" accept={AI_ATTACHMENT_ACCEPT} multiple tabIndex={-1} aria-label="Chọn ảnh hoặc tệp đính kèm" onChange={selectFiles} /><input ref={cameraRef} className="aiw-sr-only" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" tabIndex={-1} aria-label="Chọn ảnh từ máy ảnh" onChange={selectFiles} />
+          </form>
+          <p className="aiw-disclaimer">Thông tin AI chỉ để tham khảo, không thay thế chẩn đoán hoặc hướng dẫn điều trị của bác sĩ.</p>
+        </div>
       </div>
     </div>
 
