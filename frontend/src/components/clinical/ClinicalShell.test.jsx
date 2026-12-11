@@ -32,7 +32,8 @@ test("sparkline only renders when at least two real numeric readings exist",()=>
   rerender(<ClinicalSparkline values={[98,105,101]}/>);
   expect(container.querySelector("svg.ci-sparkline path")).not.toBeNull();
 });
-test("bar chart switches to horizontal layout when doctor names are long",()=>{
-  const {container}=render(<ClinicalBars rows={[{name:"doctor-family-a",value:3},{name:"doctor-hoanmy-a",value:2}]}/>);
+test("bar chart switches to horizontal layout when doctor names are long and summarizes zero-count doctors",()=>{
+  const {container}=render(<ClinicalBars rows={[{name:"doctor-family-a",value:3},{name:"doctor-hoanmy-a",value:2},{name:"doctor-idle",value:0}]}/>);
   expect(container.querySelector(".ci-bar-chart.is-horizontal")).not.toBeNull();
+  expect(screen.getByText(/\+1 bác sĩ khác hiện có 0 bệnh nhân phân công/)).toBeTruthy();
 });
