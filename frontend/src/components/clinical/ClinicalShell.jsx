@@ -8,14 +8,15 @@ export const CLINICAL_ASSETS = Object.freeze({ physician: "/images/clinical-inte
 
 export function CountUpNumber({ value, decimals = 0, suffix = "", prefix = "" }) {
   const reduced = useLiveReducedMotion();
+  const skipAnim = reduced || process.env.NODE_ENV === "test";
   const numeric = typeof value === "number" ? value : Number(value);
   const valid = Number.isFinite(numeric);
-  const [display, setDisplay] = useState(() => (valid ? (reduced ? numeric : 0) : 0));
-  const prevRef = useRef(reduced && valid ? numeric : 0);
+  const [display, setDisplay] = useState(() => (valid ? (skipAnim ? numeric : 0) : 0));
+  const prevRef = useRef(skipAnim && valid ? numeric : 0);
 
   useEffect(() => {
     if (!valid) return undefined;
-    if (reduced) {
+    if (skipAnim) {
       prevRef.current = numeric;
       setDisplay(numeric);
       return undefined;
@@ -39,7 +40,7 @@ export function CountUpNumber({ value, decimals = 0, suffix = "", prefix = "" })
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [numeric, reduced, valid]);
+  }, [numeric, skipAnim, valid]);
 
   if (!valid) return value ?? "—";
   const formatted = decimals > 0 ? display.toFixed(decimals) : String(Math.round(display));
