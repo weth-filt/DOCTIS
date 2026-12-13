@@ -142,6 +142,10 @@ const connectMongoForVercel = async (req, res, next) => {
       if (!mongoConnectionPromise) {
         mongoConnectionPromise = mongoose.connect(mongoUri, {
           serverSelectionTimeoutMS: 10000,
+          connectTimeoutMS: 10000,
+          socketTimeoutMS: 20000,
+          maxPoolSize: 10,
+          minPoolSize: 1,
         });
       }
       await mongoConnectionPromise;

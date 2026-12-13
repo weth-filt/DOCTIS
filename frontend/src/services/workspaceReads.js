@@ -15,9 +15,10 @@ function clearReads() {
 function read(path, config, retain) {
   const token = localStorage.getItem("token") || "";
   if (token !== sessionToken) { clearReads(); sessionToken = token; }
-  // Parameterized/cancellable requests keep their caller's independent lifetime.
-  if (!token || config?.signal || config?.params) return API.get(path, config);
+  // Parameterized requests keep their caller's independent lifetime.
+  if (!token || config?.params) return API.get(path, config);
   const existing = reads.get(path);
+  if (config?.signal && !existing) return API.get(path, config);
   if (existing) {
     if (!retain) {
       existing.retain = false;
@@ -45,10 +46,10 @@ export const readWorkspace = (path, config) => read(path, config, false);
 
 export function primeWorkspaceReads(role) {
   const paths = role === "admin"
-    ? ["/admin/users", "/admin/assignments/patients", "/admin/assignments/doctors"]
+    ? ["/admin/users", "/admin/assignments/patients", "/admin/assignments/doctors", "/v2/routing/me", "/v2/routing/metrics"]
     : role === "doctor"
-    ? ["/doctor/patients?summary=1", "/appointments/doctor"]
-    : ["/health/history", "/profile", "/appointments/patient"];
+    ? ["/doctor/patients?summary=1", "/appointments/doctor", "/v2/routing/me"]
+    : ["/health/history", "/profile", "/appointments/patient", "/v2/routing/me", "/care-team"];
   paths.forEach(path => {
     try { read(path, undefined, true).catch(() => {}); }
     catch { /* Speculation must not interrupt successful authentication. */ }

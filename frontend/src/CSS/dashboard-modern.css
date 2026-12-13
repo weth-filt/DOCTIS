@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap");
-
 :root {
   --doctis-ink: #183153;
   --doctis-title: #122542;
@@ -1675,8 +1673,6 @@ body { background: var(--doctis-bg); color: var(--doctis-ink); }
    Font chuẩn: Be Vietnam Pro
    Giống ô "AI phân tích"
    ========================================================= */
-
-@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap");
 
 /* Toàn bộ Dashboard */
 .dashboard-layout.doctis-v5,

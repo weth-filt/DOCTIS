@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { FaArrowRight, FaHospital, FaUserMd, FaClock, FaCheckCircle } from "react-icons/fa";
 import API from "../../services/api";
+import { readWorkspace } from "../../services/workspaceReads";
 import { routingLabels } from "../coordination/routingLabels";
 import { RoutingTimeline, StatCard } from "./PremiumPrimitives";
 import { ClinicalDonut } from "../clinical/ClinicalCharts";
@@ -11,10 +12,10 @@ export default function OperationsPreview({ patient = false, onData }) {
     const controller = new AbortController();
     (async () => {
       setError(""); setData(null);
-      const me = (await API.get("/v2/routing/me", { signal: controller.signal })).data;
-      if (patient) { const care = (await API.get("/care-team", {signal:controller.signal})).data; if (!controller.signal.aborted) setData({me,care}); return; }
+      const me = (await readWorkspace("/v2/routing/me", { signal: controller.signal })).data;
+      if (patient) { const care = (await readWorkspace("/care-team", {signal:controller.signal})).data; if (!controller.signal.aborted) setData({me,care}); return; }
       const admin = me.role === "admin";
-      const response = await API.get(admin ? "/v2/routing/metrics" : "/v2/routing/queue", { signal: controller.signal });
+      const response = await (admin ? readWorkspace("/v2/routing/metrics", { signal: controller.signal }) : API.get("/v2/routing/queue", { signal: controller.signal }));
       if (!controller.signal.aborted) { const value = { me, ...response.data, admin }; setData(value); onData?.(value); }
     })().catch(() => { if (!controller.signal.aborted) setError("Chưa kết nối được dữ liệu điều phối."); });
     return () => controller.abort();

@@ -148,7 +148,7 @@ exports.login = async (
     const user =
       await User.findOne({
         email
-      });
+      }).lean();
 
     if (!user) {
       return res.status(400).json({
