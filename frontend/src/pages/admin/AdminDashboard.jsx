@@ -208,17 +208,29 @@ export default function AdminDashboard() {
     <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}><ClinicalShell role="admin" className={`admin-page role-studio ${roleNavOpen ? "role-menu-open" : ""} `} data-studio-theme={prefs.theme} data-studio-simple={prefs.simpleUI} data-sidebar-collapsed={prefs.sidebarCollapsed}>
       <StudioExperience page={`admin-${view}`} name={displayName(getStoredUser())} />
       <aside className="admin-sidebar">
-        <div className="admin-brand">
-          <div className="admin-brand-mark"><FaHeartbeat /></div>
-          <div><strong>DOCTIS</strong><span>ADMIN CONTROL</span></div>
+        <div className="ci-sidebar-head">
+          <div className="admin-brand">
+            <div className="admin-brand-mark"><FaHeartbeat /></div>
+            <div><strong>DOCTIS</strong><span>ADMIN CONTROL</span></div>
+          </div>
+          <button
+            type="button"
+            className="ci-sidebar-rail-toggle"
+            onClick={prefs.toggleSidebarCollapsed}
+            aria-pressed={prefs.sidebarCollapsed}
+            aria-label={prefs.sidebarCollapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
+            title={prefs.sidebarCollapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
+          >
+            ‹
+          </button>
         </div>
         <div className="admin-sidebar-label">QUẢN TRỊ HỆ THỐNG</div>
         <nav className="admin-menu" aria-label="Điều hướng quản trị">
           {nav.map(item => (
-            <button key={item.id} type="button" className={`admin-menu-item ${view === item.id ? "is-active" : ""}`} title={item.label} aria-label={item.label} aria-current={view === item.id ? "page" : undefined} onClick={() => setView(item.id)}>
+            <button key={item.id} type="button" className={`admin-menu-item ${view === item.id ? "is-active" : ""}`} title={item.hint ? `${item.label} · ${item.hint}` : item.label} aria-label={item.label} aria-current={view === item.id ? "page" : undefined} onClick={() => setView(item.id)}>
               {view === item.id && <motion.i className="role-nav-light" layoutId="admin-navigation-light" />}
               <span className="admin-menu-icon">{item.icon}</span>
-              <span className="admin-menu-copy"><strong>{item.label}</strong><span className="admin-menu-meta"><small>{item.hint}</small>{item.badge > 0 && <span className="admin-menu-badge" title={`${item.badge} bệnh nhân chưa được phân công`} aria-label={`${item.badge} bệnh nhân đang chờ`}>{item.badge}</span>}</span></span>
+              <span className="admin-menu-copy"><strong>{item.label}</strong>{item.badge > 0 && <span className="admin-menu-badge ci-tabular" title={`${item.badge} bệnh nhân chưa được phân công`} aria-label={`${item.badge} bệnh nhân đang chờ`}>{item.badge}</span>}</span>
             </button>
           ))}
         </nav>
